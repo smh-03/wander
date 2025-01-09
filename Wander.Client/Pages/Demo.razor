@@ -1,0 +1,54 @@
+﻿@page "/demo"
+@inject Wander.Client.Classes.UserService userservice
+
+<h3>Demo</h3>
+<h4>Signup</h4>
+<div>
+    <InputText @bind-Value="textname" />
+    <button name="Submit" type="button" @onclick="AddUser">
+        Signup
+    </button>
+</div>
+
+<h4>User list</h4>
+<table>
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Name</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var user in users)
+        {
+            <tr>
+                <td>@user.Id</td>
+                <td>@user.Name</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    @using Wander.Shared.Models
+
+
+
+    private string textname = string.Empty;
+    private List<User> users = new List<User>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        users = await userservice.GetUsersAsync();
+    }
+
+    private async Task AddUser()
+    {
+
+        var newUser = new User { Id = users.Count(), Name = textname };
+        await userservice.AddUserAsync(newUser);
+        textname = string.Empty;
+        users = await userservice.GetUsersAsync();
+    }
+}
