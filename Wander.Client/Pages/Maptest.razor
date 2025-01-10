@@ -4,7 +4,6 @@
 @inject Wander.Client.Classes.WayService wayservice
 
 <h3>Maptest</h3>
-<button @onclick="UploadData">Get</button>
 <div id="map" style="width:600px; height:400px;"></div>
 @code {
     @using Wander.Shared.Models
@@ -29,19 +28,6 @@
         if (module is not null)
         {
             await module.DisposeAsync();
-        }
-    }
-
-    private List<Way> ways = new List<Way>();
-
-    public async Task UploadData()
-    {
-        ways = await wayservice.GetWaysAsync();
-
-        module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./MapLoad.js");
-        if (module != null)
-        {
-            result = await module.InvokeAsync<string>("addLines");
         }
     }
 }
