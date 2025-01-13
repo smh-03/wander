@@ -107,9 +107,6 @@ namespace Wander.Client.Classes
             });
             return a;
         }
-
-
-
         public class GeoJsonFeatureCollection
         {
             [JsonPropertyName("type")]
@@ -128,6 +125,4 @@ namespace Wander.Client.Classes
             public Dictionary<string, object> Properties { get; set; } = new();
         }
     }
-
-
 }
