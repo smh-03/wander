@@ -56,19 +56,11 @@ namespace Wander.Client.Classes
         public WayService(HttpClient httpClient)
         {
             this._httpClient = httpClient;
-
-            _options = new JsonSerializerOptions{
-                NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals
-            };
-            _options.Converters.Add(new NetTopologySuite.IO.Converters.GeoJsonConverterFactory());
         }
 
         public async Task<List<Way>> GetWaysAsync()
         {
-           // return await _httpClient.GetFromJsonAsync<List<Way>>("api/ways", _options);
             return await _httpClient.GetFromJsonAsync<List<Way>>("api/ways/");
-
-            Console.WriteLine("Returned from the controller");
         }
 
         public async Task<Way> GetWayAsync(int id)
@@ -122,7 +114,6 @@ namespace Wander.Client.Classes
         {
             [JsonPropertyName("type")]
             public string Type { get; set; } = "FeatureCollection";
-
             [JsonPropertyName("features")]
             public List<GeoJsonFeature> Features { get; set; } = new();
         }
@@ -131,10 +122,8 @@ namespace Wander.Client.Classes
         {
             [JsonPropertyName("type")]
             public string Type { get; set; } = "Feature";
-
             [JsonPropertyName("geometry")]
             public JsonElement Geometry { get; set; } // Assuming the geometry comes as a valid JSON string
-
             [JsonPropertyName("properties")]
             public Dictionary<string, object> Properties { get; set; } = new();
         }
