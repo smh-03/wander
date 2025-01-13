@@ -1,6 +1,6 @@
 @Wander.Server_HostAddress = http://localhost:5254
 
-GET {{Wander.Server_HostAddress}}/weatherforecast/
+GET {{Wander.Server_HostAddress}}/wander/
 Accept: application/json
 
-###
+### finds the local host address and accepts the returned json application

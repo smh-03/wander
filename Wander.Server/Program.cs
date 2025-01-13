@@ -17,7 +17,7 @@ namespace Wander.Server
             //builder.Services.AddControllers();
             builder.Services.AddControllersWithViews();
             builder.Services.AddRazorPages();
-
+            //database connection
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseNpgsql("Host=localhost;" +
                     "Port=5432;" +
@@ -30,7 +30,7 @@ namespace Wander.Server
                     }
                 )
             );
-
+            //json configurations
             builder.Services.Configure<Microsoft.AspNetCore.Http.Json.JsonOptions>(options =>
             {
                 options.SerializerOptions.PropertyNameCaseInsensitive = false;
