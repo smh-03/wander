@@ -8,14 +8,11 @@ export function load_map() {
             attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         }).addTo(map);
     }
-
-
     return "loaded basemap";
 }
 
 export function addLines(data) {
     var geojson_layer = L.geoJSON().addTo(map);
-
 
     var geojson_data = JSON.parse(String(data)); // This is a FeatureCollection
 
