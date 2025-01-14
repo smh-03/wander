@@ -5,6 +5,9 @@
 
 <h3>Maptest</h3>
 <div id="map" style="width:600px; height:400px;"></div>
+
+<button @onclick="UploadData">Get</button>
+
 @code {
     @using Wander.Shared.Models
 
@@ -15,7 +18,7 @@
     {
         if (firstRender)
         {
-            module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./MapLoad.js");
+            module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./MapLoad.js?v=1.0");
             if (module != null)
             {
                 result = await module.InvokeAsync<string>("load_map");
@@ -28,6 +31,28 @@
         if (module is not null)
         {
             await module.DisposeAsync();
+        }
+    }
+
+    private List<Way> ways = new List<Way>();
+
+    public async Task UploadData()
+    {
+
+        ways = await wayservice.GetWaysAsync();
+
+        if (module == null)
+        {
+            module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./MapLoad.js?v=1.0");
+        }
+
+        foreach (var trail in ways)
+        {
+            string str = wayservice.BuildGeoJsonForWay(trail);
+
+            Console.WriteLine(str);
+
+            await module.InvokeAsync<string>("addLines", str);
         }
     }
 }

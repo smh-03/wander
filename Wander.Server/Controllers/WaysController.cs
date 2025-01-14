@@ -24,8 +24,9 @@ namespace Wander.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Way>>> GetWays()
         {
-            await _context.Ways.ToListAsync();
-            return await _context.Ways.ToListAsync();
+            var ways = await _context.Ways.FromSqlRaw("SELECT p.osm_id, ST_AsGeoJSON(ST_Transform(p.way,4326)) as way FROM planet_osm_line as p WHERE p.name is null;").ToListAsync();
+
+            return Ok(ways);
         }
 
         // GET: api/Ways/5
