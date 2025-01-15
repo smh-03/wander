@@ -3,9 +3,11 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.11.35431.28
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LoginTest2.Client", "LoginTest2\LoginTest2.Client\LoginTest2.Client.csproj", "{A0E6C30E-CE07-42DF-88A7-3EF071F07DFA}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LoginTest2.Client", "LoginTest2\LoginTest2.Client\LoginTest2.Client.csproj", "{A0E6C30E-CE07-42DF-88A7-3EF071F07DFA}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Wander.Server", "Wander.Server\Wander.Server.csproj", "{E6EC75EF-2AD2-4ADC-AA64-7DCB868F438A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Wander.Server", "Wander.Server\Wander.Server.csproj", "{E6EC75EF-2AD2-4ADC-AA64-7DCB868F438A}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Wander.Shared", "Wander.Shared\Wander.Shared.csproj", "{1D578E1B-CD53-4767-8D4B-A3345E89DC29}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -21,6 +23,10 @@ Global
 		{E6EC75EF-2AD2-4ADC-AA64-7DCB868F438A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E6EC75EF-2AD2-4ADC-AA64-7DCB868F438A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E6EC75EF-2AD2-4ADC-AA64-7DCB868F438A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1D578E1B-CD53-4767-8D4B-A3345E89DC29}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1D578E1B-CD53-4767-8D4B-A3345E89DC29}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1D578E1B-CD53-4767-8D4B-A3345E89DC29}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1D578E1B-CD53-4767-8D4B-A3345E89DC29}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
