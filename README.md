@@ -25,23 +25,16 @@ Use the built-in continuous integration in GitLab.
 
 ***
 
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
 ## Description
 Blazor Webapp dedicated to finding and creating wilderness trails.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+## Postgres
+# Postgres installation
+# OSM data
+# Setting up the OSM database
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+## GitLab Runner
 
-## Installation
 
 ## Usage
 
@@ -62,6 +55,3 @@ Noe Valley
 
 ## License
 The project currently runs entirely on open-source software under the MIT license.
-
-## Project status
-This project is currently under construction
