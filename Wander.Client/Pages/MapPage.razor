@@ -1,9 +1,9 @@
-﻿@page "/maptest"
+﻿@page "/mappage"
 @inject IJSRuntime JSRuntime
 @implements IAsyncDisposable
 @inject Wander.Client.Classes.WayService wayservice
 
-<h3>Maptest</h3>
+<h3>Map</h3>
 <div id="map" style="width:600px; height:400px;"></div>
 
 <button @onclick="UploadData">Get</button>
@@ -18,7 +18,7 @@
     {
         if (firstRender)
         {
-            module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./MapLoad.js?v=1.0");
+            module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops.js?v=1.0");
             if (module != null)
             {
                 result = await module.InvokeAsync<string>("load_map");
@@ -43,7 +43,7 @@
 
         if (module == null)
         {
-            module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./MapLoad.js?v=1.0");
+            module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops.js?v=1.0");
         }
 
         foreach (var trail in ways)
