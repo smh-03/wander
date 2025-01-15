@@ -5,9 +5,20 @@
 
 <h3>Maptest</h3>
 <button @onclick="UploadData">Get</button>
+<textarea id="Lati" title="Latitude"></textarea>
+<textarea id="Longi" title="Longitude"></textarea>
+<button @onclick="CustomLoadMap">Insert</button>
+<button @onclick="ToggleClickToAddMarker">Toggle Marker Placement</button>
+
 <div id="map" style="width:600px; height:400px;"></div>
 @code {
-    @using Wander.Shared.Models
+@using Wander.Shared.Models
+
+
+    private int toggle = 0;
+
+
+
 
     private IJSObjectReference? module;
     private string? result;
@@ -21,6 +32,40 @@
             {
                 result = await module.InvokeAsync<string>("load_map");
             }
+        }
+    }
+
+    public async Task CustomLoadMap()
+    {
+        if (module != null)
+        {
+            //Retrieves elements from the text areas
+            string Latitude = await module.InvokeAsync<string>("getElementValueById", "Lati");
+            string Longitude = await module.InvokeAsync<string>("getElementValueById", "Longi");
+
+            //Parses the retrieved values as doubles, testing if they are legitimate
+            if (double.TryParse(Latitude, out double latitude) && double.TryParse(Longitude, out double longitude))
+            {
+                await module.InvokeVoidAsync("custom_load_map", latitude, longitude);
+            }
+            else
+            {
+                Console.WriteLine("Invalid latitude or longitude input.");
+            }
+        }
+    }
+
+    private async Task ToggleClickToAddMarker()
+    {
+        if (module != null)
+        {
+            if (toggle == 0)
+            {
+                toggle = 1;
+            }
+            else toggle = 0;
+            string result = await module.InvokeAsync<string>("toggleClickToAddMarker", toggle);
+            Console.WriteLine(result);
         }
     }
 

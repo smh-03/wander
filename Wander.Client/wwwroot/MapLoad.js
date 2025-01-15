@@ -1,10 +1,24 @@
-﻿export function load_map() {
-    let map = L.map('map').setView({ lat: 42.9446, lon: -122.1090 }, 12);
+﻿let map;
+
+export function load_map() {
+    map = L.map('map').setView({ lat: 42.9446, lon: -122.1090 }, 12);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
     var geojsonLayer = new L.GeoJSON.AJAX("map.geojson");
     geojsonLayer.addTo(map);
 
     return "loaded basemap";
+}
+
+export function custom_load_map(Latitude, Longitude) {
+    //Gets the coordinates from user input and sets map location to that area
+    map.setView({ lat: Latitude, lon: Longitude }, 12);
+    return "loaded basemap location";
+}
+
+export function getElementValueById(id) {
+    //Identifies and returns the element from a text area by ID
+    const element = document.getElementById(id);
+    return element ? element.value : '';
 }
 
 export function addLines(data) {
@@ -16,4 +30,27 @@ export function addLines(data) {
     }
 
     return "loaded data";
+}
+
+export function toggleClickToAddMarker(Toggle) {
+    if (!map) {
+        return "Map is not initialized";
+    }
+    if (Toggle == 0) {
+        map.on('click', function (e) {
+            
+        });
+    }
+    // Add click event listener
+    map.on('click', function (e) {
+        // Get the latitude and longitude of the click event
+        const { lat, lng } = e.latlng;
+
+        // Add a marker at the clicked location
+        L.marker([lat, lng]).addTo(map);
+
+        console.log(`Marker added at: ${lat}, ${lng}`);
+    });
+
+    return "Click-to-add-marker enabled";
 }
