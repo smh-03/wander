@@ -1,4 +1,4 @@
-﻿let map;
+let map;
 
 export function load_map() {
     map = L.map('map').setView({ lat: 42.9446, lon: -122.1090 }, 12);
@@ -30,27 +30,4 @@ export function addLines(data) {
     }
 
     return "loaded data";
-}
-
-export function toggleClickToAddMarker(Toggle) {
-    if (!map) {
-        return "Map is not initialized";
-    }
-    if (Toggle == 0) {
-        map.on('click', function (e) {
-            
-        });
-    }
-    // Add click event listener
-    map.on('click', function (e) {
-        // Get the latitude and longitude of the click event
-        const { lat, lng } = e.latlng;
-
-        // Add a marker at the clicked location
-        L.marker([lat, lng]).addTo(map);
-
-        console.log(`Marker added at: ${lat}, ${lng}`);
-    });
-
-    return "Click-to-add-marker enabled";
 }
