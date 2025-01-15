@@ -24,7 +24,7 @@ namespace Wander.Client.Classes
 
         public async Task<List<User>> GetUsersAsync()
         {
-            return await _httpClient.GetFromJsonAsync<List<User>>("api/users");
+            return await _httpClient.GetFromJsonAsync<List<User>>("api/users/");
         }
 
         public async Task<User> GetUserAsync(int id)
@@ -34,7 +34,7 @@ namespace Wander.Client.Classes
 
         public async Task AddUserAsync(User user)
         {
-            await _httpClient.PostAsJsonAsync("api/users", user);
+            await _httpClient.PostAsJsonAsync("api/users/", user);
         }
 
         public async Task UpdateUserAsync(int id, User user)
