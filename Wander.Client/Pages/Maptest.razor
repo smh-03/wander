@@ -1,4 +1,4 @@
-﻿@page "/maptest"
+@page "/maptest"
 @inject IJSRuntime JSRuntime
 @implements IAsyncDisposable
 @inject Wander.Client.Classes.WayService wayservice
@@ -8,7 +8,6 @@
 <textarea id="Lati" title="Latitude"></textarea>
 <textarea id="Longi" title="Longitude"></textarea>
 <button @onclick="CustomLoadMap">Insert</button>
-<button @onclick="ToggleClickToAddMarker">Toggle Marker Placement</button>
 
 <div id="map" style="width:600px; height:400px;"></div>
 @code {
@@ -52,20 +51,6 @@
             {
                 Console.WriteLine("Invalid latitude or longitude input.");
             }
-        }
-    }
-
-    private async Task ToggleClickToAddMarker()
-    {
-        if (module != null)
-        {
-            if (toggle == 0)
-            {
-                toggle = 1;
-            }
-            else toggle = 0;
-            string result = await module.InvokeAsync<string>("toggleClickToAddMarker", toggle);
-            Console.WriteLine(result);
         }
     }
 
