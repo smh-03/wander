@@ -6,13 +6,20 @@
 <h3>Map</h3>
 <div id="map" style="width:600px; height:400px;"></div>
 
-<button @onclick="UploadData">Get</button>
+<div style="margin-bottom: 10px;">
+    <label for="zoomThreshold">Set Zoom Threshold:</label>
+    <input id="zoomThreshold" type="number" @bind="zoomThreshold" style="width: 80px; text-align: center;" min="1" max="20" />
+    <button @onclick="SetZoomThreshold">Set</button>
+</div>
+
+<button @onclick="UploadData">Load Trails</button>
 
 @code {
     @using Wander.Shared.Models
 
     private IJSObjectReference? module;
     private string? result;
+    private int zoomThreshold = 12; // Default zoom threshold
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -54,5 +61,18 @@
 
             await module.InvokeAsync<string>("addLines", str);
         }
+    }
+
+    private async Task SetZoomThreshold()
+    {
+        if (module != null)
+        {
+            await SetZoomThresholdJS(zoomThreshold);
+        }
+    }
+
+    private async Task SetZoomThresholdJS(int threshold)
+    {
+        await module!.InvokeVoidAsync("setZoomThreshold", threshold);
     }
 }
