@@ -1,4 +1,7 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+﻿<!-- 
+.NET 8.0 project with packages for Blazor Leaflet integration, Entity Framework Core, PostgreSQL, and geospatial functionality using NetTopologySuite.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>

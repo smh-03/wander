@@ -21,6 +21,7 @@ namespace Wander.Server.Controllers
         }
 
         // GET: api/Ways
+        // Retrieves a list of all ways from the database.
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Way>>> GetWays()
         {
@@ -29,6 +30,7 @@ namespace Wander.Server.Controllers
         }
 
         // GET: api/Ways/5
+        // Retrieves a specific way by its ID. Returns 404 if the way is not found.
         [HttpGet("{id}")]
         public async Task<ActionResult<Way>> GetWay(int id)
         {
@@ -44,6 +46,7 @@ namespace Wander.Server.Controllers
 
         // PUT: api/Ways/5
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        // Updates an existing way. Returns 400 if the ID does not match and 404 if the way is not found.
         [HttpPut("{id}")]
         public async Task<IActionResult> PutWay(int id, Way way)
         {
@@ -75,6 +78,7 @@ namespace Wander.Server.Controllers
 
         // POST: api/Ways
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        // Adds a new way to the database and returns the created way with its ID.
         [HttpPost]
         public async Task<ActionResult<User>> PostWay(Way way)
         {
@@ -85,6 +89,7 @@ namespace Wander.Server.Controllers
         }
 
         // DELETE: api/Ways/5
+        // Deletes a way by its ID. Returns 404 if the way is not found.
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteWay(int id)
         {
@@ -99,7 +104,7 @@ namespace Wander.Server.Controllers
 
             return NoContent();
         }
-
+        // Checks if a way exists in the database by its ID.
         private bool WayExists(int id)
         {
             return _context.Ways.Any(e => e.Id == id);

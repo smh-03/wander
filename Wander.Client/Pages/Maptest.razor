@@ -9,13 +9,17 @@
 @code {
     @using Wander.Shared.Models
 
+    // Holds reference to the JS module for map-related functions.
     private IJSObjectReference? module;
+    // Holds the result of JS function calls.
     private string? result;
 
+    // Initializes the map when the page is first rendered.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
+            // Loads the map JS module and calls the 'load_map' function.
             module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./MapLoad.js");
             if (module != null)
             {
@@ -24,6 +28,7 @@
         }
     }
 
+    // Ensures the module is disposed of when no longer needed.
     async ValueTask IAsyncDisposable.DisposeAsync()
     {
         if (module is not null)
@@ -32,12 +37,16 @@
         }
     }
 
+    // Holds the list of 'Way' objects to be displayed on the map.
     private List<Way> ways = new List<Way>();
 
+    // Uploads data from the WayService and adds lines to the map.
     public async Task UploadData()
     {
+        // Fetches the list of ways.
         ways = await wayservice.GetWaysAsync();
 
+        // Loads the map JS module and calls 'addLines' to add data to the map.
         module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./MapLoad.js");
         if (module != null)
         {
