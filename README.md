@@ -11,15 +11,15 @@ Blazor Webapp dedicated to finding and creating wilderness trails.
 
 ## GitLab Runner
 1. Download the software from here: https://s3.dualstack.us-east-1.amazonaws.com/gitlab-runner-downloads/latest/binaries/gitlab-runner-windows-amd64.exe
-2. Create a folder in your C drive, name it GitLab-Runner. (The path of this folder should be C:\GitLab-Runner)
+2. Create a folder in your C drive, name it **GitLab-Runner**. (The path of this folder should be C:\GitLab-Runner)
 3. Place your downloaded exe within this folder.
-4. Rename the .exe to gitlab-runner.exe.
+4. Rename the .exe to **gitlab-runner.exe**.
 5. Go to the main page of the project GitLab.
-6. Under Settings->CI/CD->Runners, click "New Project Runner"
+6. Under Settings->CI/CD, then under Runners, click "New Project Runner"
 7. Select "Run untagged jobs" and give the runner a brief description. (For example, Jan laptop)
-8. Click create Runner
+8. Click **Create Runner**
 9. Select Windows as your operating system
-10. Copy the given code below
+10. Copy the given code lower on the page.
 11. Start Command Prompt with admin permissions.
 12. Type ```cd C:\GitLab-Runner```
 13. Paste the GitLab code
