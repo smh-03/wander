@@ -55,6 +55,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\LoginTest2\LoginTest2.Client\LoginTest2.Client.csproj" />
+    <ProjectReference Include="..\Wander.Shared\Wander.Shared.csproj" />
   </ItemGroup>
 
 </Project>
