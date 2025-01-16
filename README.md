@@ -5,9 +5,9 @@
 Blazor Webapp dedicated to finding and creating wilderness trails.
 
 ## Postgres
-# Postgres installation
-# OSM data
-# Setting up the OSM database
+### Postgres installation
+### OSM data
+### Setting up the OSM database
 
 ## GitLab Runner
 1. Download the software from here: https://s3.dualstack.us-east-1.amazonaws.com/gitlab-runner-downloads/latest/binaries/gitlab-runner-windows-amd64.exe
