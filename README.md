@@ -1,5 +1,4 @@
 # Wander Build
-```
 
 ## Description
 Blazor Webapp dedicated to finding and creating wilderness trails.
