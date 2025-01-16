@@ -17,14 +17,21 @@
 @code {
     @using Wander.Shared.Models
 
+    // Holds reference to the JS module for map-related functions.
     private IJSObjectReference? module;
-    private string? result;
-    private int zoomThreshold = 12; // Default zoom threshold
 
+    // Holds the result of JS function calls.
+    private string? result;
+
+    //Default zoom threshold
+    private int zoomThreshold = 12;
+
+    // Initializes the map when the page is first rendered.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
+            // Loads the map JS module and calls the 'load_map' function.
             module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops.js?v=1.0");
             if (module != null)
             {
@@ -32,7 +39,7 @@
             }
         }
     }
-
+    // Ensures the module is disposed of when no longer needed.
     async ValueTask IAsyncDisposable.DisposeAsync()
     {
         if (module is not null)
@@ -40,25 +47,28 @@
             await module.DisposeAsync();
         }
     }
-
+    // Holds the list of 'Way' objects to be displayed on the map.
     private List<Way> ways = new List<Way>();
 
+    // Uploads data from the WayService and adds lines to the map.
     public async Task UploadData()
     {
-
+        // Fetches the list of ways.
         ways = await wayservice.GetWaysAsync();
 
+        //Ensure that the map is initialized before we try to add to it.
         if (module == null)
         {
             module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops.js?v=1.0");
         }
 
+        //Loop through every single way we received
         foreach (var trail in ways)
         {
+            //Turn each GeoJson string into a feature collection
             string str = wayservice.BuildGeoJsonForWay(trail);
 
-            Console.WriteLine(str);
-
+            //Add it to the map
             await module.InvokeAsync<string>("addLines", str);
         }
     }
