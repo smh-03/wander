@@ -15,10 +15,10 @@ Blazor Webapp dedicated to finding and creating wilderness trails.
 4. Rename the .exe to **gitlab-runner.exe**.
 5. Go to the main page of the project GitLab.
 6. Under Settings->CI/CD, then under Runners, click "New Project Runner"
-7. Select "Run untagged jobs" and give the runner a brief description. (For example, Jan laptop)
+7. Select **Run untagged jobs** and give the runner a brief description. (For example, Jan laptop)
 8. Click **Create Runner**
 9. Select Windows as your operating system
-10. Copy the given code lower on the page.
+10. Copy the given code lower on the GitLab page.
 11. Start Command Prompt with admin permissions.
 12. Type ```cd C:\GitLab-Runner```
 13. Paste the GitLab code
@@ -26,7 +26,7 @@ Blazor Webapp dedicated to finding and creating wilderness trails.
 	- Give the runner a name (laptop)
 	- Type in ```shell```
 14. Run ```.\gitlab-runner.exe install``` and ```.\gitlab-runner.exe start```.
-15. Open the config.toml file in your GitLab-Runner folder.
+15. Open the **config.toml** file in your GitLab-Runner folder.
 16. Change ```shell = "pwsh"``` to ```shell = powershell```.
 17. Save the changes. The pipeline should run now.
 
