@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Wander.Shared.Models
 {
-    [Table("users")]
+    [Table("Users")]
     /**************************
      * pulls from Users table
      * stores id as int Id and 
@@ -12,9 +12,9 @@ namespace Wander.Shared.Models
     public class User
     {
         [Key]
-        [Column("id")]
+        [Column("userid")]
         public int Id { get; set; }
-        [Column("name")]
+        [Column("username")]
         public string Name { get; set; }
     }
 }
