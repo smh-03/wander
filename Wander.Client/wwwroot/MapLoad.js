@@ -1,6 +1,7 @@
 ﻿var map;
-var geojson_layer;
 var has_data = false;
+var geojsonGroup;
+var zoomThresh = 12;
 export function load_map() {
     if (!map) {
         map = L.map('map').setView({ lat: 42.9446, lon: -122.1090 }, 12);
@@ -10,6 +11,8 @@ export function load_map() {
             attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         }).addTo(map);
 
+        geojsonGroup = L.layerGroup().addTo(map);
+
         //zoom event triggers any time the zoom is changed at all
         map.on('zoom', function () {
             const currentZoom = map.getZoom();
@@ -18,12 +21,10 @@ export function load_map() {
             //Update the display to show current zoom level
             if (zoomDisplay) {
                 zoomDisplay.textContent = `Zoom Level: ${currentZoom}`;
-                console.log("In zoom event");
             }
 
             if (has_data) {
-                console.log("outer IF");
-                if (currentZoom < 12) {
+                if (currentZoom < zoomThresh) {
                     hideLayer();
                 }
                 else {
@@ -50,37 +51,37 @@ export function load_map() {
 }
 
 export function addLines(data) {
-    if (!map) {
-        console.error('Map is not initialized. Call load_map() first.');
+    if (!map || !geojsonGroup) {
+        console.error("Map or geojsonGroup is not initialized. Call load_map() first.");
         return "Map not initialized";
     }
 
-    geojson_layer = L.geoJSON().addTo(map);
+    var geojson_data = JSON.parse(String(data));
 
-    var geojson_data = JSON.parse(String(data)); // This is a FeatureCollection
+    //Create a new geojson layer and add it to the group
+    var layer = L.geoJSON(geojson_data);
+    geojsonGroup.addLayer(layer);
 
-    // Add the entire FeatureCollection directly
-    geojson_layer.addData(geojson_data);
-
-    map.fitBounds(geojson_layer.getBounds());
+    map.fitBounds(layer.getBounds());
 
     has_data = true;
 
     return "loaded data";
 }
 
-export function hideLayer() {
-    if (map.hasLayer(geojson_layer)) {
-        console.log("In hideLayer: {0}", geojson_layer);
+export function setZoomThreshold(threshold) {
+    zoomThresh = threshold;
+}
 
-        map.removeLayer(geojson_layer);
+export function hideLayer() {
+    if (geojsonGroup && map.hasLayer(geojsonGroup)) {
+        map.removeLayer(geojsonGroup);
     }
 }
 
 export function showLayer() {
-    if (!map.hasLayer(geojson_layer)) {
-        console.log("In showLayer");
-        map.addLayer(geojson_layer);
+    if (geojsonGroup && !map.hasLayer(geojsonGroup)) {
+        map.addLayer(geojsonGroup);
     }
 }
 
