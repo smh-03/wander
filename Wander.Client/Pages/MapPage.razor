@@ -13,7 +13,7 @@
     <button @onclick="SetZoomThreshold">Set</button>
 </div>
 
-<button @onclick="UploadData">Get</button>
+<button @onclick="UploadData">Load Trails</button>
 
 @code {
     @using Wander.Shared.Models
@@ -32,7 +32,7 @@
         if (firstRender)
         {
             // Loads the map JS module and calls the 'load_map' function.
-            module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./MapLoad.js");
+            module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops.js");
             if (module != null)
             {
                 result = await module.InvokeAsync<string>("load_map");
