@@ -27,7 +27,9 @@ Blazor Webapp dedicated to finding and creating wilderness trails.
 	- Give the runner a name (laptop)
 	- Type in ```shell```
 14. Run ```.\gitlab-runner.exe install``` and ```.\gitlab-runner.exe start```.
-15. The pipeline should be able to run on your machine now.
+15. Open the config.toml file in your GitLab-Runner folder.
+16. Change ```shell = "pwsh"``` to ```shell = powershell```.
+17. Save the changes. The pipeline should run now.
 
 
 ## Roadmap
