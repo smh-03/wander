@@ -4,8 +4,17 @@
 @inject Wander.Client.Classes.WayService wayservice
 
 <h3>Maptest</h3>
-<button @onclick="UploadData">Get</button>
+
 <div id="map" style="width:600px; height:400px;"></div>
+
+<div style="margin-bottom: 10px;">
+    <label for="zoomThreshold">Set Zoom Threshold:</label>
+    <input id="zoomThreshold" type="number" @bind="zoomThreshold" style="width: 80px; text-align: center;" min="1" max="20" />
+    <button @onclick="SetZoomThreshold">Set</button>
+</div>
+
+<button @onclick="UploadData">Get</button>
+
 @code {
     @using Wander.Shared.Models
 
@@ -13,6 +22,9 @@
     private IJSObjectReference? module;
     // Holds the result of JS function calls.
     private string? result;
+    //
+    private int zoomThreshold = 12;
+
 
     // Initializes the map when the page is first rendered.
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -46,11 +58,28 @@
         // Fetches the list of ways.
         ways = await wayservice.GetWaysAsync();
 
-        // Loads the map JS module and calls 'addLines' to add data to the map.
-        module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./MapLoad.js");
+        //Loop through every single way we received
+        foreach (var trail in ways)
+        {
+            //Turn each GeoJson string into a feature collection
+            string str = wayservice.BuildGeoJsonForWay(trail);
+            //Add it to the map
+            await module.InvokeAsync<string>("addLines", str);
+        }
+
+    }
+
+    private async Task SetZoomThreshold()
+    {
         if (module != null)
         {
-            result = await module.InvokeAsync<string>("addLines");
+            await SetZoomThresholdJS(zoomThreshold);
         }
     }
+
+    private async Task SetZoomThresholdJS(int threshold)
+    {
+        await module!.InvokeVoidAsync("setZoomThreshold", threshold);
+    }
+
 }
