@@ -99,7 +99,7 @@ namespace Wander.Client.Classes
         {
             var feature = new GeoJsonFeature
             {
-                Geometry = JsonDocument.Parse(way.Line).RootElement,
+                Geometry = JsonDocument.Parse(way.Line).RootElement, // Assuming "Way" is GeoJSON string
                 Properties = new Dictionary<string, object>
                 {
                     { "osm_id", way.Id }
@@ -114,7 +114,7 @@ namespace Wander.Client.Classes
             // Serialize the FeatureCollection to GeoJSON
             var a = JsonSerializer.Serialize(featureCollection, new JsonSerializerOptions
             {
-                WriteIndented = false
+                WriteIndented = false // Optionally set true for pretty-print
             });
             return a;
         }
@@ -131,10 +131,9 @@ namespace Wander.Client.Classes
             [JsonPropertyName("type")]
             public string Type { get; set; } = "Feature";
             [JsonPropertyName("geometry")]
-            public JsonElement Geometry { get; set; }
+            public JsonElement Geometry { get; set; } // Assuming the geometry comes as a valid JSON string
             [JsonPropertyName("properties")]
             public Dictionary<string, object> Properties { get; set; } = new();
         }
-
     }
 }
