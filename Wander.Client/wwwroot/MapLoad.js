@@ -45,7 +45,6 @@ export function load_map() {
         zoomDisplay.style.zIndex = '1000'; //Ensures it's above the map
         zoomDisplay.textContent = `Zoom Level: ${map.getZoom()}`;
         document.getElementById('map').appendChild(zoomDisplay);
-
     }
     return "loaded basemap";
 }
