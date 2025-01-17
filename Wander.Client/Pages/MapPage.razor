@@ -14,6 +14,9 @@
 
 <button @onclick="UploadData">Load Trails</button>
 
+<p>Latitude: @Latitude</p>
+<p>Longitude: @Longitude</p>
+
 @code {
     @using Wander.Shared.Models
 
@@ -26,6 +29,9 @@
     //Default zoom threshold
     private int zoomThreshold = 12;
 
+    public double Latitude { get; set; }
+    public double Longitude { get; set; }
+
     // Initializes the map when the page is first rendered.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -35,9 +41,20 @@
             module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops.js?v=1.0");
             if (module != null)
             {
-                result = await module.InvokeAsync<string>("load_map");
+                var dotNetHelper = DotNetObjectReference.Create(this);
+
+                result = await module.InvokeAsync<string>("load_map", dotNetHelper);
             }
         }
+    }
+
+    //Recieve the coordinates from the click event in the map
+    [JSInvokable]
+    public void ReceiveCoordinates(double lat, double lng)
+    {
+        Latitude = lat;
+        Longitude = lng;
+        StateHasChanged();
     }
     // Ensures the module is disposed of when no longer needed.
     async ValueTask IAsyncDisposable.DisposeAsync()
