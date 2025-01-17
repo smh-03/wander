@@ -48,6 +48,16 @@ export function load_map() {
     }
     return "loaded basemap";
 }
+export function getMapBounds() {
+    if (map) {
+        const bounds = map.getBounds();
+        return {
+            southWest: { lat: bounds.getSouthWest().lat, lng: bounds.getSouthWest().lng },
+            northEast: { lat: bounds.getNorthEast().lat, lng: bounds.getNorthEast().lng },
+        };
+    }
+    return null;
+}
 
 export function addLines(data) {
     if (!map || !geojsonGroup) {

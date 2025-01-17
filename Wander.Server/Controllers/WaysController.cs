@@ -25,7 +25,7 @@ namespace Wander.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Way>>> GetWays()
         {
-            var ways = await _context.Ways.FromSqlRaw("SELECT p.osm_id, ST_AsGeoJSON(ST_Transform(p.way,4326)) as way FROM planet_osm_line as p LIMIT 10;").ToListAsync();
+            var ways = await _context.Ways.FromSqlRaw("SELECT p.osm_id, ST_AsGeoJSON(ST_Transform(p.way,4326)) as way FROM planet_osm_line as p LIMIT 100;").ToListAsync();
 
             return Ok(ways);
         }

@@ -13,9 +13,15 @@
 </div>
 
 <button @onclick="UploadData">Load Trails</button>
+<button @onclick="GetBounds">Get Bounds</button>
+<input type="text" readonly @bind="NorthEastCorner">NE</input>
+<input type="text" readonly @bind="SouthWestCorner">NE</input>
 
 @code {
-    @using Wander.Shared.Models
+@using Wander.Shared.Models
+
+    private string SouthWestCorner { get; set; }
+    private string NorthEastCorner { get; set; }
 
     // Holds reference to the JS module for map-related functions.
     private IJSObjectReference? module;
@@ -27,6 +33,7 @@
     private int zoomThreshold = 12;
 
     // Initializes the map when the page is first rendered.
+    //******************************************************************
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -39,6 +46,7 @@
             }
         }
     }
+    //******************************************************************
     // Ensures the module is disposed of when no longer needed.
     async ValueTask IAsyncDisposable.DisposeAsync()
     {
@@ -50,6 +58,7 @@
     // Holds the list of 'Way' objects to be displayed on the map.
     private List<Way> ways = new List<Way>();
 
+    //******************************************************************
     // Uploads data from the WayService and adds lines to the map.
     public async Task UploadData()
     {
@@ -84,5 +93,19 @@
     private async Task SetZoomThresholdJS(int threshold)
     {
         await module!.InvokeVoidAsync("setZoomThreshold", threshold);
+    }
+
+    private async Task GetBounds()
+    {
+        if (module == null)
+        {
+            module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops.js?v=1.0");
+        }
+        var bounds = await module.InvokeAsync<Bounds>("getMapBounds");
+        if (bounds != null)
+        {
+            SouthWestCorner = bounds.SouthWest.Lat + " " + bounds.SouthWest.Lng;
+            NorthEastCorner = bounds.NorthEast.Lat + " " + bounds.NorthEast.Lng;
+        }
     }
 }
