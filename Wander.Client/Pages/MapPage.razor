@@ -14,6 +14,7 @@
 </div>
 
 <button @onclick="UploadData">Load Trails</button>
+<button @onclick="getPoints">Load Points</button>
 
 <p>Latitude: @Latitude</p>
 <p>Longitude: @Longitude</p>
@@ -21,6 +22,7 @@
 <button @onclick="submitPoint">Submit Point</button>
 @code {
     @using Wander.Shared.Models
+    @using NetTopologySuite
 
     // Holds reference to the JS module for map-related functions.
     private IJSObjectReference? module;
@@ -94,9 +96,44 @@
 
     private List<point> points = new List<point>();
 
+    public async Task getPoints()
+    {
+        // Fetches the list of points.
+        points = await pointservice.GetPointsAsync();
+
+        //Ensure that the map is initialized before we try to add to it.
+        if (module == null)
+        {
+            module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops.js?v=1.0");
+        }
+
+        //Loop through every single point we received
+        foreach (var trail in ways)
+        {
+            //Turn each GeoJson string into a feature collection
+            string str = wayservice.BuildGeoJsonForWay(trail);
+
+            //Add it to the map
+            await module.InvokeAsync<string>("addLines", str);
+        }
+    }
+
     public async Task submitPoint()
     {
-        
+        // Create a Point using NetTopologySuite
+        var geomPoint = new NetTopologySuite.Geometries.Point(Longitude, Latitude)
+            {
+                SRID = 4326
+            };
+
+        // Create a new entity and add it to the DbSet
+        var newPoint = new point
+            {
+                _Id = 1,
+                _point = geomPoint
+            };
+
+        await pointservice.PostPointAsync(newPoint);
     }
 
     private async Task SetZoomThreshold()

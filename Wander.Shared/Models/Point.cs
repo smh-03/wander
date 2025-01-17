@@ -5,10 +5,11 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using NetTopologySuite.Geometries;
 
 namespace Wander.Shared.Models
 {
-    [Table("planet_osm_point")]
+    [Table("temp_points")]
     /*****************************
      *pulls map data from data base
      *and stores the segment id in 
@@ -18,9 +19,9 @@ namespace Wander.Shared.Models
     public class point
     {
         [Key]
-        [Column("osm_id")]
+        [Column("point_id")]
         public int _Id { get; set; }
-        [Column("way")]
-        public string _point { get; set; }
+        [Column("point_way")]
+        public Point _point { get; set; }
     }
 }

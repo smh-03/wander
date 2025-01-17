@@ -138,7 +138,12 @@ namespace Wander.Client.Classes
         // Fetches a list of ways from the API.
         public async Task<List<point>> GetPointsAsync()
         {
-            return await _httpClient.GetFromJsonAsync<List<Point>>("api/points/");
+            return await _httpClient.GetFromJsonAsync<List<point>>("api/points/");
+        }
+
+        public async Task<List<point>> PostPointAsync(point newPoint)
+        {
+            return await _httpClient.GetFromJsonAsync<List<point>>("api/points/");
         }
     }
 }

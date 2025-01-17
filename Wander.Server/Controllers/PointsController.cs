@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Wander.Shared.Models;
 
 namespace Wander.Server.Controllers
@@ -25,7 +26,7 @@ namespace Wander.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<point>>> GetPoints()
         {
-            var points = await _context.Points.FromSqlRaw("SELECT p.osm_id, ST_AsGeoJSON(ST_Transform(p.way,4326)) as way FROM planet_osm_point as p LIMIT 10;").ToListAsync();
+            var points = await _context.Points.FromSqlRaw("SELECT p.point_id, ST_AsGeoJSON(ST_Transform(p.point_way,4326)) as point_way FROM temp_points as p LIMIT 10;").ToListAsync();
 
             return Ok(points);
         }
@@ -42,12 +43,12 @@ namespace Wander.Server.Controllers
             return pt;
         }
         [HttpPost]
-        public async Task<ActionResult<point>> PostPoint(point point)
+        public async Task<ActionResult<point>> PostPoint(point newPoint)
         {
-            _context.Points.Add(point);
+            _context.Points.Add(newPoint);
             await _context.SaveChangesAsync();
 
-            return CreatedAtAction("GetPoint", new { id = point._Id }, point);
+            return CreatedAtAction("GetPoint", new { id = newPoint._Id }, newPoint);
         }
     }
 }
