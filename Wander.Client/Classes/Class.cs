@@ -126,4 +126,19 @@ namespace Wander.Client.Classes
             public Dictionary<string, object> Properties { get; set; } = new();
         }
     }
+    public class PointService
+    {
+        private readonly HttpClient _httpClient;
+        private readonly JsonSerializerOptions _options;
+        // Constructor that injects HttpClient and configures JSON serializer options.
+        public PointService(HttpClient httpClient)
+        {
+            this._httpClient = httpClient;
+        }
+        // Fetches a list of ways from the API.
+        public async Task<List<point>> GetPointsAsync()
+        {
+            return await _httpClient.GetFromJsonAsync<List<Point>>("api/points/");
+        }
+    }
 }
