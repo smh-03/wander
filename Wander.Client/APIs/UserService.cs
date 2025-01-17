@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 using Wander.Shared.Models;
 using System.Collections;
 
-namespace Wander.Client.Classes
+namespace Wander.Client.APIs
 {
     public class UserService
     {

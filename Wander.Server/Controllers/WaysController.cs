@@ -16,11 +16,13 @@ namespace Wander.Server.Controllers
     {
         private readonly ApplicationDbContext _context;
 
+        //******************************************************************************
         public WaysController(ApplicationDbContext context)
         {
             _context = context;
         }
 
+        //******************************************************************************
         // GET: api/Ways
         // Retrieves a list of all ways from the database.
         [HttpGet]
@@ -31,40 +33,28 @@ namespace Wander.Server.Controllers
             return Ok(ways);
         }
 
+        //******************************************************************************
         // GET: api/WaysBounded
         // Retrieves a list of all ways from the database.
         [HttpGet("bounded")]
         public async Task<ActionResult<IEnumerable<Way>>> GetWaysBounded(
-            [FromQuery] string sw_lng, 
-            [FromQuery] string sw_lat, 
-            [FromQuery] string ne_lng, 
-            [FromQuery] string ne_lat)
+            string sw_lng, 
+            string sw_lat, 
+            string ne_lng, 
+            string ne_lat)
         {
             var ways = await _context.Ways.FromSqlRaw("" +
                 "SELECT p.osm_id, ST_AsGeoJSON(ST_Transform(p.way, 4326)) AS way " +
                 "FROM planet_osm_line AS p " +
-                "WHERE ST_Within(ST_Transform(p.way, 4326), ST_MakeEnvelope( " +
+                //"WHERE ST_Within(ST_Transform(p.way, 4326), ST_MakeEnvelope( " +
+                "WHERE ST_Intersects(ST_Transform(p.way, 4326), ST_MakeEnvelope( " +
                 sw_lng + ", " +
                 sw_lat + ", " +
                 ne_lng + ", " +
                 ne_lat + ", " +
                 "4326)) " +
-                "LIMIT 100;"//,
-                //new NpgsqlParameter("@sw_lng", sw_lng),
-                //new NpgsqlParameter("@sw_lat", sw_lat),
-                //new NpgsqlParameter("@ne_lng", ne_lng),
-                //new NpgsqlParameter("@ne_lat", ne_lat)
+                "LIMIT 100;"
                 ).ToListAsync();
-
-            //var ways = await _context.Ways.FromSqlRaw("SELECT p.osm_id, ST_AsGeoJSON(ST_Transform(p.way, 4326)) AS way " +
-            //    "FROM planet_osm_line AS p " +
-            //    "WHERE ST_Within(ST_Transform(p.way, 4326), ST_MakeEnvelope( " +
-            //    "-122.032527923584, " +
-            //    "42.819580715795915, " +
-            //    "-121.92953109741212, " +
-            //    "42.8699254870066, " +
-            //    "4326)) " +
-            //    "LIMIT 100;").ToListAsync();
 
             return Ok(ways);
         }
