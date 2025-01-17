@@ -26,6 +26,14 @@ namespace Wander.Client.Classes
         {
             return await _httpClient.GetFromJsonAsync<List<Way>>("api/ways/");
         }
+
+        //*******************************************************************
+        public async Task<List<Way>> GetWaysBoundedAsync(double swLng, double swLat, double neLng, double neLat)
+        {
+            return await _httpClient.GetFromJsonAsync<List<Way>>(
+                $"api/ways/bounded?sw_lng={swLng}&sw_lat={swLat}&ne_lng={neLng}&ne_lat={neLat}");
+        }
+
         // Fetches a specific way by ID from the API.
         public async Task<Way> GetWayAsync(int id)
         {

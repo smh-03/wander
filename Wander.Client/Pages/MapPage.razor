@@ -13,6 +13,7 @@
 </div>
 
 <button @onclick="UploadData">Load Trails</button>
+<button @onclick="UploadDataBounded">Load Bounding Box</button>
 <button @onclick="GetBounds">Get Bounds</button>
 <input type="text" readonly @bind="NorthEastCorner">NE</input>
 <input type="text" readonly @bind="SouthWestCorner">NE</input>
@@ -73,6 +74,35 @@
 
         //Loop through every single way we received
         foreach (var trail in ways)
+        {
+            //Turn each GeoJson string into a feature collection
+            string str = wayservice.BuildGeoJsonForWay(trail);
+
+            //Add it to the map
+            await module.InvokeAsync<string>("addLines", str);
+        }
+    }
+
+    private List<Way> ways2 = new List<Way>();
+    //******************************************************************
+    public async Task UploadDataBounded()
+    {
+        if (module == null)
+        {
+            module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops.js?v=1.0");
+        }
+
+        var bounds = await module.InvokeAsync<Bounds>("getMapBounds");
+
+        if (bounds != null)
+        {        // Fetches the list of ways.
+            ways2 = await wayservice.GetWaysBoundedAsync(bounds.SouthWest.Lng,
+                                                        bounds.SouthWest.Lat,
+                                                        bounds.NorthEast.Lng,
+                                                        bounds.NorthEast.Lat);
+        }
+        //Loop through every single way we received
+        foreach (var trail in ways2)
         {
             //Turn each GeoJson string into a feature collection
             string str = wayservice.BuildGeoJsonForWay(trail);
