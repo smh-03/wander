@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using NetTopologySuite.Geometries;
+using System.Runtime.InteropServices;
 
 namespace Wander.Shared.Models
 {
@@ -19,6 +20,7 @@ namespace Wander.Shared.Models
     public class Waypoint
     {
         [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("point_id")]
         public int _Id { get; set; }
         [Column("point_way")]

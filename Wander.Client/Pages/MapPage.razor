@@ -130,10 +130,10 @@
 
         var geoJsonWriter = new GeoJsonWriter();
         string geoJson = geoJsonWriter.Write(geomPoint);
+
         // Create a new entity and add it to the DbSet
         var newPoint = new Waypoint
             {
-                _Id = 1,
                 _point = geoJson
             };
 

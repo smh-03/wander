@@ -139,12 +139,12 @@ namespace Wander.Client.Classes
         // Fetches a list of ways from the API.
         public async Task<List<Waypoint>> GetPointsAsync()
         {
-            return await _httpClient.GetFromJsonAsync<List<Waypoint>>("api/points/");
+            return await _httpClient.GetFromJsonAsync<List<Waypoint>>("api/waypoints/");
         }
 
         public async Task PostPointAsync(Waypoint newPoint)
         {
-            await _httpClient.PostAsJsonAsync("api/points/", newPoint);
+            await _httpClient.PostAsJsonAsync("api/waypoints/", newPoint);
         }
 
         public string BuildGeoJsonForWaypoint(Waypoint waypoint)
