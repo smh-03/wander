@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Wander.Shared.Models;
 
 namespace Wander.Server.Controllers
@@ -15,17 +16,45 @@ namespace Wander.Server.Controllers
     {
         private readonly ApplicationDbContext _context;
 
+        //******************************************************************************
         public WaysController(ApplicationDbContext context)
         {
             _context = context;
         }
 
+        //******************************************************************************
         // GET: api/Ways
         // Retrieves a list of all ways from the database.
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Way>>> GetWays()
         {
-            var ways = await _context.Ways.FromSqlRaw("SELECT p.osm_id, ST_AsGeoJSON(ST_Transform(p.way,4326)) as way FROM planet_osm_line as p LIMIT 10;").ToListAsync();
+            var ways = await _context.Ways.FromSqlRaw("SELECT p.osm_id, ST_AsGeoJSON(ST_Transform(p.way,4326)) as way FROM planet_osm_line as p LIMIT 100;").ToListAsync();
+
+            return Ok(ways);
+        }
+
+        //******************************************************************************
+        // GET: api/WaysBounded
+        // Retrieves a list of all ways from the database.
+        [HttpGet("bounded")]
+        public async Task<ActionResult<IEnumerable<Way>>> GetWaysBounded(
+            string sw_lng, 
+            string sw_lat, 
+            string ne_lng, 
+            string ne_lat)
+        {
+            var ways = await _context.Ways.FromSqlRaw("" +
+                "SELECT p.osm_id, ST_AsGeoJSON(ST_Transform(p.way, 4326)) AS way " +
+                "FROM planet_osm_line AS p " +
+                //"WHERE ST_Within(ST_Transform(p.way, 4326), ST_MakeEnvelope( " +
+                "WHERE ST_Intersects(ST_Transform(p.way, 4326), ST_MakeEnvelope( " +
+                sw_lng + ", " +
+                sw_lat + ", " +
+                ne_lng + ", " +
+                ne_lat + ", " +
+                "4326)) " +
+                "LIMIT 100;"
+                ).ToListAsync();
 
             return Ok(ways);
         }
