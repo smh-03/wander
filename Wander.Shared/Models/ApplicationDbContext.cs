@@ -10,6 +10,6 @@ namespace Wander.Shared.Models
         }
         public DbSet<User> Users { get; set; }
         public DbSet<Way> Ways { get; set; }
-        public DbSet<point> Points { get; set; }
+        public DbSet<Waypoint> Points { get; set; }
     }
 }

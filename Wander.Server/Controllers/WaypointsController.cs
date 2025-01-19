@@ -5,18 +5,20 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using NetTopologySuite.IO;
 using Npgsql;
 using Wander.Shared.Models;
+using NetTopologySuite.Geometries;
 
 namespace Wander.Server.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class PointsController : Controller
+    public class WaypointsController : Controller
     {
         private readonly ApplicationDbContext _context;
 
-        public PointsController(ApplicationDbContext context)
+        public WaypointsController(ApplicationDbContext context)
         {
             _context = context;
         }
@@ -24,14 +26,15 @@ namespace Wander.Server.Controllers
         // GET: api/Points
         // Retrieves a list of all points from the database.
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<point>>> GetPoints()
+        public async Task<ActionResult<IEnumerable<Waypoint>>> GetPoints()
         {
-            var points = await _context.Points.FromSqlRaw("SELECT p.point_id, ST_AsGeoJSON(ST_Transform(p.point_way,4326)) as point_way FROM temp_points as p LIMIT 10;").ToListAsync();
+            var points = await _context.Points.FromSqlRaw("SELECT p.point_id, p.point_way FROM temp_points as p LIMIT 10;").ToListAsync();
 
             return Ok(points);
         }
+
         [HttpGet("{id}")]
-        public async Task<ActionResult<point>> GetPoint(int id)
+        public async Task<ActionResult<Waypoint>> GetPoint(int id)
         {
             var pt = await _context.Points.FindAsync(id);
 
@@ -43,7 +46,7 @@ namespace Wander.Server.Controllers
             return pt;
         }
         [HttpPost]
-        public async Task<ActionResult<point>> PostPoint(point newPoint)
+        public async Task<ActionResult<Waypoint>> PostPoint(Waypoint newPoint)
         {
             _context.Points.Add(newPoint);
             await _context.SaveChangesAsync();

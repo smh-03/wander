@@ -16,12 +16,12 @@ namespace Wander.Shared.Models
      *int Id and ways as string
      *point
      ****************************/
-    public class point
+    public class Waypoint
     {
         [Key]
         [Column("point_id")]
         public int _Id { get; set; }
         [Column("point_way")]
-        public Point _point { get; set; }
+        public string _point { get; set; }
     }
 }

@@ -108,42 +108,67 @@ namespace Wander.Client.Classes
             });
             return a;
         }
-        public class GeoJsonFeatureCollection
-        {
-            [JsonPropertyName("type")]
-            public string Type { get; set; } = "FeatureCollection";
-            [JsonPropertyName("features")]
-            public List<GeoJsonFeature> Features { get; set; } = new();
-        }
-
-        public class GeoJsonFeature
-        {
-            [JsonPropertyName("type")]
-            public string Type { get; set; } = "Feature";
-            [JsonPropertyName("geometry")]
-            public JsonElement Geometry { get; set; } // Assuming the geometry comes as a valid JSON string
-            [JsonPropertyName("properties")]
-            public Dictionary<string, object> Properties { get; set; } = new();
-        }
     }
-    public class PointService
+    public class GeoJsonFeatureCollection
+    {
+        [JsonPropertyName("type")]
+        public string Type { get; set; } = "FeatureCollection";
+        [JsonPropertyName("features")]
+        public List<GeoJsonFeature> Features { get; set; } = new();
+    }
+
+    public class GeoJsonFeature
+    {
+        [JsonPropertyName("type")]
+        public string Type { get; set; } = "Feature";
+        [JsonPropertyName("geometry")]
+        public JsonElement Geometry { get; set; } // Assuming the geometry comes as a valid JSON string
+        [JsonPropertyName("properties")]
+        public Dictionary<string, object> Properties { get; set; } = new();
+    }
+
+    public class WaypointService
     {
         private readonly HttpClient _httpClient;
         private readonly JsonSerializerOptions _options;
         // Constructor that injects HttpClient and configures JSON serializer options.
-        public PointService(HttpClient httpClient)
+        public WaypointService(HttpClient httpClient)
         {
             this._httpClient = httpClient;
         }
         // Fetches a list of ways from the API.
-        public async Task<List<point>> GetPointsAsync()
+        public async Task<List<Waypoint>> GetPointsAsync()
         {
-            return await _httpClient.GetFromJsonAsync<List<point>>("api/points/");
+            return await _httpClient.GetFromJsonAsync<List<Waypoint>>("api/points/");
         }
 
-        public async Task<List<point>> PostPointAsync(point newPoint)
+        public async Task PostPointAsync(Waypoint newPoint)
         {
-            return await _httpClient.GetFromJsonAsync<List<point>>("api/points/");
+            await _httpClient.PostAsJsonAsync("api/points/", newPoint);
+        }
+
+        public string BuildGeoJsonForWaypoint(Waypoint waypoint)
+        {
+            var feature = new GeoJsonFeature
+            {
+                Geometry = JsonDocument.Parse(waypoint._point).RootElement,
+                Properties = new Dictionary<string, object>
+                {
+                    { "point_id", waypoint._Id }
+                }
+            };
+
+            var featureCollection = new GeoJsonFeatureCollection
+            {
+                Features = new List<GeoJsonFeature> { feature }
+            };
+
+            // Serialize the FeatureCollection to GeoJSON
+            var a = JsonSerializer.Serialize(featureCollection, new JsonSerializerOptions
+            {
+                WriteIndented = false // Optionally set true for pretty-print
+            });
+            return a;
         }
     }
 }
