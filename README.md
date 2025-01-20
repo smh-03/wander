@@ -53,7 +53,7 @@ Get current osm data here: https://gitlab.cset.oit.edu/wander/tech-examples/-/tr
 
 If you get stuck at any point follow this video: https://www.youtube.com/watch?v=NnJ4ZJa3k_Y
 
-## Accessing the Live Server Postgres database
+### Accessing the Live Server Postgres database
 1. Open **pgAdmin 4**.
 2. Right click on **Servers** (upper left), then **Register->Server**
 3. Enter a name for the server (for example, Wander Remote Server).
