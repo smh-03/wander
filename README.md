@@ -68,10 +68,10 @@ If you get stuck at any point follow this video: https://www.youtube.com/watch?v
 3. Place your downloaded exe within this folder.
 4. Rename the .exe to **gitlab-runner.exe**.
 5. Go to the main page of the project GitLab.
-6. Under Settings->CI/CD, then under Runners, click "New Project Runner"
+6. Under **Settings->CI/CD**, then under **Runners**, click **New Project Runner**
 7. Select **Run untagged jobs** and give the runner a brief description. (For example, Jan laptop)
 8. Click **Create Runner**
-9. Select Windows as your operating system
+9. Select **Windows** as your operating system
 10. Copy the given code lower on the GitLab page.
 11. Start Command Prompt with admin permissions.
 12. Type ```cd C:\GitLab-Runner```
