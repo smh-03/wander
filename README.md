@@ -3,10 +3,64 @@
 ## Description
 Blazor Webapp dedicated to finding and creating wilderness trails.
 
+
+## Live Server
+
+### Accessing the server
+1. Open **putty**
+2. Set ```wander.janryser.org``` as host name, then click **Open**.
+3. When prompted, enter username as ```wander```. Password is the standard project password.
+
+### Creating a release version
+1. In **Visual Studios**, right click the **Wander.Server** project, then **Publish**.
+2. Click **New project**, then **Folder**,**Next**, and **Finish**.
+3. Edit the **Target Runtime**.
+4. Under the **Target Runtime** dropdown, select **linux-x64**.
+5. Under the **File Publish Options** dropdown, check **Delete all existing files prior to publish**.
+6. Click **Save**, then **Publish** in the upper right.
+
+### Pushing to the Live Server
+1. Access the **Live Server** (see above)
+2. Run ```cd wander```, then ```rm -rf *```
+3. From the Visual Studios publish folder, open **Command Line**.
+	- By default, this is in \build\Wander.Server\bin\Release\net8.0\publish
+4. In **Command Line**, run ```src -R wander@janryser.org/wander *```
+5. Once this completes, in **putty**, run ```sudo systemctl restart wander```
+6. Check the website is live and running (you may need to clear the cache first) at wander.janryser.org
+
+
 ## Postgres
 ### Postgres installation
+Postgres can be downloaded here: https://www.enterprisedb.com/downloads/postgres-postgresql-downloads
+Make sure to install the PostGIS extension after finishing installation.
+
 ### OSM data
-### Setting up the OSM database
+Get current osm data here: https://gitlab.cset.oit.edu/wander/tech-examples/-/tree/geojson/GeoJSONconverter?ref_type=heads
+
+### Setting up a local OSM database
+1. Download and install OSM2pgsql from here: https://osm2pgsql.org/doc/install/windows.html
+	- Follow this guide to install it system wide here: https://learnosm.org/en/osm-data/osm2pgsql/
+2. Download the style guide from here: https://learnosm.org/files/default.style
+	- This is best placed in the same directory as your osm data.
+3. Open **pgAdmin 4**.
+4. Right click **PostgreSQL 17**, and then go **Create->Database**.
+5. Name the database ```osm``` and then click **Save**.
+6. In the query tool (next to Object Explorer in the upper left), separately run:
+	- ```CREATE extension postgis;```
+	- ```CREATE extension hstore;```
+7. Open **Command Line** in the directory with your osm data and the style file.
+8. Run ```osm2pgsql -c -d osm -U postgres -H localhost -W -S default.style map.osm```.
+
+If you get stuck at any point follow this video: https://www.youtube.com/watch?v=NnJ4ZJa3k_Y
+
+## Accessing the Live Server Postgres database
+1. Open **pgAdmin 4**.
+2. Right click on **Servers** (upper left), then **Register->Server**
+3. Enter a name for the server (for example, Wander Remote Server).
+4. Go to the **Connection** tab.
+5. Enter ```janryser.org``` for **Host name**, and the default project password for **Password**.
+6. Toggle **Save password?**, then click **Save**.
+
 
 ## GitLab Runner
 1. Download the software from here: https://s3.dualstack.us-east-1.amazonaws.com/gitlab-runner-downloads/latest/binaries/gitlab-runner-windows-amd64.exe
@@ -38,12 +92,13 @@ Planned features:
 - Data for all of Oregon
 - Successful data requests
 
+
 ## Authors and acknowledgment
 In no particular order:
-Jan Ryser
-Stephen Hunter
-Travis Osgood
-Matthew Eberhart
+Jan Ryser,
+Stephen Hunter,
+Travis Osgood,
+Matthew Eberhart,
 Noe Valley
 
 ## License
