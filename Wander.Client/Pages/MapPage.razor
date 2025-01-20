@@ -3,14 +3,21 @@
 @implements IAsyncDisposable
 @inject Wander.Client.APIs.WayService wayservice
 @inject Wander.Client.APIs.WaypointService waypointservice
+@inject GeocodingService geocodingservice
+
 
 <h3>Map</h3>
-<div id="map" style="width:600px; height:400px;"></div>
+<div id="map" style="width:600px; height:400px";></div>
 
 <div style="margin-bottom: 10px;">
     <label for="zoomThreshold">Set Zoom Threshold:</label>
     <input id="zoomThreshold" type="number" @bind="zoomThreshold" style="width: 80px; text-align: center;" min="1" max="20" />
     <button @onclick="SetZoomThreshold">Set</button>
+</div>
+
+<div>
+    <input @bind="searchQuery" placeholder="Search location (e.g., Crater Lake)" />
+    <button @onclick="searchLocation">Search</button>
 </div>
 
 <button @onclick="UploadData">Load Trails</button>
@@ -41,6 +48,8 @@
 
     public double Latitude { get; set; }
     public double Longitude { get; set; }
+
+    private string searchQuery = "";
 
     //******************************************************************
     // Initializes the map when the page is first rendered.
@@ -197,6 +206,33 @@
         await module!.InvokeVoidAsync("setZoomThreshold", threshold);
     }
 
+    //*******************************************************************
+
+    private async Task searchLocation()
+    {
+        if (!string.IsNullOrWhiteSpace(searchQuery))
+        {
+            await SearchAndPanToLocation(searchQuery);
+        }
+    }
+
+    //*******************************************************************
+    private async Task SearchAndPanToLocation(string location)
+    {
+        // Use the geocoding service to get coordinates
+        var coordinates = await geocodingservice.GetCoordinates(location);
+        if (coordinates.HasValue)
+        {
+            var (lat, lon) = coordinates.Value;
+
+            // Call JavaScript to pan the map
+            await JSRuntime.InvokeVoidAsync("panToLocation", lat, lon);
+        }
+        else
+        {
+            Console.WriteLine("Location not found.");
+        }
+    }
     //*******************************************************************
     public string BuildGeoJsonForWay(Way way)
     {
