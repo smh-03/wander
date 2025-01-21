@@ -7,15 +7,12 @@
 <button @onclick="UploadData">Get</button>
 <textarea id="Lati" title="Latitude"></textarea>
 <textarea id="Longi" title="Longitude"></textarea>
-<button @onclick="CustomLoadMap">Insert</button>
+<button @onclick="CustomLoadMap">Locate</button>
 <button @onclick="ToggleClickToAddMarker">Toggle Marker Placement</button>
 
 <div id="map" style="width:600px; height:400px;"></div>
 @code {
 @using Wander.Shared.Models
-
-
-    private int toggle = 0;
 
 
 
@@ -58,14 +55,8 @@
     private async Task ToggleClickToAddMarker()
     {
         if (module != null)
-        {
-            if (toggle == 0)
-            {
-                toggle = 1;
-            }
-            else toggle = 0;
-            string result = await module.InvokeAsync<string>("toggleClickToAddMarker", toggle);
-            Console.WriteLine(result);
+        {     
+            await module.InvokeAsync<string>("toggleClickToAddMarker");  
         }
     }
 

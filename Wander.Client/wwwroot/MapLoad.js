@@ -1,5 +1,5 @@
 ﻿let map;
-
+let isClickEnabled = false;
 export function load_map() {
     map = L.map('map').setView({ lat: 42.9446, lon: -122.1090 }, 12);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
@@ -36,21 +36,24 @@ export function toggleClickToAddMarker(Toggle) {
     if (!map) {
         return "Map is not initialized";
     }
-    if (Toggle == 0) {
-        map.on('click', function (e) {
-            
-        });
-    }
+
     // Add click event listener
-    map.on('click', function (e) {
-        // Get the latitude and longitude of the click event
-        const { lat, lng } = e.latlng;
+    if (isClickEnabled) {
+        map.off('click', handleMapClick);
+        isClickEnabled = false;
+        return "Click-to-add-marker disabled";
+    } else {
+        map.on('click', handleMapClick);
+        isClickEnabled = true;
+        return "Click-to-add-marker enabled";
+    }
+}
 
-        // Add a marker at the clicked location
-        L.marker([lat, lng]).addTo(map);
+function handleMapClick(e) {
+    // Get the latitude and longitude of the click event
+    const { lat, lng } = e.latlng;
 
-        console.log(`Marker added at: ${lat}, ${lng}`);
-    });
-
-    return "Click-to-add-marker enabled";
+    // Add a marker at the clicked location
+    L.marker([lat, lng]).addTo(map);
+    console.log(`Marker added at: ${lat}, ${lng}`);
 }
