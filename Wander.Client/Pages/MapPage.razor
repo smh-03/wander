@@ -8,12 +8,15 @@
 
 <div style="margin-bottom: 10px;">
     <label for="zoomThreshold">Set Zoom Threshold:</label>
-    <input id="zoomThreshold" type="number" @bind="zoomThreshold" style="width: 80px; text-align: center;" min="1" max="20" />
+    <input id="zoomThreshold" type="number" @bind="zoomThreshold" style="width: 80px; text-align: center;" min="1" max="20"/>
     <button @onclick="SetZoomThreshold">Set</button>
 </div>
 
 <button @onclick="UploadData">Load Trails</button>
 <button @onclick="UploadDataBounded">Load Bounding Box</button>
+<input id="latitude" type="number" step="0.000001" @bind="latitude" style="width: 80px; text-align: center;" max="90" min="-90"/>
+<input id="longitude" type="number" step="0.000001" @bind="longitude" style="width: 80px; text-align: center;" max="180" min="-180"/>
+<button @onclick="CustomLoadMap">Locate</button>
 
 @code {
 @using Wander.Shared.Models
@@ -29,6 +32,9 @@
 
     //Default zoom threshold
     private int zoomThreshold = 12;
+
+    private float latitude = 0;
+    private float longitude = 0;
 
     //******************************************************************
     // Initializes the map when the page is first rendered.
@@ -147,5 +153,13 @@
                 WriteIndented = false // Optionally set true for pretty-print
             });
         return a;
+    }
+
+    public async Task CustomLoadMap()
+    {
+        if (module != null)
+        {
+            await module.InvokeVoidAsync("custom_load_map", latitude, longitude);
+        }
     }
 }
