@@ -14,13 +14,16 @@
 
 <button @onclick="UploadData">Load Trails</button>
 <button @onclick="UploadDataBounded">Load Bounding Box</button>
+<textarea id="Lati" title="Latitude"></textarea>
+<textarea id="Longi" title="Longitude"></textarea>
+<button @onclick="CustomLoadMap">Locate</button>
+
 
 @code {
 @using Wander.Shared.Models
 @using Wander.Client.Classes
 @using System.Text.Json
 @using Wander.Client.APIs
-
     // Holds reference to the JS module for map-related functions.
     private IJSObjectReference? module;
 
@@ -147,5 +150,26 @@
                 WriteIndented = false // Optionally set true for pretty-print
             });
         return a;
+    }
+
+    public async Task CustomLoadMap()
+
+    {
+        if (module != null)
+        {
+            //Retrieves elements from the text areas
+            string Latitude = await module.InvokeAsync<string>("getElementValueById", "Lati");
+            string Longitude = await module.InvokeAsync<string>("getElementValueById", "Longi");
+
+            //Parses the retrieved values as doubles, testing if they are legitimate
+            if (double.TryParse(Latitude, out double latitude) && double.TryParse(Longitude, out double longitude))
+            {
+                await module.InvokeVoidAsync("custom_load_map", latitude, longitude);
+            }
+            else
+            {
+                Console.WriteLine("Invalid latitude or longitude input.");
+            }
+        }
     }
 }

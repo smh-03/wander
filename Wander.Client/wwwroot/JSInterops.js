@@ -94,6 +94,19 @@ export function showLayer() {
     }
 }
 
+export function custom_load_map(Latitude, Longitude) {
+    //Gets the coordinates from user input and sets map location to that area
+    map.setView({ lat: Latitude, lon: Longitude }, 12);
+    return "loaded basemap location";
+}
+
+export function getElementValueById(id) {
+    //Identifies and returns the element from a text area by ID
+    const element = document.getElementById(id);
+    return element ? element.value : '';
+}
+
+
 document.addEventListener('DOMContentLoaded', () => {
     load_map(); // Ensure the map is loaded on page load
 });
