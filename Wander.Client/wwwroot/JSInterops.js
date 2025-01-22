@@ -94,9 +94,9 @@ export function showLayer() {
     }
 }
 
-export function custom_load_map(Latitude, Longitude) {
+export function custom_load_map(latitude, longitude) {
     //Gets the coordinates from user input and sets map location to that area
-    map.setView({ lat: Latitude, lon: Longitude }, 12);
+    map.setView({ lat: latitude, lon: longitude }, 12);
     return "loaded basemap location";
 }
 
