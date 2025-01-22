@@ -100,13 +100,6 @@ export function custom_load_map(Latitude, Longitude) {
     return "loaded basemap location";
 }
 
-export function getElementValueById(id) {
-    //Identifies and returns the element from a text area by ID
-    const element = document.getElementById(id);
-    return element ? element.value : '';
-}
-
-
 document.addEventListener('DOMContentLoaded', () => {
     load_map(); // Ensure the map is loaded on page load
 });
