@@ -109,6 +109,8 @@ namespace Wander.Server.Controllers
 
             return NoContent();
         }
+
+        //******************************************************************************
         // Checks if a user exists in the database by their ID.
         private bool UserExists(int id)
         {
