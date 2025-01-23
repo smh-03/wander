@@ -50,6 +50,7 @@ TestResult.xml
 nunit-*.xml
 
 # Build Results of an ATL Project
+Wander.Server/.config/
 [Dd]ebugPS/
 [Rr]eleasePS/
 dlldata.c
