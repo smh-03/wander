@@ -15,11 +15,13 @@ namespace Wander.Server.Controllers
     {
         private readonly ApplicationDbContext _context;
 
+        //******************************************************************************
         public UsersController(ApplicationDbContext context)
         {
             _context = context;
         }
 
+        //******************************************************************************
         // GET: api/Users
         // Retrieves the list of all users from the database.
         [HttpGet]
@@ -28,6 +30,7 @@ namespace Wander.Server.Controllers
             return await _context.Users.ToListAsync();
         }
 
+        //******************************************************************************
         // GET: api/Users/5
         // Retrieves a specific user by their ID. Returns 404 if the user is not found.
         [HttpGet("{id}")]
@@ -43,6 +46,7 @@ namespace Wander.Server.Controllers
             return user;
         }
 
+        //******************************************************************************
         // PUT: api/Users/5
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         // Updates an existing user's details. Returns 400 if the ID doesn't match and 404 if the user is not found.
@@ -75,6 +79,7 @@ namespace Wander.Server.Controllers
             return NoContent();
         }
 
+        //******************************************************************************
         // POST: api/Users
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPost]
@@ -87,6 +92,7 @@ namespace Wander.Server.Controllers
             return CreatedAtAction("GetUser", new { id = user.Id }, user);
         }
 
+        //******************************************************************************
         // DELETE: api/Users/5
         [HttpDelete("{id}")]
         // Deletes a user by their ID. Returns 404 if the user is not found.
