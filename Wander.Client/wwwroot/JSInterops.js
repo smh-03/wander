@@ -2,7 +2,7 @@
 var has_data = false;
 var geojsonGroup;
 var zoomThresh = 12;
-export function load_map() {
+export function load_map(dotNetHelper) {
     if (!map) {
         map = L.map('map').setView({ lat: 42.9446, lon: -122.1090 }, 12);
 
@@ -23,14 +23,27 @@ export function load_map() {
                 zoomDisplay.textContent = `Zoom Level: ${currentZoom}`;
             }
 
+            //Only if we have displayed lines on the map
             if (has_data) {
+            //If we zoom out too far hide the trail lines
                 if (currentZoom < zoomThresh) {
                     hideLayer();
                 }
+                //If we are not zoomed out enough or we zoomed back in display the lines
                 else {
                     showLayer();
                 }
             }
+        });
+
+        //The click event. Take a wild guess
+        map.on('click', function (e) {
+            //Get the longitude and latitude of the clicked point
+            var lat = e.latlng.lat;
+            var lng = e.latlng.lng;
+
+            //Invoke the function in MapPage to update the coordinates
+            dotNetHelper.invokeMethodAsync('ReceiveCoordinates', lat, lng);
         });
 
         //Create zoom level display
