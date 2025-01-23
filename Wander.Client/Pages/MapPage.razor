@@ -162,4 +162,32 @@
             await module.InvokeVoidAsync("custom_load_map", latitude, longitude);
         }
     }
+
+    public async Task CustomLoadMap()
+    {
+        if (module != null)
+        {
+            //Retrieves elements from the text areas
+            string Latitude = await module.InvokeAsync<string>("getElementValueById", "Lati");
+            string Longitude = await module.InvokeAsync<string>("getElementValueById", "Longi");
+
+            //Parses the retrieved values as doubles, testing if they are legitimate
+            if (double.TryParse(Latitude, out double latitude) && double.TryParse(Longitude, out double longitude))
+            {
+                await module.InvokeVoidAsync("custom_load_map", latitude, longitude);
+            }
+            else
+            {
+                Console.WriteLine("Invalid latitude or longitude input.");
+            }
+        }
+    }
+
+    private async Task ToggleClickToAddMarker()
+    {
+        if (module != null)
+        {
+            await module.InvokeAsync<string>("toggleClickToAddMarker");
+        }
+    }
 }
