@@ -2,6 +2,7 @@
 @inject IJSRuntime JSRuntime
 @implements IAsyncDisposable
 @inject Wander.Client.APIs.WayService wayservice
+@inject Wander.Client.APIs.WaypointService waypointservice
 
 <h3>Map</h3>
 <div id="map" style="width:600px; height:400px;"></div>
@@ -17,12 +18,20 @@
 <input id="latitude" type="number" step="0.000001" @bind="latitude" style="width: 80px; text-align: center;" max="90" min="-90"/>
 <input id="longitude" type="number" step="0.000001" @bind="longitude" style="width: 80px; text-align: center;" max="180" min="-180"/>
 <button @onclick="CustomLoadMap">Locate</button>
+<button @onclick="getPoints">Load Points</button>
+
+<button @onclick="submitPoint">Submit Point</button>
+
 
 @code {
 @using Wander.Shared.Models
 @using Wander.Client.Classes
 @using System.Text.Json
 @using Wander.Client.APIs
+@using NetTopologySuite.IO
+@using NetTopologySuite.Geometries
+
+
 
     // Holds reference to the JS module for map-related functions.
     private IJSObjectReference? module;
@@ -44,9 +53,11 @@
         {
             // Loads the map JS module and calls the 'load_map' function.
             module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops.js?v=1.0");
+
             if (module != null)
             {
-                result = await module.InvokeAsync<string>("load_map");
+                var dotNetHelper = DotNetObjectReference.Create(this);
+                result = await module.InvokeAsync<string>("load_map", dotNetHelper);
             }
         }
     }
@@ -54,7 +65,7 @@
     // Ensures the module is disposed of when no longer needed.
     async ValueTask IAsyncDisposable.DisposeAsync()
     {
-        if (module is not null)
+        if (module != null)
         {
             await module.DisposeAsync();
         }
@@ -155,11 +166,105 @@
         return a;
     }
 
+    //*******************************************************************
+    public string BuildGeoJsonForWaypoint(Waypoint point)
+    {
+        var feature = new GeoJsonFeature
+            {
+                Geometry = JsonDocument.Parse(point._point).RootElement,
+                Properties = new Dictionary<string, object>
+                {
+                    { "point_id", point._Id }
+                }
+            };
+
+        var featureCollection = new GeoJsonFeatureCollection
+            {
+                Features = new List<GeoJsonFeature> { feature }
+            };
+
+        // Serialize the FeatureCollection to GeoJSON
+        var a = JsonSerializer.Serialize(featureCollection, new JsonSerializerOptions
+            {
+                WriteIndented = false // Optionally set true for pretty-print
+            });
+
+        return a;
+    }
+
     public async Task CustomLoadMap()
     {
         if (module != null)
         {
             await module.InvokeVoidAsync("custom_load_map", latitude, longitude);
         }
+    }
+
+    private List<Waypoint> points = new List<Waypoint>();
+    //******************************************************************
+    public async Task getPoints()
+    {
+        // Fetches the list of points.
+        points = await waypointservice.GetPointsAsync();
+
+        //Ensure that the map is initialized before we try to add to it.
+        if (module == null)
+        {
+            module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops.js?v=1.0");
+        }
+
+        //Loop through every single point we received
+        foreach (var trail in points)
+        {
+            //Turn each GeoJson string into a feature collection
+            string str = BuildGeoJsonForWaypoint(trail);
+
+            //Add it to the map
+            await module.InvokeAsync<string>("addLines", str);
+        }
+    }
+
+
+
+    //Recieve the coordinates from the click event in the map
+    [JSInvokable]
+
+    public void ReceiveCoordinates(float lat, float lng)
+
+
+
+    {
+
+        latitude = lat;
+
+        longitude = lng;
+
+        StateHasChanged();
+
+    }
+
+
+
+
+
+    //******************************************************************
+    public async Task submitPoint()
+    {
+        // Create a Point using NetTopologySuite
+        var geomPoint = new Point(longitude, latitude)
+            {
+                SRID = 4326
+            };
+
+        var geoJsonWriter = new GeoJsonWriter();
+        string geoJson = geoJsonWriter.Write(geomPoint);
+
+        // Create a new entity and add it to the DbSet
+        var newPoint = new Waypoint
+            {
+                _point = geoJson
+            };
+
+        await waypointservice.PostPointAsync(newPoint);
     }
 }
