@@ -15,10 +15,12 @@
 
 <button @onclick="UploadData">Load Trails</button>
 <button @onclick="UploadDataBounded">Load Bounding Box</button>
+<input id="latitude" type="number" step="0.000001" @bind="latitude" style="width: 80px; text-align: center;" max="90" min="-90"/>
+<input id="longitude" type="number" step="0.000001" @bind="longitude" style="width: 80px; text-align: center;" max="180" min="-180"/>
 <button @onclick="getPoints">Load Points</button>
 
-<p>Latitude: @Latitude</p>
-<p>Longitude: @Longitude</p>
+<p>Latitude: @latitude</p>
+<p>Longitude: @longitude</p>
 
 <button @onclick="submitPoint">Submit Point</button>
 
@@ -39,8 +41,8 @@
     //Default zoom threshold
     private int zoomThreshold = 12;
 
-    public double Latitude { get; set; }
-    public double Longitude { get; set; }
+    public double latitude { get; set; }
+    public double longitude { get; set; }
 
     //******************************************************************
     // Initializes the map when the page is first rendered.
@@ -73,8 +75,8 @@
     [JSInvokable]
     public void ReceiveCoordinates(double lat, double lng)
     {
-        Latitude = lat;
-        Longitude = lng;
+        latitude = lat;
+        longitude = lng;
         StateHasChanged();
     }
 
@@ -163,7 +165,7 @@
     public async Task submitPoint()
     {
         // Create a Point using NetTopologySuite
-        var geomPoint = new Point(Longitude, Latitude)
+        var geomPoint = new Point(longitude, latitude)
             {
                 SRID = 4326
             };
