@@ -18,11 +18,13 @@ namespace Wander.Server.Controllers
     {
         private readonly ApplicationDbContext _context;
 
+        //******************************************************************************
         public WaypointsController(ApplicationDbContext context)
         {
             _context = context;
         }
 
+        //******************************************************************************
         // GET: api/Points
         // Retrieves a list of all points from the database.
         [HttpGet]
@@ -33,6 +35,7 @@ namespace Wander.Server.Controllers
             return Ok(points);
         }
 
+        //******************************************************************************
         [HttpGet("{id}")]
         public async Task<ActionResult<Waypoint>> GetPoint(int id)
         {
@@ -45,6 +48,8 @@ namespace Wander.Server.Controllers
 
             return pt;
         }
+
+        //******************************************************************************
         [HttpPost]
         public async Task<ActionResult<Waypoint>> PostPoint(Waypoint newPoint)
         {
