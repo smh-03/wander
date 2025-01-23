@@ -59,6 +59,7 @@ namespace Wander.Server.Controllers
             return Ok(ways);
         }
 
+        //******************************************************************************
         // GET: api/Ways/5
         // Retrieves a specific way by its ID. Returns 404 if the way is not found.
         [HttpGet("{id}")]
@@ -74,6 +75,7 @@ namespace Wander.Server.Controllers
             return user;
         }
 
+        //******************************************************************************
         // PUT: api/Ways/5
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         // Updates an existing way. Returns 400 if the ID does not match and 404 if the way is not found.
@@ -106,6 +108,7 @@ namespace Wander.Server.Controllers
             return NoContent();
         }
 
+        //******************************************************************************
         // POST: api/Ways
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         // Adds a new way to the database and returns the created way with its ID.
@@ -118,6 +121,7 @@ namespace Wander.Server.Controllers
             return CreatedAtAction("GetWay", new { id = way.Id }, way);
         }
 
+        //******************************************************************************
         // DELETE: api/Ways/5
         // Deletes a way by its ID. Returns 404 if the way is not found.
         [HttpDelete("{id}")]
@@ -135,6 +139,7 @@ namespace Wander.Server.Controllers
             return NoContent();
         }
 
+        //******************************************************************************
         private bool WayExists(int id)
         {
             return _context.Ways.Any(e => e.Id == id);

@@ -29,7 +29,6 @@
 
 <button @onclick="submitPoint">Submit Point</button>
 
-
 @code {
 @using Wander.Shared.Models
 @using Wander.Client.Classes
@@ -37,8 +36,6 @@
 @using Wander.Client.APIs
 @using NetTopologySuite.IO
 @using NetTopologySuite.Geometries
-
-
 
     // Holds reference to the JS module for map-related functions.
     private IJSObjectReference? module;
@@ -70,6 +67,7 @@
             }
         }
     }
+
     //******************************************************************
     // Ensures the module is disposed of when no longer needed.
     async ValueTask IAsyncDisposable.DisposeAsync()
@@ -79,6 +77,7 @@
             await module.DisposeAsync();
         }
     }
+
     // Holds the list of 'Way' objects to be displayed on the map.
     private List<Way> ways = new List<Way>();
 
@@ -107,6 +106,7 @@
     }
 
     private List<Way> ways2 = new List<Way>();
+
     //******************************************************************
     public async Task UploadDataBounded()
     {
@@ -211,6 +211,7 @@
     }
 
     private List<Waypoint> points = new List<Waypoint>();
+
     //******************************************************************
     public async Task getPoints()
     {
@@ -234,6 +235,7 @@
         }
     }
 
+    //******************************************************************
     //Recieve the coordinates from the click event in the map
     [JSInvokable]
     public void ReceiveCoordinates(float lat, float lng)
@@ -265,6 +267,7 @@
         await waypointservice.PostPointAsync(newPoint);
     }
 
+    //******************************************************************
     private async Task ToggleClickToAddMarker()
     {
         if (module != null)

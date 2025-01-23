@@ -33,19 +33,18 @@
 @code {
     @using Wander.Shared.Models
 
-
-
     private string textname = string.Empty;
     private List<User> users = new List<User>();
 
+    //******************************************************************
     protected override async Task OnInitializedAsync()
     {
         users = await userservice.GetUsersAsync();
     }
 
+    //******************************************************************
     private async Task AddUser()
     {
-
         var newUser = new User { Id = users.Count(), Name = textname };
         await userservice.AddUserAsync(newUser);
         textname = string.Empty;
