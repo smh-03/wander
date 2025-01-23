@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Wander.Client;
 using Wander.Client.APIs;
+using Wander.Client.Classes;
 
 namespace Wander.Client
 {
@@ -20,6 +21,7 @@ namespace Wander.Client
             builder.Services.AddScoped<UserService>();
             builder.Services.AddScoped<WayService>();
             builder.Services.AddScoped<WaypointService>();
+            builder.Services.AddScoped<GeocodingService>();
 
             // Configure authentication
             builder.Services.AddOidcAuthentication(options =>

@@ -3,6 +3,7 @@
 @implements IAsyncDisposable
 @inject Wander.Client.APIs.WayService wayservice
 @inject Wander.Client.APIs.WaypointService waypointservice
+@inject GeocodingService geocodingservice
 
 <h3>Map</h3>
 <div id="map" style="width:600px; height:400px;"></div>
@@ -11,6 +12,11 @@
     <label for="zoomThreshold">Set Zoom Threshold:</label>
     <input id="zoomThreshold" type="number" @bind="zoomThreshold" style="width: 80px; text-align: center;" min="1" max="20"/>
     <button @onclick="SetZoomThreshold">Set</button>
+</div>
+
+<div>
+    <input @bind="searchQuery" placeholder="Search location" />
+    <button @onclick="searchLocation">Search</button>
 </div>
 
 <button @onclick="UploadData">Load Trails</button>
@@ -42,6 +48,8 @@
 
     private float latitude = 0;
     private float longitude = 0;
+
+    private string searchQuery = "";
 
     //******************************************************************
     // Initializes the map when the page is first rendered.
@@ -193,7 +201,7 @@
         return a;
     }
 
-    //*******************************************************************
+    //******************************************************************
     public async Task CustomLoadMap()
     {
         if (module != null)
@@ -233,11 +241,9 @@
     public void ReceiveCoordinates(float lat, float lng)
     {
         latitude = lat;
-
         longitude = lng;
 
         StateHasChanged();
-
     }
 
     //******************************************************************
@@ -268,6 +274,32 @@
         {
             //module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./MapLoad.js");
             await module.InvokeAsync<string>("toggleClickToAddMarker");
+        }
+    }
+
+    //*******************************************************************
+    private async Task searchLocation()
+    {
+        if (!string.IsNullOrWhiteSpace(searchQuery))
+        {
+            await SearchAndPanToLocation(searchQuery);
+        }
+    }
+
+    //*******************************************************************
+    private async Task SearchAndPanToLocation(string location)
+    {
+        // Use the geocoding service to get coordinates
+        var coordinates = await geocodingservice.GetCoordinates(location);
+        if (coordinates.HasValue)
+        {
+            var (lat, lon) = coordinates.Value;
+
+            await JSRuntime.InvokeVoidAsync("panToLocation", lat, lon);
+        }
+        else
+        {
+            Console.WriteLine("Location not found.");
         }
     }
 }

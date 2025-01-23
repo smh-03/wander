@@ -49,6 +49,12 @@ export function load_map(dotNetHelper) {
             dotNetHelper.invokeMethodAsync('ReceiveCoordinates', lat, lng);
         });
 
+        window.panToLocation = (lat, lon) => {
+            if (map) {
+                map.setView([lat, lon], 13); // Pan to the given coordinates with zoom level 13
+            }
+        };
+
         //Create zoom level display
         const zoomDisplay = document.createElement('div');
         zoomDisplay.id = 'zoom-level-display';
