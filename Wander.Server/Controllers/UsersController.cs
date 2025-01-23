@@ -21,6 +21,7 @@ namespace Wander.Server.Controllers
         }
 
         // GET: api/Users
+        // Retrieves the list of all users from the database.
         [HttpGet]
         public async Task<ActionResult<IEnumerable<User>>> GetUsers()
         {
@@ -28,6 +29,7 @@ namespace Wander.Server.Controllers
         }
 
         // GET: api/Users/5
+        // Retrieves a specific user by their ID. Returns 404 if the user is not found.
         [HttpGet("{id}")]
         public async Task<ActionResult<User>> GetUser(int id)
         {
@@ -43,6 +45,7 @@ namespace Wander.Server.Controllers
 
         // PUT: api/Users/5
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        // Updates an existing user's details. Returns 400 if the ID doesn't match and 404 if the user is not found.
         [HttpPut("{id}")]
         public async Task<IActionResult> PutUser(int id, User user)
         {
@@ -75,6 +78,7 @@ namespace Wander.Server.Controllers
         // POST: api/Users
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPost]
+        // Creates a new user and assigns them an ID. Returns the created user details.
         public async Task<ActionResult<User>> PostUser(User user)
         {
             _context.Users.Add(user);
@@ -85,6 +89,7 @@ namespace Wander.Server.Controllers
 
         // DELETE: api/Users/5
         [HttpDelete("{id}")]
+        // Deletes a user by their ID. Returns 404 if the user is not found.
         public async Task<IActionResult> DeleteUser(int id)
         {
             var user = await _context.Users.FindAsync(id);
@@ -98,7 +103,7 @@ namespace Wander.Server.Controllers
 
             return NoContent();
         }
-
+        // Checks if a user exists in the database by their ID.
         private bool UserExists(int id)
         {
             return _context.Users.Any(e => e.Id == id);

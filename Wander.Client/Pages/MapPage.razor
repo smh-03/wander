@@ -1,0 +1,165 @@
+﻿@page "/mappage"
+@inject IJSRuntime JSRuntime
+@implements IAsyncDisposable
+@inject Wander.Client.APIs.WayService wayservice
+
+<h3>Map</h3>
+<div id="map" style="width:600px; height:400px;"></div>
+
+<div style="margin-bottom: 10px;">
+    <label for="zoomThreshold">Set Zoom Threshold:</label>
+    <input id="zoomThreshold" type="number" @bind="zoomThreshold" style="width: 80px; text-align: center;" min="1" max="20"/>
+    <button @onclick="SetZoomThreshold">Set</button>
+</div>
+
+<button @onclick="UploadData">Load Trails</button>
+<button @onclick="UploadDataBounded">Load Bounding Box</button>
+<input id="latitude" type="number" step="0.000001" @bind="latitude" style="width: 80px; text-align: center;" max="90" min="-90"/>
+<input id="longitude" type="number" step="0.000001" @bind="longitude" style="width: 80px; text-align: center;" max="180" min="-180"/>
+<button @onclick="CustomLoadMap">Locate</button>
+
+@code {
+@using Wander.Shared.Models
+@using Wander.Client.Classes
+@using System.Text.Json
+@using Wander.Client.APIs
+
+    // Holds reference to the JS module for map-related functions.
+    private IJSObjectReference? module;
+
+    // Holds the result of JS function calls.
+    private string? result;
+
+    //Default zoom threshold
+    private int zoomThreshold = 12;
+
+    private float latitude = 0;
+    private float longitude = 0;
+
+    //******************************************************************
+    // Initializes the map when the page is first rendered.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Loads the map JS module and calls the 'load_map' function.
+            module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops.js?v=1.0");
+            if (module != null)
+            {
+                result = await module.InvokeAsync<string>("load_map");
+            }
+        }
+    }
+    //******************************************************************
+    // Ensures the module is disposed of when no longer needed.
+    async ValueTask IAsyncDisposable.DisposeAsync()
+    {
+        if (module is not null)
+        {
+            await module.DisposeAsync();
+        }
+    }
+    // Holds the list of 'Way' objects to be displayed on the map.
+    private List<Way> ways = new List<Way>();
+
+    //******************************************************************
+    // Uploads data from the WayService and adds lines to the map.
+    public async Task UploadData()
+    {
+        // Fetches the list of ways.
+        ways = await wayservice.GetWaysAsync();
+
+        //Ensure that the map is initialized before we try to add to it.
+        if (module == null)
+        {
+            module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops.js?v=1.0");
+        }
+
+        //Loop through every single way we received
+        foreach (var trail in ways)
+        {
+            //Turn each GeoJson string into a feature collection
+            string str = BuildGeoJsonForWay(trail);
+
+            //Add it to the map
+            await module.InvokeAsync<string>("addLines", str);
+        }
+    }
+
+    private List<Way> ways2 = new List<Way>();
+    //******************************************************************
+    public async Task UploadDataBounded()
+    {
+        if (module == null)
+        {
+            module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops.js?v=1.0");
+        }
+
+        var bounds = await module.InvokeAsync<Bounds>("getMapBounds");
+
+        if (bounds != null)
+        {        // Fetches the list of ways.
+            ways2 = await wayservice.GetWaysBoundedAsync(bounds.SouthWest.Lng,
+                                                        bounds.SouthWest.Lat,
+                                                        bounds.NorthEast.Lng,
+                                                        bounds.NorthEast.Lat);
+        }
+        //Loop through every single way we received
+        foreach (var trail in ways2)
+        {
+            //Turn each GeoJson string into a feature collection
+            string str = BuildGeoJsonForWay(trail);
+
+            //Add it to the map
+            await module.InvokeAsync<string>("addLines", str);
+        }
+    }
+
+    //*******************************************************************
+    private async Task SetZoomThreshold()
+    {
+        if (module != null)
+        {
+            await SetZoomThresholdJS(zoomThreshold);
+        }
+    }
+
+    //*******************************************************************
+    private async Task SetZoomThresholdJS(int threshold)
+    {
+        await module!.InvokeVoidAsync("setZoomThreshold", threshold);
+    }
+
+    //*******************************************************************
+    public string BuildGeoJsonForWay(Way way)
+    {
+        var feature = new GeoJsonFeature
+            {
+                Geometry = JsonDocument.Parse(way.Line).RootElement, // Assuming "Way" is GeoJSON string
+                Properties = new Dictionary<string, object>
+                {
+                    { "osm_id", way.Id }
+                }
+            };
+
+        var featureCollection = new GeoJsonFeatureCollection
+            {
+                Features = new List<GeoJsonFeature> { feature }
+            };
+
+        // Serialize the FeatureCollection to GeoJSON
+        var a = JsonSerializer.Serialize(featureCollection, new JsonSerializerOptions
+            {
+                WriteIndented = false // Optionally set true for pretty-print
+            });
+        return a;
+    }
+
+    public async Task CustomLoadMap()
+    {
+        if (module != null)
+        {
+            await module.InvokeVoidAsync("custom_load_map", latitude, longitude);
+        }
+    }
+}
