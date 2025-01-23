@@ -12,17 +12,22 @@ namespace Wander.Client.APIs
     {
         private readonly HttpClient _httpClient;
         private readonly JsonSerializerOptions _options;
+
+        //******************************************************************************
         // Constructor that injects HttpClient and configures JSON serializer options.
         public WaypointService(HttpClient httpClient)
         {
             this._httpClient = httpClient;
         }
+
+        //******************************************************************************
         // Fetches a list of ways from the API.
         public async Task<List<Waypoint>> GetPointsAsync()
         {
             return await _httpClient.GetFromJsonAsync<List<Waypoint>>("api/waypoints/");
         }
 
+        //******************************************************************************
         public async Task PostPointAsync(Waypoint newPoint)
         {
             await _httpClient.PostAsJsonAsync("api/waypoints/", newPoint);
