@@ -161,3 +161,46 @@ function handleMapClick(e) {
     L.marker([lat, lng]).addTo(map);
     console.log(`Marker added at: ${lat}, ${lng}`);
 }
+
+//******************************************************************
+export function getDistance(lat1, lon1, lat2, lon2) {
+    const toRad = (value) => (value * Math.PI) / 180;
+    // Radius of Earth in kilometers
+    const R = 6371; 
+
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) *
+        Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
+
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+    // Distance in kilometers
+    return R * c; 
+}
+
+//******************************************************************
+window.panToLocationWithSpeed = (lat, lon) => {
+    if (map) {
+        const currentCenter = map.getCenter();
+        const currentLat = currentCenter.lat;
+        const currentLon = currentCenter.lng;
+
+        const distance = getDistance(currentLat, currentLon, lat, lon);
+
+        if (distance < 50) {
+            // Very close: Pan slowly
+            map.flyTo([lat, lon], 13, { duration: 2.5 });
+        } else if (distance < 200) {
+            // Medium distance: Pan quicker
+            map.flyTo([lat, lon], 13, { duration: 1.5 });
+        } else {
+            // Far distance: Snap immediately
+            map.setView([lat, lon], 13);
+        }
+    }
+};
