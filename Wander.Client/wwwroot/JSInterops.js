@@ -194,13 +194,13 @@ window.panToLocationWithSpeed = (lat, lon) => {
 
         if (distance < 50) {
             // Very close: Pan slowly
-            map.flyTo([lat, lon], 13, { duration: 2.5 });
+            map.flyTo([lat, lon], { duration: 2.5 });
         } else if (distance < 200) {
             // Medium distance: Pan quicker
-            map.flyTo([lat, lon], 13, { duration: 1.5 });
+            map.flyTo([lat, lon], { duration: 1.5 });
         } else {
             // Far distance: Snap immediately
-            map.setView([lat, lon], 13);
+            map.setView([lat, lon]);
         }
     }
 };
