@@ -40,6 +40,14 @@ namespace Wander.Client.APIs
         }
 
         //*******************************************************************
+        //  Returns all ways crossing given geometry id
+        public async Task<List<Way>> GetWaysCrossingAsync(int wayId)
+        {
+            return await _httpClient.GetFromJsonAsync<List<Way>>(
+                $"api/ways/bounded?wayId={wayId}");
+        }
+
+        //*******************************************************************
         // Fetches a specific way by ID from the API.
         public async Task<Way> GetWayAsync(int id)
         {

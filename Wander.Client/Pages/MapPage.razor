@@ -37,6 +37,12 @@
 @using NetTopologySuite.IO
 @using NetTopologySuite.Geometries
 
+
+
+
+
+
+
     // Holds reference to the JS module for map-related functions.
     private IJSObjectReference? module;
 
@@ -124,6 +130,27 @@
                                                         bounds.NorthEast.Lng,
                                                         bounds.NorthEast.Lat);
         }
+        //Loop through every single way we received
+        foreach (var trail in ways2)
+        {
+            //Turn each GeoJson string into a feature collection
+            string str = BuildGeoJsonForWay(trail);
+
+            //Add it to the map
+            await module.InvokeAsync<string>("addLines", str);
+        }
+    }
+
+    //******************************************************************
+    public async Task UploadDataCrossing()
+    {
+        if (module == null)
+        {
+            module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops.js?v=1.0");
+        }
+
+        ways2 = await wayservice.GetWaysCrossingAsync(197761806);
+
         //Loop through every single way we received
         foreach (var trail in ways2)
         {
