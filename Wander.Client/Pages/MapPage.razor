@@ -333,7 +333,8 @@
     //*******************************************************************
     public static (double[] start, double[] end) GetLineEndpoints(string geoJson)
     {
-        
+        // Parse the GeoJSON string
+        var geoJsonObject = JsonSerializer.Deserialize<JsonDocument>(geoJson);
 
         return (start, end);
     }
