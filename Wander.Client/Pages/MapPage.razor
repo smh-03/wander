@@ -38,12 +38,6 @@
 @using NetTopologySuite.IO
 @using NetTopologySuite.Geometries
 
-
-
-
-
-
-
     // Holds reference to the JS module for map-related functions.
     private IJSObjectReference? module;
 
@@ -144,7 +138,6 @@
             await module.InvokeAsync<string>("addLines", str);
         }
     }
-
 
     //******************************************************************
     public async Task UploadDataCrossing()
