@@ -43,7 +43,7 @@ namespace Wander.Server.Controllers
             string ne_lng, 
             string ne_lat)
         {
-            var ways = await _context.Ways.FromSqlRaw("" +
+            var ways = await _context.Ways.FromSqlRaw(
                 "SELECT p.osm_id, ST_AsGeoJSON(ST_Transform(p.way, 4326)) AS way " +
                 "FROM planet_osm_line AS p " +
                 //"WHERE ST_Within(ST_Transform(p.way, 4326), ST_MakeEnvelope( " +
@@ -53,6 +53,30 @@ namespace Wander.Server.Controllers
                 ne_lng + ", " +
                 ne_lat + ", " +
                 "4326)) " +
+                "LIMIT 100;"
+                ).ToListAsync();
+
+            return Ok(ways);
+        }
+
+        //******************************************************************************
+        // GET: api/WaysCrossing
+        // Retrieves a list of all ways intersecting a given way from the database.
+        [HttpGet("crossing")]
+        public async Task<ActionResult<IEnumerable<Way>>> GetWaysCrossing(string wayId)
+        {
+            var ways = await _context.Ways.FromSqlRaw(
+                "SELECT p.osm_id, ST_AsGeoJSON(ST_Transform(p.way, 4326)) AS way " +
+                "FROM planet_osm_line AS p " +
+                "WHERE ST_Crosses(" +
+                    "ST_Transform(p.way, 4326), " +
+                    "ST_Transform(" +
+                        "(SELECT p.way " +
+                            "FROM planet_osm_line AS p " +
+                            "WHERE p.osm_id=" + wayId + "), " +
+                        "4326" +
+                    ")" +
+                ") " +
                 "LIMIT 100;"
                 ).ToListAsync();
 
