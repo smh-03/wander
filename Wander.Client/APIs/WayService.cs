@@ -44,7 +44,7 @@ namespace Wander.Client.APIs
         public async Task<List<Way>> GetWaysCrossingAsync(int wayId)
         {
             return await _httpClient.GetFromJsonAsync<List<Way>>(
-                $"api/ways/bounded?wayId={wayId}");
+                $"api/ways/crossing?wayId={wayId}");
         }
 
         //*******************************************************************

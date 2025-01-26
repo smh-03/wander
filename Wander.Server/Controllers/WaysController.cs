@@ -79,7 +79,7 @@ namespace Wander.Server.Controllers
                     "ST_Transform(" +
                         "(SELECT p.way " +
                             "FROM planet_osm_line AS p " +
-                            "WHERE p.osm_id=" + wayId + ")" +
+                            "WHERE p.osm_id=" + wayId + "), " +
                         "4326" +
                     ")" +
                 ") " +
