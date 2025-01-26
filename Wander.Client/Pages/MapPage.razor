@@ -108,6 +108,7 @@
     private List<Way> ways2 = new List<Way>();
 
     //******************************************************************
+    [JSInvokable]
     public async Task UploadDataBounded()
     {
         if (module == null)
@@ -133,6 +134,13 @@
             //Add it to the map
             await module.InvokeAsync<string>("addLines", str);
         }
+    }
+
+    //*******************************************************************
+    [JSInvokable]
+    public static void TestFunction()
+    {
+        Console.WriteLine("Hello");
     }
 
     //*******************************************************************

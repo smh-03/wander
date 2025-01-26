@@ -49,6 +49,8 @@ export function load_map(dotNetHelper) {
             dotNetHelper.invokeMethodAsync('ReceiveCoordinates', lat, lng);
         });
 
+        SetupScrollHandler();
+
         window.panToLocation = (lat, lon) => {
             if (map) {
                 map.setView([lat, lon], 13); // Pan to the given coordinates with zoom level 13
@@ -160,4 +162,26 @@ function handleMapClick(e) {
     // Add a marker at the clicked location
     L.marker([lat, lng]).addTo(map);
     console.log(`Marker added at: ${lat}, ${lng}`);
+}
+
+//******************************************************************
+//  Map stop-scrolling handler
+//  Uses a debounce to add a delay of timeoutMilliseconds
+function SetupScrollHandler() {
+    map.on('moveend', function () {
+    let debounceTimeout;
+    const timeoutMilliseconds = 300;
+
+    clearTimeout(debounceTimeout);
+
+    debounceTimeout = setTimeout(() => {
+        LoadOnStop();
+    }, timeoutMilliseconds)
+});}
+
+//******************************************************************
+//  Invokes UploadDataBounded() in blazor c# code
+function LoadOnStop() {
+    DotNet.invokeMethodAsync('Wander.Client', 'TestFunction')
+    //DotNet.invokeMethodAsync('Wander.Client', 'UploadDataBounded')
 }
