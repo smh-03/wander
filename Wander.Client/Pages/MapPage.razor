@@ -92,13 +92,6 @@
         }
     }
 
-    [JSInvokable]
-    public void OnMapMoveEnd(double lat, double lng, double zoom)
-    {
-        // Your code to handle the map movement here
-        Console.WriteLine($"Map moved to: {lat}, {lng} at zoom level {zoom}");
-    }
-
     // Holds the list of 'Way' objects to be displayed on the map.
     private List<Way> ways = new List<Way>();
 
@@ -148,6 +141,7 @@
                                                             bounds.NorthEast.Lng,
                                                             bounds.NorthEast.Lat);
             }
+            Console.WriteLine("Loading in {0} trails", ways2.Count);
             //Loop through every single way we received
             foreach (var trail in ways2)
             {

@@ -133,7 +133,7 @@ export function addLines(data) {
     var layer = L.geoJSON(geojson_data);
     geojsonGroup.addLayer(layer);
 
-    map.fitBounds(layer.getBounds());
+    //map.fitBounds(layer.getBounds());
 
     has_data = true;
 
