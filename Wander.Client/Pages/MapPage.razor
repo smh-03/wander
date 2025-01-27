@@ -21,6 +21,7 @@
 
 <button @onclick="UploadData">Load Trails</button>
 <button @onclick="UploadDataBounded">Load Bounding Box</button>
+<button @onclick="UploadDataCrossing">Load Crossing Trails</button>
 <input id="latitude" type="number" step="0.000001" @bind="latitude" style="width: 80px; text-align: center;" max="90" min="-90"/>
 <input id="longitude" type="number" step="0.000001" @bind="longitude" style="width: 80px; text-align: center;" max="180" min="-180"/>
 <button @onclick="CustomLoadMap">Locate</button>
@@ -52,6 +53,9 @@
     private float longitude = 0;
 
     private string searchQuery = "";
+
+    // The assigned value is simply the first row of the database, and is for testing purposes only
+    private Way selectedWay = new Way { Id = 197761806 };
 
     //******************************************************************
     // Initializes the map when the page is first rendered.
@@ -128,6 +132,29 @@
         }
         //Loop through every single way we received
         foreach (var trail in ways2)
+        {
+            //Turn each GeoJson string into a feature collection
+            string str = BuildGeoJsonForWay(trail);
+
+            //Add it to the map
+            await module.InvokeAsync<string>("addLines", str);
+        }
+    }
+
+    //******************************************************************
+    public async Task UploadDataCrossing()
+    {
+        if (module == null)
+        {
+            module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops.js?v=1.0");
+        }
+
+        List<Way> crossingWays = new List<Way>();
+
+        crossingWays = await wayservice.GetWaysCrossingAsync(selectedWay.Id);
+
+        //Loop through every single way we received
+        foreach (var trail in crossingWays)
         {
             //Turn each GeoJson string into a feature collection
             string str = BuildGeoJsonForWay(trail);
