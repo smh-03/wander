@@ -27,6 +27,8 @@
 <button @onclick="CustomLoadMap">Locate</button>
 <button @onclick="getPoints">Load Points</button>
 <button @onclick="ToggleClickToAddMarker">Toggle Marker Placement</button>
+<button @onclick="TogglePlotting">Toggle Plotting</button>
+<button @onclick="ClearPlotting">Clear Plotting</button>
 
 <button @onclick="submitPoint">Submit Point</button>
 
@@ -301,6 +303,25 @@
         {
             //module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./MapLoad.js");
             await module.InvokeAsync<string>("toggleClickToAddMarker");
+        }
+    }
+
+    //******************************************************************
+    private async Task TogglePlotting()
+    {
+        if (module != null)
+        {
+            //module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./MapLoad.js");
+            await module.InvokeAsync<string>("TogglePlotState");
+        }
+    }
+    //******************************************************************
+    private async Task ClearPlotting()
+    {
+        if (module != null)
+        {
+            //module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./MapLoad.js");
+            await module.InvokeAsync<string>("ClearPlotting");
         }
     }
 
