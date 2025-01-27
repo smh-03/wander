@@ -12,6 +12,10 @@ var zoomThresh = 12;
 let isClickEnabled = false;
 let isPlottingEnabled = false;
 
+let debounceTimeout;
+const timeoutMilliseconds = 1000;
+let dotNetHelper;
+
 //******************************************************************
 export function load_map(dotNetHelper) {
     if (!map) {
@@ -96,18 +100,12 @@ export function load_map(dotNetHelper) {
     return "loaded basemap";
 }
 
-let dotNetHelper;
+//******************************************************************
+//  Adds a function to window so it can be accessed globally.
+//  helper is an object (a MapPage instance), so it can be remembered.
 window.addMoveEndHandler = function (helper) {
     map.dotNetHelper = helper;
-
-    map.on('moveend', function () {
-        const center = this.getCenter();
-        this.dotNetHelper.invokeMethodAsync('OnMapMoveEnd',
-            center.lat,
-            center.lng,
-            this.getZoom()
-        );
-    });
+    map.on('moveend', LoadOnStop);
 }
 
 //******************************************************************
@@ -284,21 +282,24 @@ function PlotRoute(e) {
 //******************************************************************
 //  Map stop-scrolling handler
 //  Uses a debounce to add a delay of timeoutMilliseconds
-//function SetupScrollHandler() {
-//    map.on('moveend', function () {
-//    let debounceTimeout;
-//    const timeoutMilliseconds = 300;
+function SetupScrollHandler() {
+    map.on('moveend', function () {
 
-//    clearTimeout(debounceTimeout);
+});}
 
-//    debounceTimeout = setTimeout(() => {
-//        LoadOnStop();
-//    }, timeoutMilliseconds)
-//});}
+//******************************************************************
+//  Invokes UploadDataBounded() in blazor c# code
 
-////******************************************************************
-////  Invokes UploadDataBounded() in blazor c# code
-//function LoadOnStop() {
-//    //DotNet.invokeMethodAsync('Wander.Client', 'TestFunction')
-//    //DotNet.invokeMethodAsync('Wander.Client', 'UploadDataBounded')
-//}
+function LoadOnStop() {
+    clearTimeout(debounceTimeout);
+
+    debounceTimeout = setTimeout(() => {
+        //const center = map.getCenter();
+        //map.dotNetHelper.invokeMethodAsync('OnMapMoveEnd',
+        //    center.lat,
+        //    center.lng,
+        //    map.getZoom()
+        //);
+        map.dotNetHelper.invokeMethodAsync('UploadDataBounded');
+    }, timeoutMilliseconds)
+}
