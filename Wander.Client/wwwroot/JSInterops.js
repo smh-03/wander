@@ -182,10 +182,21 @@ export function TogglePlotState() {
             state = States.STATE_NORMAL;
         }
     }
-    //  if map is initialized
-    //  if state is on then map.off
-    //  else map.on, reset routeCoords
 }
+//******************************************************************
+//  clear plotting elements from map
+export function ClearPlotting() {
+    if (map) {
+        map.removeLayer(polyline);
+        polyline = null;
+
+        map.removeLayer(marker);
+        marker = null;
+
+        routeCoords = [];
+    }
+}
+
 //******************************************************************
 //  on map click
 var routeCoords = [];
@@ -198,10 +209,12 @@ function PlotRoute(e) {
         const { lat, lng } = e.latlng;
         const length = routeCoords.push([lat, lng]);
 
+        //  initialize
         if (length == 1) {
             polyline = L.polyline(routeCoords, { color: 'blue' }).addTo(map);
             marker = L.marker(routeCoords[length - 1]).addTo(map);
         }
+        //  add
         else {
             polyline.addLatLng(routeCoords[length - 1])
         }
