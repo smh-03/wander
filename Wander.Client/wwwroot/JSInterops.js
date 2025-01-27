@@ -1,8 +1,16 @@
-﻿var map;
+﻿const States = Object.freeze({
+    STATE_NORMAL: Symbol(0),
+    STATE_MARKER: Symbol(1),
+    STATE_PLOT: Symbol(2)
+});
+
+var state = States.STATE_NORMAL;
+var map;
 var has_data = false;
 var geojsonGroup;
 var zoomThresh = 12;
 let isClickEnabled = false;
+let isPlottingEnabled = false;
 
 //******************************************************************
 export function load_map(dotNetHelper) {
@@ -160,4 +168,42 @@ function handleMapClick(e) {
     // Add a marker at the clicked location
     L.marker([lat, lng]).addTo(map);
     console.log(`Marker added at: ${lat}, ${lng}`);
+}
+
+//******************************************************************
+export function TogglePlotState() {
+    if (map) {
+        if (state == States.STATE_NORMAL) {
+            map.on('click', PlotRoute);
+            state = States.STATE_PLOT;
+        }
+        else if (state == States.STATE_PLOT) {
+            map.off('click', PlotRoute);
+            state = States.STATE_NORMAL;
+        }
+    }
+    //  if map is initialized
+    //  if state is on then map.off
+    //  else map.on, reset routeCoords
+}
+//******************************************************************
+//  on map click
+var routeCoords = [];
+let marker = null;
+let polyline = null;
+function PlotRoute(e) {
+    if (map && state == States.STATE_PLOT) {
+
+        //  get coords and add to list
+        const { lat, lng } = e.latlng;
+        const length = routeCoords.push([lat, lng]);
+
+        if (length == 1) {
+            polyline = L.polyline(routeCoords, { color: 'blue' }).addTo(map);
+            marker = L.marker(routeCoords[length - 1]).addTo(map);
+        }
+        else {
+            polyline.addLatLng(routeCoords[length - 1])
+        }
+    }
 }
