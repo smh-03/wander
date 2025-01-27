@@ -57,7 +57,7 @@ export function load_map(dotNetHelper) {
             dotNetHelper.invokeMethodAsync('ReceiveCoordinates', lat, lng);
         });
 
-        SetupScrollHandler();
+        //SetupScrollHandler();
 
         window.panToLocation = (lat, lon) => {
             if (map) {
@@ -94,6 +94,20 @@ export function load_map(dotNetHelper) {
         document.getElementById('map').appendChild(zoomDisplay);
     }
     return "loaded basemap";
+}
+
+let dotNetHelper;
+window.addMoveEndHandler = function (helper) {
+    map.dotNetHelper = helper;
+
+    map.on('moveend', function () {
+        const center = this.getCenter();
+        this.dotNetHelper.invokeMethodAsync('OnMapMoveEnd',
+            center.lat,
+            center.lng,
+            this.getZoom()
+        );
+    });
 }
 
 //******************************************************************
@@ -270,21 +284,21 @@ function PlotRoute(e) {
 //******************************************************************
 //  Map stop-scrolling handler
 //  Uses a debounce to add a delay of timeoutMilliseconds
-function SetupScrollHandler() {
-    map.on('moveend', function () {
-    let debounceTimeout;
-    const timeoutMilliseconds = 300;
+//function SetupScrollHandler() {
+//    map.on('moveend', function () {
+//    let debounceTimeout;
+//    const timeoutMilliseconds = 300;
 
-    clearTimeout(debounceTimeout);
+//    clearTimeout(debounceTimeout);
 
-    debounceTimeout = setTimeout(() => {
-        LoadOnStop();
-    }, timeoutMilliseconds)
-});}
+//    debounceTimeout = setTimeout(() => {
+//        LoadOnStop();
+//    }, timeoutMilliseconds)
+//});}
 
-//******************************************************************
-//  Invokes UploadDataBounded() in blazor c# code
-function LoadOnStop() {
-    DotNet.invokeMethodAsync('Wander.Client', 'TestFunction')
-    //DotNet.invokeMethodAsync('Wander.Client', 'UploadDataBounded')
-}
+////******************************************************************
+////  Invokes UploadDataBounded() in blazor c# code
+//function LoadOnStop() {
+//    //DotNet.invokeMethodAsync('Wander.Client', 'TestFunction')
+//    //DotNet.invokeMethodAsync('Wander.Client', 'UploadDataBounded')
+//}

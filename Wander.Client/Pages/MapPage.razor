@@ -42,6 +42,7 @@
 
     // Holds reference to the JS module for map-related functions.
     private IJSObjectReference? module;
+    private DotNetObjectReference<MapPage> objRef;
 
     // Holds the result of JS function calls.
     private string? result;
@@ -63,6 +64,8 @@
     {
         if (firstRender)
         {
+            objRef = DotNetObjectReference.Create(this);
+            
             // Loads the map JS module and calls the 'load_map' function.
             module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops.js?v=1.0");
 
@@ -71,6 +74,7 @@
                 var dotNetHelper = DotNetObjectReference.Create(this);
                 result = await module.InvokeAsync<string>("load_map", dotNetHelper);
             }
+            await JSRuntime.InvokeVoidAsync("addMoveEndHandler", objRef);
         }
     }
 
@@ -82,6 +86,13 @@
         {
             await module.DisposeAsync();
         }
+    }
+
+    [JSInvokable]
+    public void OnMapMoveEnd(double lat, double lng, double zoom)
+    {
+        // Your code to handle the map movement here
+        Console.WriteLine($"Map moved to: {lat}, {lng} at zoom level {zoom}");
     }
 
     // Holds the list of 'Way' objects to be displayed on the map.
@@ -143,6 +154,12 @@
     }
 
     //******************************************************************
+    public void Dispose()
+    {
+        objRef?.Dispose();
+    }
+
+    //******************************************************************
     public async Task UploadDataCrossing()
     {
         if (module == null)
@@ -167,7 +184,7 @@
 
     //*******************************************************************
     [JSInvokable]
-    public static void TestFunction()
+    public void TestFunction()
     {
         Console.WriteLine("Hello");
     }
