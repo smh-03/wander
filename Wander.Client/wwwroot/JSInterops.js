@@ -2,8 +2,16 @@
 var has_data = false;
 var geojsonGroup;
 var zoomThresh = 12;
+var markers = [];
 export function load_map() {
     if (!map) {
+        const mapContainer = document.getElementById('map');
+
+        if (map && mapContainer._leaflet_id) {
+            return "map already loaded";
+        }
+
+
         map = L.map('map').setView({ lat: 42.9446, lon: -122.1090 }, 12);
 
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
