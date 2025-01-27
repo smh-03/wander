@@ -10,7 +10,6 @@ var has_data = false;
 var geojsonGroup;
 var zoomThresh = 12;
 let isClickEnabled = false;
-let isPlottingEnabled = false;
 
 let debounceTimeout;
 const timeoutMilliseconds = 1000;
@@ -280,26 +279,12 @@ function PlotRoute(e) {
 }
 
 //******************************************************************
-//  Map stop-scrolling handler
-//  Uses a debounce to add a delay of timeoutMilliseconds
-function SetupScrollHandler() {
-    map.on('moveend', function () {
-
-});}
-
-//******************************************************************
 //  Invokes UploadDataBounded() in blazor c# code
 
 function LoadOnStop() {
     clearTimeout(debounceTimeout);
 
     debounceTimeout = setTimeout(() => {
-        //const center = map.getCenter();
-        //map.dotNetHelper.invokeMethodAsync('OnMapMoveEnd',
-        //    center.lat,
-        //    center.lng,
-        //    map.getZoom()
-        //);
         map.dotNetHelper.invokeMethodAsync('UploadDataBounded');
     }, timeoutMilliseconds)
 }
