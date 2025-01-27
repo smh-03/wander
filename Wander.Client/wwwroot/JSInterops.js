@@ -211,7 +211,6 @@ export function getDistance(lat1, lon1, lat2, lon2) {
     // Distance in kilometers
     return earthRadius * centralAngle; 
 }
-}
 
 //******************************************************************
 export function TogglePlotState() {
