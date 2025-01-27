@@ -19,7 +19,7 @@ namespace Wander.Server
             builder.Services.AddRazorPages();
 
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseNpgsql("Host=localhost;" +
+                options.UseNpgsql("Host=janryser.org;" +
                     "Port=5432;" +
                     "Database=osm;" +
                     "Username=postgres;" +

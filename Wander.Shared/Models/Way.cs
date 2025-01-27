@@ -8,8 +8,7 @@ namespace Wander.Shared.Models
     /*****************************
      *pulls map data from data base
      *and stores the segment id in 
-     *int Id and ways as LineString
-     *Line
+     *int Id and ways as GeoJSON
      ****************************/
     public class Way
     {

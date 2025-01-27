@@ -53,7 +53,22 @@ export function load_map(dotNetHelper) {
 
         window.panToLocation = (lat, lon) => {
             if (map) {
-                map.setView([lat, lon], 13); // Pan to the given coordinates with zoom level 13
+                const currentCenter = map.getCenter();
+                const currentLat = currentCenter.lat;
+                const currentLon = currentCenter.lng;
+
+                const distance = getDistance(currentLat, currentLon, lat, lon);
+
+                if (distance < 50) {
+                    // Very close: Pan slowly
+                    map.flyTo([lat, lon], 13, { duration: 2.5 });
+                } else if (distance < 200) {
+                    // Medium distance: Pan quicker
+                    map.flyTo([lat, lon], 13, { duration: 1.5 });
+                } else {
+                    // Far distance: Snap immediately
+                    map.setView([lat, lon], 13);
+                }
             }
         };
 
@@ -162,6 +177,34 @@ function handleMapClick(e) {
     // Add a marker at the clicked location
     L.marker([lat, lng]).addTo(map);
     console.log(`Marker added at: ${lat}, ${lng}`);
+}
+
+//******************************************************************
+export function getDistance(lat1, lon1, lat2, lon2) {
+    //Arrow function to convert to radians
+    const toRad = (value) => (value * Math.PI) / 180;
+
+    // Radius of Earth in kilometers
+    const earthRadius = 6371; 
+
+    //Difference in longitudes and latitudes
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+
+    //Get the distance between two points using the Haversine formula
+    const haversineComponent =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) *
+        Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
+
+    // Calculates the angular distance in radians
+    const centralAngle = 2 * Math.atan2(Math.sqrt(haversineComponent), Math.sqrt(1 - haversineComponent));
+
+    // Distance in kilometers
+    return earthRadius * centralAngle; 
+}
 }
 
 //******************************************************************
