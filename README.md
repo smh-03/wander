@@ -36,6 +36,7 @@ Make sure to install the PostGIS extension after finishing installation.
 
 ### OSM data
 Get current osm data here: https://gitlab.cset.oit.edu/wander/tech-examples/-/tree/geojson/GeoJSONconverter?ref_type=heads
+
 Get Oregon trails here: https://oregontech-my.sharepoint.com/:f:/g/personal/stephen_hunter_oit_edu/EjRLrvKMBPBEkUReloFqAe8BXvCKVD1boJFceL14_YWZ2A?e=itYzRJ
 
 ### Setting up a local OSM database
