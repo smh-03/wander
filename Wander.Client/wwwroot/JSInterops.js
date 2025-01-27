@@ -198,7 +198,7 @@ export function getDistance(lat1, lon1, lat2, lon2) {
         Math.sin(dLon / 2);
 
     // Calculates the angular distance in radians
-    const centralAngle = 2 * Math.atan2(Math.sqrt(haversineComponent), Math.sqrt(1 - haversineComponent));
+    const centralAngle = 2 * Math.asin(Math.sqrt(haversineComponent));
 
     // Distance in kilometers
     return earthRadius * centralAngle; 
