@@ -183,6 +183,7 @@ export function TogglePlotState() {
         }
     }
 }
+
 //******************************************************************
 //  clear plotting elements from map
 export function ClearPlotting() {
@@ -198,7 +199,8 @@ export function ClearPlotting() {
 }
 
 //******************************************************************
-//  on map click
+//  OnClick when plotting is toggled. 
+//  Adds a polyline and adds to it as more points are selected
 var routeCoords = [];
 let marker = null;
 let polyline = null;
