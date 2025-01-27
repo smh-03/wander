@@ -29,6 +29,7 @@
 <button @onclick="ToggleClickToAddMarker">Toggle Marker Placement</button>
 <button @onclick="TogglePlotting">Toggle Plotting</button>
 <button @onclick="ClearPlotting">Clear Plotting</button>
+<button @onclick="ToggleLoadingTrails">LOADING TRAILS: @loadingSetting</button>
 
 <button @onclick="submitPoint">Submit Point</button>
 
@@ -42,6 +43,7 @@
 
     // Holds reference to the JS module for map-related functions.
     private IJSObjectReference? module;
+    private DotNetObjectReference<MapPage> objRef;
 
     // Holds the result of JS function calls.
     private string? result;
@@ -54,6 +56,9 @@
 
     private string searchQuery = "";
 
+    private bool loadingOn = false;
+    private string loadingSetting => loadingOn ? "On" : "Off";
+
     // The assigned value is simply the first row of the database, and is for testing purposes only
     private Way selectedWay = new Way { Id = 197761806 };
 
@@ -63,6 +68,8 @@
     {
         if (firstRender)
         {
+            objRef = DotNetObjectReference.Create(this);
+
             // Loads the map JS module and calls the 'load_map' function.
             module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops.js?v=1.0");
 
@@ -71,6 +78,7 @@
                 var dotNetHelper = DotNetObjectReference.Create(this);
                 result = await module.InvokeAsync<string>("load_map", dotNetHelper);
             }
+            await JSRuntime.InvokeVoidAsync("addMoveEndHandler", objRef);
         }
     }
 
@@ -114,31 +122,42 @@
     private List<Way> ways2 = new List<Way>();
 
     //******************************************************************
+    [JSInvokable]
     public async Task UploadDataBounded()
     {
-        if (module == null)
+        if (loadingOn)
         {
-            module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops.js?v=1.0");
-        }
+            if (module == null)
+            {
+                module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops.js?v=1.0");
+            }
 
-        var bounds = await module.InvokeAsync<Bounds>("getMapBounds");
+            var bounds = await module.InvokeAsync<Bounds>("getMapBounds");
 
-        if (bounds != null)
-        {        // Fetches the list of ways.
-            ways2 = await wayservice.GetWaysBoundedAsync(bounds.SouthWest.Lng,
-                                                        bounds.SouthWest.Lat,
-                                                        bounds.NorthEast.Lng,
-                                                        bounds.NorthEast.Lat);
-        }
-        //Loop through every single way we received
-        foreach (var trail in ways2)
-        {
-            //Turn each GeoJson string into a feature collection
-            string str = BuildGeoJsonForWay(trail);
+            if (bounds != null)
+            {        // Fetches the list of ways.
+                ways2 = await wayservice.GetWaysBoundedAsync(bounds.SouthWest.Lng,
+                                                            bounds.SouthWest.Lat,
+                                                            bounds.NorthEast.Lng,
+                                                            bounds.NorthEast.Lat);
+            }
+            Console.WriteLine("Loading in {0} trails", ways2.Count);
+            //Loop through every single way we received
+            foreach (var trail in ways2)
+            {
+                //Turn each GeoJson string into a feature collection
+                string str = BuildGeoJsonForWay(trail);
 
-            //Add it to the map
-            await module.InvokeAsync<string>("addLines", str);
+                //Add it to the map
+                await module.InvokeAsync<string>("addLines", str);
+            }
         }
+    }
+
+    //******************************************************************
+    public void Dispose()
+    {
+        objRef?.Dispose();
     }
 
     //******************************************************************
@@ -397,5 +416,10 @@
         {
             throw new Exception($"Failed to extract endpoints from GeoJSON: {ex.Message}", ex);
         }
+    }
+    //******************************************************************
+    void ToggleLoadingTrails()
+    {
+        loadingOn = !loadingOn;
     }
 }

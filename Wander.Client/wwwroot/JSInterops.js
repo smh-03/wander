@@ -10,7 +10,10 @@ var has_data = false;
 var geojsonGroup;
 var zoomThresh = 12;
 let isClickEnabled = false;
-let isPlottingEnabled = false;
+
+let debounceTimeout;
+const timeoutMilliseconds = 1000;
+let dotNetHelper;
 
 //******************************************************************
 export function load_map(dotNetHelper) {
@@ -57,6 +60,8 @@ export function load_map(dotNetHelper) {
             dotNetHelper.invokeMethodAsync('ReceiveCoordinates', lat, lng);
         });
 
+        //SetupScrollHandler();
+
         window.panToLocation = (lat, lon) => {
             if (map) {
                 const currentCenter = map.getCenter();
@@ -95,6 +100,14 @@ export function load_map(dotNetHelper) {
 }
 
 //******************************************************************
+//  Adds a function to window so it can be accessed globally.
+//  helper is an object (a MapPage instance), so it can be remembered.
+window.addMoveEndHandler = function (helper) {
+    map.dotNetHelper = helper;
+    map.on('moveend', LoadOnStop);
+}
+
+//******************************************************************
 export function getMapBounds() {
     if (map) {
         const bounds = map.getBounds();
@@ -119,7 +132,7 @@ export function addLines(data) {
     var layer = L.geoJSON(geojson_data);
     geojsonGroup.addLayer(layer);
 
-    map.fitBounds(layer.getBounds());
+    //map.fitBounds(layer.getBounds());
 
     has_data = true;
 
@@ -263,4 +276,15 @@ function PlotRoute(e) {
             polyline.addLatLng(routeCoords[length - 1])
         }
     }
+}
+
+//******************************************************************
+//  Invokes UploadDataBounded() in blazor c# code
+
+function LoadOnStop() {
+    clearTimeout(debounceTimeout);
+
+    debounceTimeout = setTimeout(() => {
+        map.dotNetHelper.invokeMethodAsync('UploadDataBounded');
+    }, timeoutMilliseconds)
 }
