@@ -46,13 +46,13 @@ namespace Wander.Client.Pages
             {
                 _objRef = DotNetObjectReference.Create(this);
 
-                // Loads the map JS _module and calls the 'load_map' function.
+                // Loads the map JS _module and calls the 'intialMapLoad' function.
                 await InitMapIfNull();
 
                 if (_module != null)
                 {
                     var dotNetHelper = DotNetObjectReference.Create(this);
-                    _result = await _module.InvokeAsync<string>("load_map", dotNetHelper);
+                    _result = await _module.InvokeAsync<string>("intialMapLoad", dotNetHelper);
                 }
                 await JSRuntime.InvokeVoidAsync("addMoveEndHandler", _objRef);
             }
@@ -167,14 +167,14 @@ namespace Wander.Client.Pages
         }
 
         //******************************************************************
-        public async Task CustomLoadMap()
+        public async Task LoadMapLocation()
         {
             await InitMapIfNull();
-            await _module.InvokeVoidAsync("custom_load_map", _latitude, _longitude);
+            await _module.InvokeVoidAsync("loadMapLocation", _latitude, _longitude);
         }
 
         //******************************************************************
-        public async Task getPoints()
+        public async Task GetPoints()
         {
             // Fetches the list of points.
             _points = await waypointservice.GetPointsAsync();
@@ -183,7 +183,7 @@ namespace Wander.Client.Pages
         }
 
         //******************************************************************
-        public async Task submitPoint()
+        public async Task SubmitPoint()
         {
             // Create a Point using NetTopologySuite
             var geomPoint = new Point(_longitude, _latitude)
@@ -214,29 +214,23 @@ namespace Wander.Client.Pages
         private async Task TogglePlotting()
         {
             await InitMapIfNull();
-            await _module.InvokeAsync<string>("TogglePlotState");
+            await _module.InvokeAsync<string>("togglePlotState");
         }
         //******************************************************************
         private async Task ClearPlotting()
         {
             await InitMapIfNull();
-            await _module.InvokeAsync<string>("ClearPlotting");
+            await _module.InvokeAsync<string>("clearPlotting");
         }
 
         //*******************************************************************
-        private async Task searchLocation()
+        private async Task SearchLocation()
         {
-            if (!string.IsNullOrWhiteSpace(_searchQuery))
-            {
-                await SearchAndPanToLocation(_searchQuery);
-            }
-        }
+            if (string.IsNullOrWhiteSpace(_searchQuery))
+                return;
 
-        //*******************************************************************
-        private async Task SearchAndPanToLocation(string location)
-        {
             // Use the geocoding service to get coordinates
-            var coordinates = await geocodingservice.GetCoordinates(location);
+            var coordinates = await geocodingservice.GetCoordinates(_searchQuery);
             if (coordinates.HasValue)
             {
                 var (lat, lon) = coordinates.Value;
