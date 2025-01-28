@@ -106,7 +106,7 @@ namespace Wander.Server.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> PutWay(int id, Way way)
         {
-            if (id != way.Id)
+            if (id != way._id)
             {
                 return BadRequest();
             }
@@ -142,7 +142,7 @@ namespace Wander.Server.Controllers
             _context.Ways.Add(way);
             await _context.SaveChangesAsync();
 
-            return CreatedAtAction("GetWay", new { id = way.Id }, way);
+            return CreatedAtAction("GetWay", new { id = way._id }, way);
         }
 
         //******************************************************************************
@@ -166,7 +166,7 @@ namespace Wander.Server.Controllers
         //******************************************************************************
         private bool WayExists(int id)
         {
-            return _context.Ways.Any(e => e.Id == id);
+            return _context.Ways.Any(e => e._id == id);
         }
     }
 }

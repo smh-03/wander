@@ -30,7 +30,7 @@ namespace Wander.Client.Pages
         private string loadingSetting => loadingOn ? "On" : "Off";
 
         // The assigned value is simply the first row of the database, and is for testing purposes only
-        private Way selectedWay = new Way { Id = 197761806 };
+        private Way selectedWay = new Way { _id = 197761806 };
 
         // Holds the list of 'Way' objects to be displayed on the map.
         private List<Way> ways = new List<Way>();
@@ -148,7 +148,7 @@ namespace Wander.Client.Pages
         {
             await InitMapIfNull();
 
-            ways = await wayservice.GetWaysCrossingAsync(selectedWay.Id);
+            ways = await wayservice.GetWaysCrossingAsync(selectedWay._id);
 
             await UploadWays();
         }

@@ -14,8 +14,8 @@ namespace Wander.Shared.Models
     {
         [Key]
         [Column("osm_id")]
-        public int Id { get; set; }
+        public int _id { get; set; }
         [Column("way")]
-        public string Line { get; set; }
+        public string _line { get; set; }
     }
 }

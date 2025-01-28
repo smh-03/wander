@@ -23,8 +23,8 @@
         @foreach (var user in users)
         {
             <tr>
-                <td>@user.Id</td>
-                <td>@user.Name</td>
+                <td>@user._id</td>
+                <td>@user._name</td>
             </tr>
         }
     </tbody>
@@ -45,7 +45,7 @@
     //******************************************************************
     private async Task AddUser()
     {
-        var newUser = new User { Id = users.Count(), Name = textname };
+        var newUser = new User { _id = users.Count(), _name = textname };
         await userservice.AddUserAsync(newUser);
         textname = string.Empty;
         users = await userservice.GetUsersAsync();

@@ -56,7 +56,7 @@ namespace Wander.Server.Controllers
             _context.Points.Add(newPoint);
             await _context.SaveChangesAsync();
 
-            return CreatedAtAction("GetPoint", new { id = newPoint._Id }, newPoint);
+            return CreatedAtAction("GetPoint", new { id = newPoint._id }, newPoint);
         }
     }
 }

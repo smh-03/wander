@@ -24,38 +24,38 @@ namespace Wander.Server.Migrations
 
             modelBuilder.Entity("Wander.Shared.Models.User", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<int>("_id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
                         .HasColumnName("id");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Name")
+                    b.Property<string>("_name")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("name");
 
-                    b.HasKey("Id");
+                    b.HasKey("_id");
 
-                    b.ToTable("Users");
+                    b.ToTable("users");
                 });
 
             modelBuilder.Entity("Wander.Shared.Models.Way", b =>
             {
-                b.Property<int>("Id")
+                b.Property<int>("_id")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("bigint")
                     .HasColumnName("osm_id");
 
-                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("_id"));
 
-                b.Property<LineString>("Line")
+                b.Property<string>("_line")
                     .IsRequired()
                     .HasColumnType("public.geometry")
                     .HasColumnName("way");
 
-                b.HasKey("Id");
+                b.HasKey("_id");
 
                 b.ToTable("planet_osm_line");
             });

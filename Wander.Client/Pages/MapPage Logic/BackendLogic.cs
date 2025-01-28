@@ -64,10 +64,10 @@ namespace Wander.Client.Pages
         {
             var feature = new GeoJsonFeature
             {
-                Geometry = JsonDocument.Parse(way.Line).RootElement, // Assuming "Way" is GeoJSON string
+                Geometry = JsonDocument.Parse(way._line).RootElement, // Assuming "Way" is GeoJSON string
                 Properties = new Dictionary<string, object>
                 {
-                    { "osm_id", way.Id }
+                    { "osm_id", way._id }
                 }
             };
 
@@ -92,7 +92,7 @@ namespace Wander.Client.Pages
                 Geometry = JsonDocument.Parse(point._point).RootElement,
                 Properties = new Dictionary<string, object>
                 {
-                    { "point_id", point._Id }
+                    { "point_id", point._id }
                 }
             };
 
