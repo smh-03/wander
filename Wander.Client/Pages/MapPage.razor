@@ -29,7 +29,7 @@
 <button @onclick="SubmitPoint">Submit Point</button>
 <button @onclick="GetPoints">Load Points</button>
 
-<button @onclick="ToggleClickToAddMarker">Toggle Marker Placement</button>
-<button @onclick="TogglePlotting">Toggle Plotting</button>
-<button @onclick="ClearPlotting">Clear Plotting</button>
+<button @onclick="@(e => CallJSFunction("toggleClickToAddMarker"))">Toggle Marker Placement</button>
+<button @onclick="@(e => CallJSFunction("togglePlotState"))">Toggle Plotting</button>
+<button @onclick="@(e => CallJSFunction("clearPlotting"))">Clear Plotting</button>
 <button @onclick="ToggleLoadingTrails">LOADING TRAILS: @loadingSetting</button>

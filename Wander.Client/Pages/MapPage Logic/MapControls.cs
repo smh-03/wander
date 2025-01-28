@@ -68,6 +68,13 @@ namespace Wander.Client.Pages
         }
 
         //******************************************************************
+        private async Task CallJSFunction(string jsFunction)
+        {
+            await InitMapIfNull();
+            await _module.InvokeAsync<string>(jsFunction);
+        }
+
+        //******************************************************************
         // Ensures the _module is disposed of when no longer needed.
         async ValueTask IAsyncDisposable.DisposeAsync()
         {
@@ -201,26 +208,6 @@ namespace Wander.Client.Pages
             };
 
             await waypointservice.PostPointAsync(newPoint);
-        }
-
-        //******************************************************************
-        private async Task ToggleClickToAddMarker()
-        {
-            await InitMapIfNull();
-            await _module.InvokeAsync<string>("toggleClickToAddMarker");
-        }
-
-        //******************************************************************
-        private async Task TogglePlotting()
-        {
-            await InitMapIfNull();
-            await _module.InvokeAsync<string>("togglePlotState");
-        }
-        //******************************************************************
-        private async Task ClearPlotting()
-        {
-            await InitMapIfNull();
-            await _module.InvokeAsync<string>("clearPlotting");
         }
 
         //*******************************************************************
