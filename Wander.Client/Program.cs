@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Wander.Client;
 using Wander.Client.APIs;
-using Wander.Client.Classes;
 
 namespace Wander.Client
 {

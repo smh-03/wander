@@ -9,8 +9,8 @@ namespace Wander.Client.Pages
         [JSInvokable]
         public void ReceiveCoordinates(float lat, float lng)
         {
-            latitude = lat;
-            longitude = lng;
+            _latitude = lat;
+            _longitude = lng;
 
             StateHasChanged();
         }
