@@ -11,7 +11,6 @@ namespace Wander.Client.APIs
     public class WaypointService
     {
         private readonly HttpClient _httpClient;
-        private readonly JsonSerializerOptions _options;
 
         //******************************************************************************
         // Constructor that injects HttpClient and configures JSON serializer options.
