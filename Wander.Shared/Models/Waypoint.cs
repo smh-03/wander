@@ -22,7 +22,7 @@ namespace Wander.Shared.Models
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("point_id")]
-        public int _Id { get; set; }
+        public int _id { get; set; }
         [Column("point_way")]
         public string _point { get; set; }
     }

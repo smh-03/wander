@@ -15,7 +15,7 @@ namespace Wander.Shared.Models
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Waypoint>()
-                .Property(w => w._Id)
+                .Property(w => w._id)
                 .ValueGeneratedOnAdd();
         }
 

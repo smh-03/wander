@@ -13,8 +13,8 @@ namespace Wander.Shared.Models
     {
         [Key]
         [Column("userid")]
-        public int Id { get; set; }
+        public int _id { get; set; }
         [Column("username")]
-        public string Name { get; set; }
+        public string _name { get; set; }
     }
 }

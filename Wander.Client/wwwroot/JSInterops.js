@@ -16,7 +16,7 @@ const timeoutMilliseconds = 1000;
 let dotNetHelper;
 
 //******************************************************************
-export function load_map(dotNetHelper) {
+export function intialMapLoad(dotNetHelper) {
     if (!map) {
         map = L.map('map').setView({ lat: 42.9446, lon: -122.1090 }, 12);
 
@@ -104,7 +104,7 @@ export function load_map(dotNetHelper) {
 //  helper is an object (a MapPage instance), so it can be remembered.
 window.addMoveEndHandler = function (helper) {
     map.dotNetHelper = helper;
-    map.on('moveend', LoadOnStop);
+    map.on('moveend', loadOnStop);
 }
 
 //******************************************************************
@@ -122,7 +122,7 @@ export function getMapBounds() {
 //******************************************************************
 export function addLines(data) {
     if (!map || !geojsonGroup) {
-        console.error("Map or geojsonGroup is not initialized. Call load_map() first.");
+        console.error("Map or geojsonGroup is not initialized. Call intialMapLoad() first.");
         return "Map not initialized";
     }
 
@@ -159,7 +159,7 @@ export function showLayer() {
 }
 
 //******************************************************************
-export function custom_load_map(latitude, longitude) {
+export function loadMapLocation(latitude, longitude) {
     //Gets the coordinates from user input and sets map location to that area
     map.setView({ lat: latitude, lon: longitude }, 12);
     return "loaded basemap location";
@@ -167,7 +167,7 @@ export function custom_load_map(latitude, longitude) {
 
 //******************************************************************
 document.addEventListener('DOMContentLoaded', () => {
-    load_map(); // Ensure the map is loaded on page load
+    intialMapLoad(); // Ensure the map is loaded on page load
 });
 
 //******************************************************************
@@ -226,14 +226,14 @@ export function getDistance(lat1, lon1, lat2, lon2) {
 }
 
 //******************************************************************
-export function TogglePlotState() {
+export function togglePlotState() {
     if (map) {
         if (state == States.STATE_NORMAL) {
-            map.on('click', PlotRoute);
+            map.on('click', plotRoute);
             state = States.STATE_PLOT;
         }
         else if (state == States.STATE_PLOT) {
-            map.off('click', PlotRoute);
+            map.off('click', plotRoute);
             state = States.STATE_NORMAL;
         }
     }
@@ -241,7 +241,7 @@ export function TogglePlotState() {
 
 //******************************************************************
 //  clear plotting elements from map
-export function ClearPlotting() {
+export function clearPlotting() {
     if (map) {
         map.removeLayer(polyline);
         polyline = null;
@@ -259,7 +259,7 @@ export function ClearPlotting() {
 var routeCoords = [];
 let marker = null;
 let polyline = null;
-function PlotRoute(e) {
+function plotRoute(e) {
     if (map && state == States.STATE_PLOT) {
 
         //  get coords and add to list
@@ -281,10 +281,10 @@ function PlotRoute(e) {
 //******************************************************************
 //  Invokes UploadDataBounded() in blazor c# code
 
-function LoadOnStop() {
+function loadOnStop() {
     clearTimeout(debounceTimeout);
 
     debounceTimeout = setTimeout(() => {
-        map.dotNetHelper.invokeMethodAsync('UploadDataBounded');
+        map.dotNetHelper.invokeMethodAsync('AddAllTrailsBounded');
     }, timeoutMilliseconds)
 }

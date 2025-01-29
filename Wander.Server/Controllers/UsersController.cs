@@ -53,7 +53,7 @@ namespace Wander.Server.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> PutUser(int id, User user)
         {
-            if (id != user.Id)
+            if (id != user._id)
             {
                 return BadRequest();
             }
@@ -89,7 +89,7 @@ namespace Wander.Server.Controllers
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
 
-            return CreatedAtAction("GetUser", new { id = user.Id }, user);
+            return CreatedAtAction("GetUser", new { id = user._id }, user);
         }
 
         //******************************************************************************
@@ -114,7 +114,7 @@ namespace Wander.Server.Controllers
         // Checks if a user exists in the database by their ID.
         private bool UserExists(int id)
         {
-            return _context.Users.Any(e => e.Id == id);
+            return _context.Users.Any(e => e._id == id);
         }
     }
 }

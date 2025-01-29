@@ -28,7 +28,11 @@ namespace Wander.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Way>>> GetWays()
         {
-            var ways = await _context.Ways.FromSqlRaw("SELECT p.osm_id, ST_AsGeoJSON(ST_Transform(p.way,4326)) as way FROM planet_osm_line as p LIMIT 100;").ToListAsync();
+            var ways = await _context.Ways.FromSqlRaw(
+                "SELECT p.osm_id, ST_AsGeoJSON(ST_Transform(p.way,4326)) as way " +
+                "FROM planet_osm_line as p " +
+                "LIMIT 100;"
+                ).ToListAsync();
 
             return Ok(ways);
         }
@@ -46,13 +50,16 @@ namespace Wander.Server.Controllers
             var ways = await _context.Ways.FromSqlRaw(
                 "SELECT p.osm_id, ST_AsGeoJSON(ST_Transform(p.way, 4326)) AS way " +
                 "FROM planet_osm_line AS p " +
-                //"WHERE ST_Within(ST_Transform(p.way, 4326), ST_MakeEnvelope( " +
-                "WHERE ST_Intersects(ST_Transform(p.way, 4326), ST_MakeEnvelope( " +
-                sw_lng + ", " +
-                sw_lat + ", " +
-                ne_lng + ", " +
-                ne_lat + ", " +
-                "4326)) " +
+                "WHERE ST_Intersects(" +
+                    "ST_Transform(p.way, 4326), " +
+                    "ST_MakeEnvelope( " +
+                        sw_lng + ", " +
+                        sw_lat + ", " +
+                        ne_lng + ", " +
+                        ne_lat + ", " +
+                        "4326" +
+                    ")" +
+                ") " +
                 "LIMIT 100;"
                 ).ToListAsync();
 
@@ -106,7 +113,7 @@ namespace Wander.Server.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> PutWay(int id, Way way)
         {
-            if (id != way.Id)
+            if (id != way._id)
             {
                 return BadRequest();
             }
@@ -142,7 +149,7 @@ namespace Wander.Server.Controllers
             _context.Ways.Add(way);
             await _context.SaveChangesAsync();
 
-            return CreatedAtAction("GetWay", new { id = way.Id }, way);
+            return CreatedAtAction("GetWay", new { id = way._id }, way);
         }
 
         //******************************************************************************
@@ -166,7 +173,7 @@ namespace Wander.Server.Controllers
         //******************************************************************************
         private bool WayExists(int id)
         {
-            return _context.Ways.Any(e => e.Id == id);
+            return _context.Ways.Any(e => e._id == id);
         }
     }
 }

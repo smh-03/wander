@@ -1,6 +1,6 @@
 ﻿using System.Net.Http.Json;
 
-namespace Wander.Client.Classes
+namespace Wander.Client.APIs
 {
     public class GeocodingService
     {
