@@ -62,6 +62,7 @@ If you get stuck at any point follow this video: https://www.youtube.com/watch?v
 4. Go to the **Connection** tab.
 5. Enter ```janryser.org``` for **Host name**, and the default project password for **Password**.
 6. Toggle **Save password?**, then click **Save**.
+7. To update osm file: osm2pgsql -c -d osm -U postgres -H janryser.org -P 5432 -W -S default.style <osmfile>.osm
 
 
 ## GitLab Runner
