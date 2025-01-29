@@ -24,8 +24,8 @@ Blazor Webapp dedicated to finding and creating wilderness trails.
 2. Run ```cd wander```, then ```rm -rf *```
 3. From the Visual Studios publish folder, open **Command Line**.
 	- By default, this is in \build\Wander.Server\bin\Release\net8.0\publish
-4. In **Command Line**, run ```scp -r * wander@janryser.org/wander```
-5. Once this completes, in **putty**, run ```sudo systemctl restart wander```
+4. In **Command Line**, run ```scp -r * wander@janryser.org:~/wander```
+5. Once this completes, in **putty**, run ```chmod +x Wander.Server```, then ```sudo systemctl restart wander```
 6. Check the website is live and running (you may need to clear the cache first) at wander.janryser.org
 
 
