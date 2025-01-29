@@ -26,8 +26,8 @@ namespace Wander.Client.Pages
 
         private string _searchQuery = "";
 
-        private bool _loadingOn = true;
-        private string loadingSetting => _loadingOn ? "On" : "Off";
+        private bool _loadingOnStop = false;
+        private string loadingSetting => _loadingOnStop ? "On" : "Off";
 
         // The assigned value is simply the first row of the database, and is for testing purposes only
         private Way _selectedWay = new Way { _id = 197761806 };
@@ -86,9 +86,6 @@ namespace Wander.Client.Pages
 
         public async Task UploadWays()
         {
-            if (!_loadingOn)
-                return;
-
             //Ensure that the map is initialized before we try to add to it.
             await InitMapIfNull();
 
@@ -105,9 +102,6 @@ namespace Wander.Client.Pages
 
         public async Task UploadWaypoints()
         {
-            if (!_loadingOn)
-                return;
-
             //Ensure that the map is initialized before we try to add to it.
             await InitMapIfNull();
 
@@ -133,6 +127,7 @@ namespace Wander.Client.Pages
         }
 
         //******************************************************************
+        [JSInvokable]
         public async Task AddAllTrailsBounded()
         {
             await InitMapIfNull();
@@ -233,7 +228,7 @@ namespace Wander.Client.Pages
         //******************************************************************
         void ToggleLoadingTrails()
         {
-            _loadingOn = !_loadingOn;
+            _loadingOnStop = !_loadingOnStop;
         }
     }
 }

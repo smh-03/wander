@@ -285,6 +285,6 @@ function loadOnStop() {
     clearTimeout(debounceTimeout);
 
     debounceTimeout = setTimeout(() => {
-        map.dotNetHelper.invokeMethodAsync('UploadDataBounded');
+        map.dotNetHelper.invokeMethodAsync('AddAllTrailsBounded');
     }, timeoutMilliseconds)
 }
