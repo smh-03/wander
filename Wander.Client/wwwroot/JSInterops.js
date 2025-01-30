@@ -12,7 +12,7 @@ var zoomThresh = 12;
 let isClickEnabled = false;
 
 let debounceTimeout;
-const timeoutMilliseconds = 1000;
+const timeoutMilliseconds = 300;
 let dotNetHelper;
 
 //******************************************************************
