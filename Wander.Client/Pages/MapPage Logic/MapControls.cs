@@ -130,19 +130,22 @@ namespace Wander.Client.Pages
         [JSInvokable]
         public async Task AddAllTrailsBounded()
         {
-            await InitMapIfNull();
+            if (_loadingOnStop)
+            {
+                await InitMapIfNull();
 
-            var bounds = await _module.InvokeAsync<Bounds>("getMapBounds");
+                var bounds = await _module.InvokeAsync<Bounds>("getMapBounds");
 
-            if (bounds != null)
-            {        // Fetches the list of ways.
-                _ways = await wayservice.GetWaysBoundedAsync(bounds.SouthWest.Lng,
-                                                            bounds.SouthWest.Lat,
-                                                            bounds.NorthEast.Lng,
-                                                            bounds.NorthEast.Lat);
+                if (bounds != null)
+                {        // Fetches the list of ways.
+                    _ways = await wayservice.GetWaysBoundedAsync(bounds.SouthWest.Lng,
+                                                                bounds.SouthWest.Lat,
+                                                                bounds.NorthEast.Lng,
+                                                                bounds.NorthEast.Lat);
+                }
+                Console.WriteLine("Loading in {0} trails", _ways.Count);
+                await UploadWays();
             }
-            Console.WriteLine("Loading in {0} trails", _ways.Count);
-            await UploadWays();
         }
 
         //******************************************************************
