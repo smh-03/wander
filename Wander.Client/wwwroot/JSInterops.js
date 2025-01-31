@@ -25,6 +25,12 @@ export function intialMapLoad(dotNetHelper) {
             attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         }).addTo(map);
 
+        const search = new GeoSearch.GeoSearchControl({
+            provider: new GeoSearch.OpenStreetMapProvider(),
+        });
+
+        map.addControl(search);
+
         geojsonGroup = L.layerGroup().addTo(map);
 
         //zoom event triggers any time the zoom is changed at all
