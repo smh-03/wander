@@ -55,18 +55,10 @@ let polyline = null;
 //******************************************************************
 //zoom event triggers any time the zoom is changed at all
 map.on('zoom', function () {
-    const currentZoom = map.getZoom();
-    const zoomDisplay = document.getElementById('zoom-level-display');
-
-    //Update the display to show current zoom level
-    if (zoomDisplay) {
-        zoomDisplay.textContent = `Zoom Level: ${currentZoom}`;
-    }
-
     //Only if we have displayed lines on the map
     if (has_data) {
         //If we zoom out too far hide the trail lines
-        if (currentZoom < zoomThresh) {
+        if (map.getZoom() < zoomThresh) {
             hideLayer();
         }
         //If we are not zoomed out enough or we zoomed back in display the lines
@@ -141,7 +133,31 @@ function loadOnStop() {
 // #endregion
 
 // #region map_controls
+//Adds layers to the map
 var layerControl = L.control.layers(baseMaps, overlayMaps, { position: 'bottomleft' }).addTo(map);
+
+//Create zoom level display
+L.Control.zoomValue = L.Control.extend({
+    onAdd: function (map) {
+        var zoomDisplay = L.DomUtil.create('div');
+
+        zoomDisplay.style.backgroundColor = 'rgba(255, 255, 255, 0.8)';
+        zoomDisplay.style.padding = '5px';
+        zoomDisplay.style.borderRadius = '4px';
+        zoomDisplay.textContent = `Zoom Level: ${map.getZoom()}`;
+
+        //Update the display to show current zoom level
+        map.on('zoom', function () { zoomDisplay.textContent = `Zoom Level: ${map.getZoom()}`; });
+
+        return zoomDisplay;
+    },
+
+    onRemove: function (map) {
+        // Nothing to do here
+    }
+});
+var zoomDisplay = new L.Control.zoomValue();
+zoomDisplay.addTo(map);
 // #endregion
 
 // #region export_functions
@@ -156,19 +172,6 @@ export function intialMapLoad(dotNetHelper) {
         //Invoke the function in MapPage to update the coordinates
         dotNetHelper.invokeMethodAsync('ReceiveCoordinates', lat, lng);
     });
-
-    //Create zoom level display
-    const zoomDisplay = document.createElement('div');
-    zoomDisplay.id = 'zoom-level-display';
-    zoomDisplay.style.position = 'absolute';
-    zoomDisplay.style.top = '10px';
-    zoomDisplay.style.right = '10px';
-    zoomDisplay.style.backgroundColor = 'rgba(255, 255, 255, 0.8)';
-    zoomDisplay.style.padding = '5px';
-    zoomDisplay.style.borderRadius = '4px';
-    zoomDisplay.style.zIndex = '1000'; //Ensures it's above the map
-    zoomDisplay.textContent = `Zoom Level: ${map.getZoom()}`;
-    document.getElementById('map').appendChild(zoomDisplay);
 
     return "loaded basemap";
 }
