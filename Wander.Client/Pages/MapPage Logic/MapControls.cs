@@ -90,14 +90,21 @@ namespace Wander.Client.Pages
             await InitMapIfNull();
 
             //Loop through every single way we received
+            //foreach (var trail in _ways)
+            //{
+            //    //Turn each GeoJson string into a feature collection
+            //    string str = BuildGeoJsonForWay(trail);
+
+            //    //Add it to the map
+            //    await _module.InvokeAsync<string>("addLines", str);
+            //}
+
+            List<string> ways = new List<string>();
             foreach (var trail in _ways)
             {
-                //Turn each GeoJson string into a feature collection
-                string str = BuildGeoJsonForWay(trail);
-
-                //Add it to the map
-                await _module.InvokeAsync<string>("addLines", str);
+                ways.Add(BuildGeoJsonForWay(trail));
             }
+            await _module.InvokeAsync<string>("addLines", ways);
         }
 
         public async Task UploadWaypoints()

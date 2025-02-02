@@ -15,6 +15,7 @@ var openTopoMap = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png'
     attribution: 'Map data: © OpenStreetMap contributors, SRTM | Map style: © OpenTopoMap (CC-BY-SA)'
 });
 var geojsonGroup = L.layerGroup();
+var geojsonGroupBuffer = L.layerGroup();
 var markerGroup = L.layerGroup();
 var plotGroup = L.layerGroup();
 
@@ -129,6 +130,8 @@ function loadOnStop() {
     debounceTimeout = setTimeout(() => {
         map.dotNetHelper.invokeMethodAsync('AddAllTrailsBounded');
     }, timeoutMilliseconds)
+
+
 }
 // #endregion
 
@@ -189,17 +192,26 @@ export function getMapBounds() {
 }
 
 //******************************************************************
+//var layer = null;
+//var oldLayer = null;
 export function addLines(data) {
     if (!map || !geojsonGroup) {
         console.error("Map or geojsonGroup is not initialized. Call intialMapLoad() first.");
         return "Map not initialized";
     }
 
-    var geojson_data = JSON.parse(String(data));
+    var geojson_data = null;
+    data.forEach(trail => {
+        geojson_data = JSON.parse(String(trail));
+        var layer = L.geoJSON(geojson_data);
+        geojsonGroup.addLayer(layer);
+    });
 
     //Create a new geojson layer and add it to the group
-    var layer = L.geoJSON(geojson_data);
-    geojsonGroup.addLayer(layer);
+    //var layer = L.geoJSON(geojson_data);
+    //oldLayer = layer;
+    //layer = L.geoJSON(geojson_data);
+    //geojsonGroup.addLayer(layer);
 
     //map.fitBounds(layer.getBounds());
 
