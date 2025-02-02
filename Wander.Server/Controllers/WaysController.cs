@@ -50,15 +50,13 @@ namespace Wander.Server.Controllers
             var ways = await _context.Ways.FromSqlRaw(
                 "SELECT p.osm_id, ST_AsGeoJSON(ST_Transform(p.way, 4326)) AS way " +
                 "FROM planet_osm_line AS p " +
-                "WHERE ST_Intersects(" +
-                    "ST_Transform(p.way, 4326), " +
-                    "ST_MakeEnvelope( " +
-                        sw_lng + ", " +
-                        sw_lat + ", " +
-                        ne_lng + ", " +
-                        ne_lat + ", " +
-                        "4326" +
-                    ")" +
+                "WHERE p.way && ST_Transform(" +
+                "    ST_MakeEnvelope(" +
+                sw_lng + ", " +
+                sw_lat + ", " +
+                ne_lng + ", " +
+                ne_lat + ", " +
+                "4326), 3857" +
                 ") " +
                 "LIMIT 100;"
                 ).ToListAsync();
