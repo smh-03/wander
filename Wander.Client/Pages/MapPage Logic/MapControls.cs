@@ -46,7 +46,7 @@ namespace Wander.Client.Pages
             {
                 _objRef = DotNetObjectReference.Create(this);
 
-                // Loads the map JS _module and calls the 'intialMapLoad' function.
+                // Loads the map JS module and calls the 'intialMapLoad' function.
                 await InitMapIfNull();
 
                 if (_module != null)
