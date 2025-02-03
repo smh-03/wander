@@ -1,4 +1,4 @@
-﻿const States = Object.freeze({
+const States = Object.freeze({
     STATE_NORMAL: Symbol(0),
     STATE_MARKER: Symbol(1),
     STATE_PLOT: Symbol(2)
@@ -189,17 +189,20 @@ export function getMapBounds() {
 }
 
 //******************************************************************
-export function addLines(data) {
+export function addLines(data, popup_data = null) {
     if (!map || !geojsonGroup) {
         console.error("Map or geojsonGroup is not initialized. Call intialMapLoad() first.");
         return "Map not initialized";
     }
 
     var geojson_data = JSON.parse(String(data));
-
     //Create a new geojson layer and add it to the group
     var layer = L.geoJSON(geojson_data);
     geojsonGroup.addLayer(layer);
+
+    if (popup_data !=  null) {
+        layer.bindPopup(popup_data);
+    }
 
     //map.fitBounds(layer.getBounds());
 

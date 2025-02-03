@@ -96,7 +96,7 @@ namespace Wander.Client.Pages
                 string str = BuildGeoJsonForWay(trail);
 
                 //Add it to the map
-                await _module.InvokeAsync<string>("addLines", str);
+                await _module.InvokeAsync<string>("addLines", str, "osm_id:" + trail._id);
             }
         }
 
