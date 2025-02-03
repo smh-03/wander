@@ -15,6 +15,8 @@ var openTopoMap = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png'
     attribution: 'Map data: © OpenStreetMap contributors, SRTM | Map style: © OpenTopoMap (CC-BY-SA)'
 });
 var geojsonGroup = L.layerGroup();
+let previousLayerGroup = L.layerGroup();
+geojsonGroup.addLayer(previousLayerGroup);
 var geojsonGroupBuffer = L.layerGroup();
 var markerGroup = L.layerGroup();
 var plotGroup = L.layerGroup();
@@ -23,7 +25,7 @@ var plotGroup = L.layerGroup();
 var map = L.map('map', {
     center: [42.9446, -122.1090],
     zoom: 12,
-    layers: [osm, geojsonGroup, markerGroup, plotGroup]
+    layers: [osm, geojsonGroup, geojsonGroupBuffer, markerGroup, plotGroup]
 });
 
 var baseMaps = {
@@ -200,20 +202,24 @@ export function addLines(data) {
         return "Map not initialized";
     }
 
+    let newLayerGroup = L.layerGroup();
+
     var geojson_data = null;
+
     data.forEach(trail => {
         geojson_data = JSON.parse(String(trail));
-        var layer = L.geoJSON(geojson_data);
-        geojsonGroup.addLayer(layer);
+        newLayerGroup.addLayer(L.geoJSON(geojson_data));
     });
 
-    //Create a new geojson layer and add it to the group
-    //var layer = L.geoJSON(geojson_data);
-    //oldLayer = layer;
-    //layer = L.geoJSON(geojson_data);
-    //geojsonGroup.addLayer(layer);
+    geojsonGroup.addLayer(newLayerGroup);
 
-    //map.fitBounds(layer.getBounds());
+    setTimeout(() => {
+        if (previousLayerGroup) {
+            geojsonGroup.removeLayer(previousLayerGroup);
+        }
+        previousLayerGroup = newLayerGroup;
+        console.log("removed old stuff");
+    }, 100);
 
     has_data = true;
 
