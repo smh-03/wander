@@ -18,9 +18,8 @@
     <input @bind="_searchQuery" placeholder="Search location" />
     <button @onclick="SearchLocation">Search</button>
 </div>
-
-<button @onclick="AddAllTrails">Load Trails</button>
-<button @onclick="AddAllTrailsBounded">Load Bounding Box</button>
+<button @onclick="ToggleLoadingTrails">Dynamic trail loading: @loadingSetting</button>
+@* <button @onclick="AddAllTrails">Load Trails</button> *@
 <button @onclick="AddAllTrailsCrossing">Load Crossing Trails</button>
 
 <input id="latitude" type="number" step="0.000001" @bind="_latitude" style="width: 80px; text-align: center;" max="90" min="-90"/>
@@ -32,4 +31,3 @@
 <button @onclick="@(e => CallJSFunction("toggleClickToAddMarker"))">Toggle Marker Placement</button>
 <button @onclick="@(e => CallJSFunction("togglePlotState"))">Toggle Plotting</button>
 <button @onclick="@(e => CallJSFunction("clearPlotting"))">Clear Plotting</button>
-<button @onclick="ToggleLoadingTrails">Dynamic trail loading: @loadingSetting</button>
