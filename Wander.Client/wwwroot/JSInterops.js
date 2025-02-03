@@ -127,13 +127,13 @@ function plotRoute(e) {
 //******************************************************************
 //  Invokes UploadDataBounded() in blazor c# code
 function loadOnStop() {
-    clearTimeout(debounceTimeout);
+    if (map.getZoom() >= zoomThresh) {
+        clearTimeout(debounceTimeout);
 
-    debounceTimeout = setTimeout(() => {
-        map.dotNetHelper.invokeMethodAsync('AddAllTrailsBounded');
-    }, timeoutMilliseconds)
-
-
+        debounceTimeout = setTimeout(() => {
+            map.dotNetHelper.invokeMethodAsync('AddAllTrailsBounded');
+        }, timeoutMilliseconds)
+    }
 }
 // #endregion
 
