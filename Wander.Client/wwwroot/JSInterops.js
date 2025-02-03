@@ -129,7 +129,11 @@ export function addLines(data) {
     var geojson_data = JSON.parse(String(data));
 
     //Create a new geojson layer and add it to the group
-    var layer = L.geoJSON(geojson_data);
+    var layer = L.geoJSON(geojson_data, {
+        style: function (feature) {
+            return { color: getRandomColor(), weight: 3 };
+        }
+    });
     geojsonGroup.addLayer(layer);
 
     //map.fitBounds(layer.getBounds());
@@ -137,6 +141,11 @@ export function addLines(data) {
     has_data = true;
 
     return "loaded data";
+}
+
+//******************************************************************
+function getRandomColor() {
+    return `#${Math.floor(Math.random() * 16777215).toString(16)}`;
 }
 
 //******************************************************************
