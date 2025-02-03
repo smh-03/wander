@@ -1,4 +1,4 @@
-﻿const States = Object.freeze({
+const States = Object.freeze({
     STATE_NORMAL: Symbol(0),
     STATE_MARKER: Symbol(1),
     STATE_PLOT: Symbol(2)
@@ -196,7 +196,6 @@ export function addLines(data, popup_data = null) {
     }
 
     var geojson_data = JSON.parse(String(data));
-    console.log(geojson_data);
     //Create a new geojson layer and add it to the group
     var layer = L.geoJSON(geojson_data);
     geojsonGroup.addLayer(layer);
