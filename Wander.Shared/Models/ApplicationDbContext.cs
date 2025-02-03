@@ -15,7 +15,11 @@ namespace Wander.Shared.Models
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Waypoint>()
+                .HasKey(w => w._id);
+
+            modelBuilder.Entity<Waypoint>()
                 .Property(w => w._id)
+                .HasColumnName("point_id")
                 .ValueGeneratedOnAdd();
         }
 

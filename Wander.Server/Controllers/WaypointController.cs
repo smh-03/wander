@@ -30,7 +30,11 @@ namespace Wander.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Waypoint>>> GetPoints()
         {
-            var points = await _context.Points.FromSqlRaw("SELECT p.point_id, p.point_way FROM temp_points as p LIMIT 10;").ToListAsync();
+            var points = await _context.Ways.FromSqlRaw(
+                "SELECT p.point_id, ST_AsGeoJSON(ST_Transform(p.point_way,4326)) " +
+                "FROM temp_points as p " +
+                "LIMIT 100;"
+                ).ToListAsync();
 
             return Ok(points);
         }
@@ -52,9 +56,11 @@ namespace Wander.Server.Controllers
         //******************************************************************************
         [HttpPost]
         public async Task<ActionResult<Waypoint>> PostPoint(Waypoint newPoint)
-        {
-            _context.Points.Add(newPoint);
-            await _context.SaveChangesAsync();
+        {            
+            await _context.Database.ExecuteSqlRawAsync($@"
+            INSERT INTO temp_points (point_way) 
+            VALUES (ST_SetSRID(ST_GeomFromGeoJSON('{newPoint._point}'), 4326))
+            ");
 
             return CreatedAtAction("GetPoint", new { id = newPoint._id }, newPoint);
         }
