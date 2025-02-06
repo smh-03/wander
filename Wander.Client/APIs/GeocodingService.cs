@@ -2,6 +2,8 @@
 
 namespace Wander.Client.APIs
 {
+    // This class intializes the geocoding service
+    // This allows for searching by location name
     public class GeocodingService
     {
         private readonly HttpClient _httpClient;
@@ -23,6 +25,8 @@ namespace Wander.Client.APIs
             return null;
         }
 
+        // Holds the Lat/lon pair of the result
+        // TODO: find out why this doesn't work with the LatLng class
         private class NominatimResult
         {
             public float Lat { get; set; }
