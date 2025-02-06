@@ -2,6 +2,10 @@
 
 namespace Wander.Shared.Models
 {
+    /*****************************
+     *provides the interface for 
+     *communicating with the client
+     ****************************/
     public class ApplicationDbContext : DbContext
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)

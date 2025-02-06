@@ -208,8 +208,6 @@ export function addLines(data, popup_data = null) {
         layer.bindPopup(popup_data);
     }
 
-    //map.fitBounds(layer.getBounds());
-
     has_data = true;
 
     return "loaded data";

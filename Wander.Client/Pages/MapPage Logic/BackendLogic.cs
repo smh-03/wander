@@ -11,6 +11,73 @@ namespace Wander.Client.Pages
 {
     public partial class MapPage
     {
+        //******************************************************************
+        // Initializes the map whenever the page is accessed.
+        protected override async Task OnAfterRenderAsync(bool firstRender)
+        {
+            if (firstRender)
+            {
+                _objRef = DotNetObjectReference.Create(this);
+
+                // Loads the map JS module and calls the 'intialMapLoad' function.
+                await InitMapIfNull();
+
+                if (_module != null)
+                {
+                    var dotNetHelper = DotNetObjectReference.Create(this);
+                    _result = await _module.InvokeAsync<string>("intialMapLoad", dotNetHelper);
+                }
+                await JSRuntime.InvokeVoidAsync("addMoveEndHandler", _objRef);
+            }
+        }
+
+        //******************************************************************
+        // Initializes the map if it has been invalidated.
+        async Task InitMapIfNull()
+        {
+            //if map is null, intialize it
+            if (_module == null)
+            {
+                _module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops.js?v=1.0");
+            }
+        }
+
+        //******************************************************************
+        // Adds trails to map
+        public async Task UploadWays()
+        {
+            //Ensure that the map is initialized before we try to add to it.
+            await InitMapIfNull();
+
+            //Loop through every single way we received
+            foreach (var trail in _ways)
+            {
+                //Turn each GeoJson string into a feature collection
+                string str = BuildGeoJsonForWay(trail);
+
+                //Add it to the map
+                await _module.InvokeAsync<string>("addLines", str, "osm_id:" + trail._id);
+            }
+        }
+
+        //******************************************************************
+        // Adds points to map
+        public async Task UploadWaypoints()
+        {
+            //Ensure that the map is initialized before we try to add to it.
+            await InitMapIfNull();
+
+            //Loop through every single point we received
+            foreach (var point in _points)
+            {
+                //Turn each GeoJson string into a feature collection
+                string str = BuildGeoJsonForWaypoint(point);
+
+                //Add it to the map
+                await _module.InvokeAsync<string>("addLines", str);
+            }
+        }
+
         //*******************************************************************
         public static (double[] start, double[] end) GetLineEndpoints(string geoJson)
         {
@@ -108,6 +175,30 @@ namespace Wander.Client.Pages
             });
 
             return a;
+        }
+
+        //******************************************************************
+        // Disposes of the dotnet helper when the page is unloaded
+        public void Dispose()
+        {
+            _objRef?.Dispose();
+        }
+
+        //******************************************************************
+        // Ensures the _module is disposed of when no longer needed.
+        async ValueTask IAsyncDisposable.DisposeAsync()
+        {
+            if (_module != null)
+            {
+                await _module.DisposeAsync();
+            }
+        }
+
+        //******************************************************************
+        // Toggles whether or not dynamic loading is enabled.
+        void ToggleLoadingTrails()
+        {
+            _loadingOnStop = !_loadingOnStop;
         }
     }
 }

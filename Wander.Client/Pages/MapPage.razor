@@ -1,11 +1,16 @@
 ﻿@page "/mappage"
+
+@*IJSRuntime allows for running javascript methods through a module*@
 @inject IJSRuntime JSRuntime
 @implements IAsyncDisposable
+
+@*Creates a service for each type for sending requests to the backend*@
 @inject Wander.Client.APIs.WayService wayservice
 @inject Wander.Client.APIs.WaypointService waypointservice
 @inject Wander.Client.APIs.GeocodingService geocodingservice
 
 <h3>Map</h3>
+@*Map isn't set here; check the JSInterops file.*@
 <div id="map" style="width:600px; height:400px;"></div>
 
 <div style="margin-bottom: 10px;">
@@ -20,7 +25,6 @@
 </div>
 
 <button @onclick="AddAllTrails">Load Trails</button>
-<button @onclick="AddAllTrailsBounded">Load Bounding Box</button>
 <button @onclick="AddAllTrailsCrossing">Load Crossing Trails</button>
 
 <input id="latitude" type="number" step="0.000001" @bind="_latitude" style="width: 80px; text-align: center;" max="90" min="-90"/>

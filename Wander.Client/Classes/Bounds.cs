@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Wander.Shared.Models
+namespace Wander.Client.Classes
 {
     public class Bounds
     {

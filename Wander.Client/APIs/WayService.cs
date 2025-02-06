@@ -33,10 +33,11 @@ namespace Wander.Client.APIs
 
         //*******************************************************************
         //  Returns all ways within paramaterized bounds
-        public async Task<List<Way>> GetWaysBoundedAsync(double swLng, double swLat, double neLng, double neLat)
-        {
+        public async Task<List<Way>> GetWaysBoundedAsync(Bounds bounds)
+        {                                                                
             return await _httpClient.GetFromJsonAsync<List<Way>>(
-                $"api/ways/bounded?sw_lng={swLng}&sw_lat={swLat}&ne_lng={neLng}&ne_lat={neLat}");
+                $"api/ways/bounded?sw_lng={bounds.SouthWest.Lng}&sw_lat={bounds.SouthWest.Lat}" +
+                $"&ne_lng={bounds.NorthEast.Lng}&ne_lat={bounds.NorthEast.Lat}");
         }
 
         //*******************************************************************
