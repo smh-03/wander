@@ -3,6 +3,8 @@ using Wander.Client.Classes;
 
 namespace Wander.Client.Pages
 {
+    // Functions here should be called from within the JSInterops file
+    // Effectively handles any map events
     public partial class MapPage
     {
         //******************************************************************
@@ -17,6 +19,7 @@ namespace Wander.Client.Pages
         }
 
         //******************************************************************
+        // Loads trails within view when the map stops moving
         [JSInvokable]
         public async Task AddAllTrailsBounded()
         {

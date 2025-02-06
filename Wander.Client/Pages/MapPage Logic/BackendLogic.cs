@@ -9,6 +9,9 @@ using NetTopologySuite.Geometries;
 
 namespace Wander.Client.Pages
 {
+    // Functions here should only be directly called by either:
+    // Blazor, on a page load/unload
+    // Or from other MapPage methods
     public partial class MapPage
     {
         //******************************************************************
@@ -79,6 +82,7 @@ namespace Wander.Client.Pages
         }
 
         //*******************************************************************
+        // Gets the endpoints of a given geojson line.
         public static (double[] start, double[] end) GetLineEndpoints(string geoJson)
         {
             try
@@ -127,6 +131,7 @@ namespace Wander.Client.Pages
         }
 
         //*******************************************************************
+        // Constructs a Feature Collection so that each way may be added to the map
         public string BuildGeoJsonForWay(Way way)
         {
             var feature = new GeoJsonFeature
@@ -144,14 +149,15 @@ namespace Wander.Client.Pages
             };
 
             // Serialize the FeatureCollection to GeoJSON
-            var a = JsonSerializer.Serialize(featureCollection, new JsonSerializerOptions
+            var serialized = JsonSerializer.Serialize(featureCollection, new JsonSerializerOptions
             {
                 WriteIndented = false // Optionally set true for pretty-print
             });
-            return a;
+            return serialized;
         }
 
         //*******************************************************************
+        // Constructs a Feature Collection so that each point may be added to the map
         public string BuildGeoJsonForWaypoint(Waypoint point)
         {
             var feature = new GeoJsonFeature
