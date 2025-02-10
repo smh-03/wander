@@ -53,55 +53,6 @@ namespace Wander.Client.Pages
         }
 
         //******************************************************************
-        // Ensures the _module is disposed of when no longer needed.
-        async ValueTask IAsyncDisposable.DisposeAsync()
-        {
-            if (_module != null)
-            {
-                await _module.DisposeAsync();
-            }
-        }
-
-        public async Task UploadWays()
-        {
-            //Ensure that the map is initialized before we try to add to it.
-            await InitMapIfNull();
-
-            //Loop through every single way we received
-            //foreach (var trail in _ways)
-            //{
-            //    //Turn each GeoJson string into a feature collection
-            //    string str = BuildGeoJsonForWay(trail);
-
-            //    //Add it to the map
-            //    await _module.InvokeAsync<string>("addLines", str);
-            //}
-
-            List<string> ways = new List<string>();
-            foreach (var trail in _ways)
-            {
-                ways.Add(BuildGeoJsonForWay(trail));
-            }
-            await _module.InvokeAsync<string>("addLines", ways);
-        }
-
-        public async Task UploadWaypoints()
-        {
-            //Ensure that the map is initialized before we try to add to it.
-            await InitMapIfNull();
-
-            //Loop through every single point we received
-            foreach (var point in _points)
-            {
-                //Turn each GeoJson string into a feature collection
-                string str = BuildGeoJsonForWaypoint(point);
-
-                //Add it to the map
-                await _module.InvokeAsync<string>("addLines", str);
-            }
-        }
-
-        //******************************************************************
         // Uploads data from the WayService and adds lines to the map.
         public async Task AddAllTrails()
         {

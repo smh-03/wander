@@ -52,15 +52,12 @@ namespace Wander.Client.Pages
             //Ensure that the map is initialized before we try to add to it.
             await InitMapIfNull();
 
-            //Loop through every single way we received
+            List<string> ways = new List<string>();
             foreach (var trail in _ways)
             {
-                //Turn each GeoJson string into a feature collection
-                string str = BuildGeoJsonForWay(trail);
-
-                //Add it to the map
-                await _module.InvokeAsync<string>("addLines", str, "osm_id:" + trail._id);
+                ways.Add(BuildGeoJsonForWay(trail));
             }
+            await _module.InvokeAsync<string>("addLines", ways);
         }
 
         //******************************************************************

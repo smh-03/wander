@@ -254,7 +254,7 @@ export function getMapBounds() {
 //******************************************************************
 //var layer = null;
 //var oldLayer = null;
-export function addLines(data, popup_data = null) {
+export function addLines(data) {
     if (!map || !geojsonGroup) {
         console.error("Map or geojsonGroup is not initialized. Call intialMapLoad() first.");
         return "Map not initialized";
@@ -279,9 +279,9 @@ export function addLines(data, popup_data = null) {
         console.log("removed old stuff");
     }, 100);
 
-    if (popup_data != null) {
-        layer.bindPopup(popup_data);
-    }
+    //if (popup_data != null) {
+    //    layer.bindPopup(popup_data);
+    //}
 
     has_data = true;
 
