@@ -3,6 +3,7 @@ using System.Text.Json;
 
 namespace Wander.Client.Classes
 {
+    // Collection of features, useful for when we need a bulk amount of geojsons
     public class GeoJsonFeatureCollection
     {
         [JsonPropertyName("type")]
@@ -11,6 +12,7 @@ namespace Wander.Client.Classes
         public List<GeoJsonFeature> Features { get; set; } = new();
     }
 
+    // This is the type required to be able to add geojsons to leaflet map
     public class GeoJsonFeature
     {
         [JsonPropertyName("type")]

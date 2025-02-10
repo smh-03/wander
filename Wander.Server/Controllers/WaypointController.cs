@@ -36,6 +36,7 @@ namespace Wander.Server.Controllers
         }
 
         //******************************************************************************
+        // Gets point from the database.
         [HttpGet("{id}")]
         public async Task<ActionResult<Waypoint>> GetPoint(int id)
         {
@@ -50,6 +51,7 @@ namespace Wander.Server.Controllers
         }
 
         //******************************************************************************
+        // Adds a point to the database.
         [HttpPost]
         public async Task<ActionResult<Waypoint>> PostPoint(Waypoint newPoint)
         {

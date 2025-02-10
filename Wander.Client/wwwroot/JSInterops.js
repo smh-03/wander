@@ -1,25 +1,51 @@
-﻿const States = Object.freeze({
+const States = Object.freeze({
     STATE_NORMAL: Symbol(0),
     STATE_MARKER: Symbol(1),
     STATE_PLOT: Symbol(2)
 });
 
-// #region map_and_layers_intialization
-//Setup all map layers, including retrieving data from API for base layers
-var osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '© OpenStreetMap'
-});
-var openTopoMap = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: 'Map data: © OpenStreetMap contributors, SRTM | Map style: © OpenTopoMap (CC-BY-SA)'
-});
+// All global variables are reset on page load
+// #region global_variables
+var map;
+
 var geojsonGroup = L.layerGroup();
 let previousLayerGroup = L.layerGroup();
 geojsonGroup.addLayer(previousLayerGroup);
 var geojsonGroupBuffer = L.layerGroup();
 var markerGroup = L.layerGroup();
 var plotGroup = L.layerGroup();
+
+// These are needed for the layer control
+var baseMaps;
+var overlayMaps;
+
+var state = States.STATE_NORMAL;
+var has_data = false;
+var zoomThresh = 12;
+var isClickEnabled = false;
+
+var debounceTimeout;
+const timeoutMilliseconds = 300;
+var dotNetHelper;
+
+var routeCoords = [];
+var marker = null;
+var polyline = null;
+// #endregion
+
+// Sets all layers, events, and controls, as well as the map itself
+// Needs to be set again on page load
+// #region map_intializations
+// Setup all map layers, including retrieving data from API for base layers
+function mapAndLayerIntializations() {
+    var osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap'
+    });
+    var openTopoMap = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: 'Map data: © OpenStreetMap contributors, SRTM | Map style: © OpenTopoMap (CC-BY-SA)'
+    });
 
 //intialize map, centered on crater lake. Layers controls what layers are active on map load
 var map = L.map('map', {
@@ -28,51 +54,77 @@ var map = L.map('map', {
     layers: [osm, geojsonGroup, geojsonGroupBuffer, markerGroup, plotGroup]
 });
 
-var baseMaps = {
-    "OpenStreetMap": osm,
-    "OpenTopoMap": openTopoMap
-};
-var overlayMaps = {
-    "Trails": geojsonGroup,
-    "Markers": markerGroup,
-    "Plotted Routes" : plotGroup
-};
+    // Sets what layers belongs to what for the purposes of the layer control
+    baseMaps = {
+        "OpenStreetMap": osm,
+        "OpenTopoMap": openTopoMap
+    };
+    overlayMaps = {
+        "Trails": geojsonGroup,
+        "Markers": markerGroup,
+        "Plotted Routes": plotGroup
+    };
+}
+
+// Leaflet Control: a map control that stays still relative to the whole page, not the map
+function mapControlIntializations() {
+    var layerControl = L.control.layers(baseMaps, overlayMaps, { position: 'bottomleft' }).addTo(map);
+
+    //Create zoom level display
+    L.Control.zoomValue = L.Control.extend({
+        onAdd: function (map) {
+            var zoomDisplay = L.DomUtil.create('div');
+
+            zoomDisplay.style.backgroundColor = 'rgba(255, 255, 255, 0.8)';
+            zoomDisplay.style.padding = '5px';
+            zoomDisplay.style.borderRadius = '4px';
+            zoomDisplay.textContent = `Zoom Level: ${map.getZoom()}`;
+
+            //Update the display to show current zoom level
+            map.on('zoom', function () { zoomDisplay.textContent = `Zoom Level: ${map.getZoom()}`; });
+
+            return zoomDisplay;
+        },
+
+        onRemove: function (map) {
+            // Nothing to do here
+        }
+    });
+    var zoomDisplay = new L.Control.zoomValue();
+    zoomDisplay.addTo(map);
+}
+
+function mapEventIntializations(dotNetHelper) {
+    //******************************************************************
+    //zoom event triggers any time the zoom is changed at all
+    map.on('zoom', function () {
+        //Only if we have displayed lines on the map
+        if (has_data) {
+            //If we zoom out too far hide the trail lines
+            if (map.getZoom() < zoomThresh) {
+                hideLayer();
+            }
+            //If we are not zoomed out enough or we zoomed back in display the lines
+            else {
+                showLayer();
+            }
+        }
+    });
+
+    // The click event. Take a wild guess
+    map.on('click', function (e) {
+        // Get the longitude and latitude of the clicked point
+        // Invoke the function in MapPage to update the coordinates
+        dotNetHelper.invokeMethodAsync('ReceiveCoordinates', e.latlng.lat, e.latlng.lng);
+    });
+}
 // #endregion
 
-// #region global_variables
-var state = States.STATE_NORMAL;
-var has_data = false;
-var zoomThresh = 12;
-let isClickEnabled = false;
-
-let debounceTimeout;
-const timeoutMilliseconds = 300;
-let dotNetHelper;
-
-var routeCoords = [];
-let marker = null;
-let polyline = null;
-// #endregion
-
-// #region map_and_window_events
+// Sets window events
+// Document events can be set here, but won't run on page changebacks
+// #region window_events
 //******************************************************************
-//zoom event triggers any time the zoom is changed at all
-map.on('zoom', function () {
-    //Only if we have displayed lines on the map
-    if (has_data) {
-        //If we zoom out too far hide the trail lines
-        if (map.getZoom() < zoomThresh) {
-            hideLayer();
-        }
-        //If we are not zoomed out enough or we zoomed back in display the lines
-        else {
-            showLayer();
-        }
-    }
-});
-
-//******************************************************************
-//  Handles map moves. Speed and travel behavior is determined by distance
+// Handles map moves. Speed and travel behavior is determined by distance
 window.panToLocation = (lat, lon) => {
     if (map) {
         const currentCenter = map.getCenter();
@@ -93,31 +145,37 @@ window.panToLocation = (lat, lon) => {
 };
 
 //******************************************************************
-//  Adds a function to window so it can be accessed globally.
-//  helper is an object (a MapPage instance), so it can be remembered.
+// Adds a function to window so it can be accessed globally.
+// Helper is an object (a MapPage instance), so it can be remembered.
 window.addMoveEndHandler = function (helper) {
     map.dotNetHelper = helper;
     map.on('moveend', loadOnStop);
 }
+
+//******************************************************************
+// Ensures the map is loaded on page load
+window.addEventListener('DOMContentLoaded', () => {
+    intialMapLoad();
+});
 // #endregion
 
 // #region map_functions
 //******************************************************************
-//  OnClick when plotting is toggled. 
-//  Adds a polyline and adds to it as more points are selected
+// OnClick event when plotting is toggled. 
+// Adds a polyline and adds to it as more points are selected
 function plotRoute(e) {
     if (map && state == States.STATE_PLOT) {
 
-        //  get coords and add to list
+        // get coords and add to list
         const { lat, lng } = e.latlng;
         const length = routeCoords.push([lat, lng]);
 
-        //  initialize
+        // initialize
         if (length == 1) {
             polyline = L.polyline(routeCoords, { color: 'blue' }).addTo(plotGroup);
             marker = L.marker(routeCoords[length - 1]).addTo(markerGroup);
         }
-        //  add
+        // add
         else {
             polyline.addLatLng(routeCoords[length - 1])
         }
@@ -125,7 +183,7 @@ function plotRoute(e) {
 }
 
 //******************************************************************
-//  Invokes UploadDataBounded() in blazor c# code
+// Invokes UploadDataBounded() in blazor c# code
 function loadOnStop() {
     if (map.getZoom() >= zoomThresh) {
         clearTimeout(debounceTimeout);
@@ -151,37 +209,37 @@ L.Control.zoomValue = L.Control.extend({
         zoomDisplay.style.borderRadius = '4px';
         zoomDisplay.textContent = `Zoom Level: ${map.getZoom()}`;
 
-        //Update the display to show current zoom level
-        map.on('zoom', function () { zoomDisplay.textContent = `Zoom Level: ${map.getZoom()}`; });
+//******************************************************************
+// Generates a random color for the trails
+function getRandomColor() {
+    return `#${Math.floor(Math.random() * 16777215).toString(16)}`;
+}
 
-        return zoomDisplay;
-    },
+//******************************************************************
+// Add a marker at the clicked location
+function handleMapClick(e) {
+    // Get the latitude and longitude of the click event
+    const { lat, lng } = e.latlng;
 
-    onRemove: function (map) {
-        // Nothing to do here
-    }
-});
-var zoomDisplay = new L.Control.zoomValue();
-zoomDisplay.addTo(map);
+    L.marker([lat, lng]).addTo(markerGroup);
+    console.log(`Marker added at: ${lat}, ${lng}`);
+}
 // #endregion
 
+// Contains all functions avaliable to the C# code
 // #region export_functions
 //******************************************************************
+// Any functions involing the dotnet helper are set here
 export function intialMapLoad(dotNetHelper) {
-    //The click event. Take a wild guess
-    map.on('click', function (e) {
-        //Get the longitude and latitude of the clicked point
-        var lat = e.latlng.lat;
-        var lng = e.latlng.lng;
-
-        //Invoke the function in MapPage to update the coordinates
-        dotNetHelper.invokeMethodAsync('ReceiveCoordinates', lat, lng);
-    });
+    mapAndLayerIntializations();
+    mapControlIntializations();
+    mapEventIntializations(dotNetHelper);
 
     return "loaded basemap";
 }
 
 //******************************************************************
+// Returns the current bounds of the map as a pair of coords
 export function getMapBounds() {
     if (map) {
         const bounds = map.getBounds();
@@ -196,7 +254,7 @@ export function getMapBounds() {
 //******************************************************************
 //var layer = null;
 //var oldLayer = null;
-export function addLines(data) {
+export function addLines(data, popup_data = null) {
     if (!map || !geojsonGroup) {
         console.error("Map or geojsonGroup is not initialized. Call intialMapLoad() first.");
         return "Map not initialized";
@@ -221,17 +279,23 @@ export function addLines(data) {
         console.log("removed old stuff");
     }, 100);
 
+    if (popup_data != null) {
+        layer.bindPopup(popup_data);
+    }
+
     has_data = true;
 
     return "loaded data";
 }
 
 //******************************************************************
+// Sets the current zoom level threshold for the map
 export function setZoomThreshold(threshold) {
     zoomThresh = threshold;
 }
 
 //******************************************************************
+// Removes the trails layer completly from the map
 export function hideLayer() {
     if (geojsonGroup && map.hasLayer(geojsonGroup)) {
         map.removeLayer(geojsonGroup);
@@ -239,6 +303,7 @@ export function hideLayer() {
 }
 
 //******************************************************************
+// Adds the layer back to the map
 export function showLayer() {
     if (geojsonGroup && !map.hasLayer(geojsonGroup)) {
         map.addLayer(geojsonGroup);
@@ -246,18 +311,14 @@ export function showLayer() {
 }
 
 //******************************************************************
+// Gets the coordinates from user input and sets map location to that area
 export function loadMapLocation(latitude, longitude) {
-    //Gets the coordinates from user input and sets map location to that area
     map.setView({ lat: latitude, lon: longitude }, 12);
     return "loaded basemap location";
 }
 
 //******************************************************************
-document.addEventListener('DOMContentLoaded', () => {
-    intialMapLoad(); // Ensure the map is loaded on page load
-});
-
-//******************************************************************
+// Enables adding markers to the map
 export function toggleClickToAddMarker() {
     if (!map) {
         return "Map is not initialized";
@@ -276,16 +337,9 @@ export function toggleClickToAddMarker() {
 }
 
 //******************************************************************
-function handleMapClick(e) {
-    // Get the latitude and longitude of the click event
-    const { lat, lng } = e.latlng;
-
-    // Add a marker at the clicked location
-    L.marker([lat, lng]).addTo(markerGroup);
-    console.log(`Marker added at: ${lat}, ${lng}`);
-}
-
-//******************************************************************
+// Gets the distance between two points
+// The data we have is three dimensional
+// We use the Haversine formula for sphere distances
 export function getDistance(lat1, lon1, lat2, lon2) {
     //Arrow function to convert to radians
     const toRad = (value) => (value * Math.PI) / 180;
@@ -313,6 +367,7 @@ export function getDistance(lat1, lon1, lat2, lon2) {
 }
 
 //******************************************************************
+// Enables/disables plotting
 export function togglePlotState() {
     if (map) {
         if (state == States.STATE_NORMAL) {
@@ -327,7 +382,7 @@ export function togglePlotState() {
 }
 
 //******************************************************************
-//  clear plotting elements from map
+// Clear plotting elements from map
 export function clearPlotting() {
     if (map) {
         map.removeLayer(polyline);

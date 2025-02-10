@@ -1,11 +1,15 @@
-﻿@page "/mappage"
+﻿@page "/"
+@*IJSRuntime allows for running javascript methods through a module*@
 @inject IJSRuntime JSRuntime
 @implements IAsyncDisposable
+
+@*Creates a service for each type for sending requests to the backend*@
 @inject Wander.Client.APIs.WayService wayservice
 @inject Wander.Client.APIs.WaypointService waypointservice
 @inject Wander.Client.APIs.GeocodingService geocodingservice
 
 <h3>Map</h3>
+@*Map isn't set here; check the JSInterops file.*@
 <div id="map" style="width:600px; height:400px;"></div>
 
 <div style="margin-bottom: 10px;">
