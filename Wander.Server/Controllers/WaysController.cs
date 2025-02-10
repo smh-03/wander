@@ -57,8 +57,8 @@ namespace Wander.Server.Controllers
                 ne_lng + ", " +
                 ne_lat + ", " +
                 "4326), 3857" +
-                ") " +
-                "LIMIT 100;"
+                ");"
+                //"LIMIT 100;"
                 ).ToListAsync();
 
             return Ok(ways);
