@@ -4,6 +4,7 @@ const States = Object.freeze({
     STATE_PLOT: Symbol(2)
 });
 
+// All global variables are reset on page load
 // #region global_variables
 var map;
 
@@ -29,8 +30,10 @@ var marker = null;
 var polyline = null;
 // #endregion
 
+// Sets all layers, events, and controls, as well as the map itself
+// Needs to be set again on page load
 // #region map_intializations
-//Setup all map layers, including retrieving data from API for base layers
+// Setup all map layers, including retrieving data from API for base layers
 function mapAndLayerIntializations() {
     var osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
@@ -60,6 +63,7 @@ function mapAndLayerIntializations() {
     };
 }
 
+// Leaflet Control: a map control that stays still relative to the whole page, not the map
 function mapControlIntializations() {
     var layerControl = L.control.layers(baseMaps, overlayMaps, { position: 'bottomleft' }).addTo(map);
 
@@ -113,6 +117,8 @@ function mapEventIntializations(dotNetHelper) {
 }
 // #endregion
 
+// Sets window events
+// Document events can be set here, but won't run on page changebacks
 // #region window_events
 //******************************************************************
 // Handles map moves. Speed and travel behavior is determined by distance
@@ -200,6 +206,7 @@ function handleMapClick(e) {
 }
 // #endregion
 
+// Contains all functions avaliable to the C# code
 // #region export_functions
 //******************************************************************
 // Any functions involing the dotnet helper are set here
