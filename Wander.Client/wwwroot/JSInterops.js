@@ -201,18 +201,6 @@ function loadOnStop() {
 // #endregion
 
 // #region map_controls
-//Adds layers to the map
-//var layerControl = L.control.layers(baseMaps, overlayMaps, { position: 'bottomleft' }).addTo(map);
-
-//Create zoom level display
-//L.Control.zoomValue = L.Control.extend({
-//    onAdd: function (map) {
-//        var zoomDisplay = L.DomUtil.create('div');
-
-//        zoomDisplay.style.backgroundColor = 'rgba(255, 255, 255, 0.8)';
-//        zoomDisplay.style.padding = '5px';
-//        zoomDisplay.style.borderRadius = '4px';
-//        zoomDisplay.textContent = `Zoom Level: ${map.getZoom()}`;
 
 //******************************************************************
 // Generates a random color for the trails
