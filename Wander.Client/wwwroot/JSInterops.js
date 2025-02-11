@@ -272,7 +272,14 @@ export function addLines(data) {
 
     data.forEach(trail => {
         geojson_data = JSON.parse(String(trail));
-        newLayerGroup.addLayer(L.geoJSON(geojson_data));
+
+        var trail = L.geoJSON(geojson_data, {
+            style: function (feature) {
+                return { color: getRandomColor(), weight: 3 };
+            }
+        });
+
+        newLayerGroup.addLayer(trail);
     });
 
     geojsonGroup.addLayer(newLayerGroup);
