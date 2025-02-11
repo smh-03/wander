@@ -37,12 +37,15 @@
     private List<User> users = new List<User>();
 
     //******************************************************************
+    // Whenever the page is accessed, populate the users table.
     protected override async Task OnInitializedAsync()
     {
         users = await userservice.GetUsersAsync();
     }
 
     //******************************************************************
+    // Adds a user when Submit button is clicked.
+    // TODO: update the user id in the database, not here
     private async Task AddUser()
     {
         var newUser = new User { _id = users.Count(), _name = textname };

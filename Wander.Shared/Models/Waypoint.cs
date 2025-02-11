@@ -14,8 +14,7 @@ namespace Wander.Shared.Models
     /*****************************
      *pulls map data from data base
      *and stores the segment id in 
-     *int Id and ways as string
-     *point
+     *int _id and point as string
      ****************************/
     public class Waypoint
     {

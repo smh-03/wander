@@ -171,6 +171,8 @@ namespace Wander.Server.Controllers
         }
 
         //******************************************************************************
+        //Checks if way exists, without return.
+        //Useful in the case of adding ways to databases
         private bool WayExists(int id)
         {
             return _context.Ways.Any(e => e._id == id);
