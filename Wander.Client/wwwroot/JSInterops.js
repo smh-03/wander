@@ -6,28 +6,26 @@ const States = Object.freeze({
 
 // All global variables are reset on page load
 // #region global_variables
-var map;
+let map = null;
+let geojsonGroup = null;
+let previousLayerGroup = null;
+let geojsonGroupBuffer = null;
+let markerGroup = null;
+let plotGroup = null;
+let baseMaps = null;
+let overlayMaps = null;
+let layerControl = null;
 
-var geojsonGroup = L.layerGroup();
-var markerGroup = L.layerGroup();
-var plotGroup = L.layerGroup();
+let state = States.STATE_NORMAL;
+let has_data = false;
+let zoomThresh = 12;
+let isClickEnabled = false;
 
-// These are needed for the layer control
-var baseMaps;
-var overlayMaps;
-
-var state = States.STATE_NORMAL;
-var has_data = false;
-var zoomThresh = 12;
-var isClickEnabled = false;
-
-var debounceTimeout;
+let debounceTimeout;
 const timeoutMilliseconds = 300;
-var dotNetHelper;
-
-var routeCoords = [];
-var marker = null;
-var polyline = null;
+let routeCoords = [];
+let marker = null;
+let polyline = null;
 // #endregion
 
 // Sets all layers, events, and controls, as well as the map itself
@@ -35,60 +33,70 @@ var polyline = null;
 // #region map_intializations
 // Setup all map layers, including retrieving data from API for base layers
 function mapAndLayerIntializations() {
-    var osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    // Initialize layer groups first
+    geojsonGroup = L.layerGroup();
+    previousLayerGroup = L.layerGroup();
+    geojsonGroup.addLayer(previousLayerGroup);
+    geojsonGroupBuffer = L.layerGroup();
+    markerGroup = L.layerGroup();
+    plotGroup = L.layerGroup();
+
+    const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '© OpenStreetMap'
     });
-    var openTopoMap = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+
+    const openTopoMap = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: 'Map data: © OpenStreetMap contributors, SRTM | Map style: © OpenTopoMap (CC-BY-SA)'
     });
 
-    // Intialize map, centered on crater lake. "layers" controls what layers are active on map load
+    // Initialize map with layers
     map = L.map('map', {
         center: [42.9446, -122.1090],
         zoom: 12,
-        layers: [osm, geojsonGroup, markerGroup, plotGroup]
+        layers: [osm, geojsonGroup, geojsonGroupBuffer, markerGroup, plotGroup]
     });
 
-    // Sets what layers belongs to what for the purposes of the layer control
+    // Setup layer controls
     baseMaps = {
         "OpenStreetMap": osm,
         "OpenTopoMap": openTopoMap
     };
+
     overlayMaps = {
         "Trails": geojsonGroup,
         "Markers": markerGroup,
         "Plotted Routes": plotGroup
     };
+
+    return map;
 }
 
 // Leaflet Control: a map control that stays still relative to the whole page, not the map
 function mapControlIntializations() {
-    var layerControl = L.control.layers(baseMaps, overlayMaps, { position: 'bottomleft' }).addTo(map);
+    if (!map) return;
 
-    //Create zoom level display
+    // Add layer control
+    layerControl = L.control.layers(baseMaps, overlayMaps, { position: 'bottomleft' }).addTo(map);
+
+    // Add zoom display control
     L.Control.zoomValue = L.Control.extend({
         onAdd: function (map) {
-            var zoomDisplay = L.DomUtil.create('div');
-
+            const zoomDisplay = L.DomUtil.create('div');
             zoomDisplay.style.backgroundColor = 'rgba(255, 255, 255, 0.8)';
             zoomDisplay.style.padding = '5px';
             zoomDisplay.style.borderRadius = '4px';
             zoomDisplay.textContent = `Zoom Level: ${map.getZoom()}`;
-
-            //Update the display to show current zoom level
-            map.on('zoom', function () { zoomDisplay.textContent = `Zoom Level: ${map.getZoom()}`; });
-
+            map.on('zoom', () => {
+                zoomDisplay.textContent = `Zoom Level: ${map.getZoom()}`;
+            });
             return zoomDisplay;
         },
-
-        onRemove: function (map) {
-            // Nothing to do here
-        }
+        onRemove: function (map) { }
     });
-    var zoomDisplay = new L.Control.zoomValue();
-    zoomDisplay.addTo(map);
+
+    new L.Control.zoomValue().addTo(map);
 }
 
 function mapEventIntializations(dotNetHelper) {
@@ -182,12 +190,29 @@ function plotRoute(e) {
 //******************************************************************
 // Invokes UploadDataBounded() in blazor c# code
 function loadOnStop() {
-    clearTimeout(debounceTimeout);
+    if (map.getZoom() >= zoomThresh) {
+        clearTimeout(debounceTimeout);
 
-    debounceTimeout = setTimeout(() => {
-        map.dotNetHelper.invokeMethodAsync('AddAllTrailsBounded');
-    }, timeoutMilliseconds)
+        debounceTimeout = setTimeout(() => {
+            map.dotNetHelper.invokeMethodAsync('AddAllTrailsBounded');
+        }, timeoutMilliseconds)
+    }
 }
+// #endregion
+
+// #region map_controls
+//Adds layers to the map
+//var layerControl = L.control.layers(baseMaps, overlayMaps, { position: 'bottomleft' }).addTo(map);
+
+//Create zoom level display
+//L.Control.zoomValue = L.Control.extend({
+//    onAdd: function (map) {
+//        var zoomDisplay = L.DomUtil.create('div');
+
+//        zoomDisplay.style.backgroundColor = 'rgba(255, 255, 255, 0.8)';
+//        zoomDisplay.style.padding = '5px';
+//        zoomDisplay.style.borderRadius = '4px';
+//        zoomDisplay.textContent = `Zoom Level: ${map.getZoom()}`;
 
 //******************************************************************
 // Generates a random color for the trails
@@ -232,25 +257,37 @@ export function getMapBounds() {
 }
 
 //******************************************************************
-// FUnction that adds stuff to the map
-export function addLines(data, popup_data = null) {
+//var layer = null;
+//var oldLayer = null;
+export function addLines(data) {
+    console.log("in add lines");
     if (!map || !geojsonGroup) {
         console.error("Map or geojsonGroup is not initialized. Call intialMapLoad() first.");
         return "Map not initialized";
     }
 
-    var geojson_data = JSON.parse(String(data));
-    //Create a new geojson layer and add it to the group
-    var layer = L.geoJSON(geojson_data, {
-        style: function (feature) {
-            return { color: getRandomColor(), weight: 3 };
-        }
-    });
-    geojsonGroup.addLayer(layer);
+    let newLayerGroup = L.layerGroup();
 
-    if (popup_data !=  null) {
-        layer.bindPopup(popup_data);
-    }
+    var geojson_data = null;
+
+    data.forEach(trail => {
+        geojson_data = JSON.parse(String(trail));
+        newLayerGroup.addLayer(L.geoJSON(geojson_data));
+    });
+
+    geojsonGroup.addLayer(newLayerGroup);
+
+    setTimeout(() => {
+        if (previousLayerGroup) {
+            geojsonGroup.removeLayer(previousLayerGroup);
+        }
+        previousLayerGroup = newLayerGroup;
+        console.log("removed old stuff");
+    }, 100);
+
+    //if (popup_data != null) {
+    //    layer.bindPopup(popup_data);
+    //}
 
     has_data = true;
 
