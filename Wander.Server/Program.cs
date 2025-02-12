@@ -13,11 +13,11 @@ namespace Wander.Server
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
-
-            //builder.Services.AddControllers();
             builder.Services.AddControllersWithViews();
             builder.Services.AddRazorPages();
 
+
+            //connection string, also enables geometry types
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseNpgsql("Host=janryser.org;" +
                     "Port=5432;" +
@@ -31,13 +31,12 @@ namespace Wander.Server
                 )
             );
 
+            //Configures the JSON serializer to avoid (most) leaflet errors
             builder.Services.Configure<Microsoft.AspNetCore.Http.Json.JsonOptions>(options =>
             {
                 options.SerializerOptions.PropertyNameCaseInsensitive = false;
                 options.SerializerOptions.PropertyNamingPolicy = null;
                 options.SerializerOptions.WriteIndented = true;
-                options.SerializerOptions.NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals;
-                options.SerializerOptions.Converters.Add(new NetTopologySuite.IO.Converters.GeoJsonConverterFactory());
             });
 
 

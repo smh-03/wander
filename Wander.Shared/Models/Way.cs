@@ -4,18 +4,22 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Wander.Shared.Models
 {
-    [Table("planet_osm_line")]
+    [Table("Trails")]
     /*****************************
      *pulls map data from data base
      *and stores the segment id in 
-     *int Id and ways as GeoJSON
+     *int _id and ways as string
+     *(typically a geojson)
      ****************************/
     public class Way
     {
         [Key]
-        [Column("osm_id")]
+        [Column("TrailID")]
         public int _id { get; set; }
         [Column("way")]
         public string _line { get; set; }
+
+        [Column("TrailName")]
+        public string _name { get; set; }
     }
 }

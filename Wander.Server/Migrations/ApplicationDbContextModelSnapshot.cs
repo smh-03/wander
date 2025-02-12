@@ -8,6 +8,12 @@ using Wander.Shared.Models;
 
 #nullable disable
 
+/*****************************
+*Provides additional details to
+*the application context.
+*If not specified, details will
+*be automatically supplied
+****************************/
 namespace Wander.Server.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
@@ -29,7 +35,7 @@ namespace Wander.Server.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("id");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("_id"));
 
                     b.Property<string>("_name")
                         .IsRequired()
