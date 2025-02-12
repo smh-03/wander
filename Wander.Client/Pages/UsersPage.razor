@@ -32,7 +32,7 @@
     {
         if (textname != string.Empty && userPassword != string.Empty)
         { 
-            User user = new User { _id = 0, _name = textname, _password = userPassword, _salt = "salt" };
+            var user = new User { _id = 0, _name = textname, _password = userPassword, _salt = "salt" };
             returnCode = await userservice.RegisterUser(user);
             textname = string.Empty;
             userPassword = string.Empty;

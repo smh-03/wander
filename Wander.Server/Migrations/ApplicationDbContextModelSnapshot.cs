@@ -31,9 +31,8 @@ namespace Wander.Server.Migrations
             modelBuilder.Entity("Wander.Shared.Models.User", b =>
                 {
                     b.Property<int>("_id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasColumnName("id");
+                        .HasColumnType("bigint")
+                        .HasColumnName("userid");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("_id"));
 
