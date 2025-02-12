@@ -16,7 +16,6 @@ namespace Wander.Server
             builder.Services.AddControllersWithViews();
             builder.Services.AddRazorPages();
 
-
             //connection string, also enables geometry types
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseNpgsql("Host=janryser.org;" +
