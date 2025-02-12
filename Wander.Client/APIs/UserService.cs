@@ -18,42 +18,24 @@ namespace Wander.Client.APIs
         // Constructor that injects HttpClient for API communication.
         public UserService(HttpClient httpClient)
         {
-            _httpClient = httpClient;
+            this._httpClient = httpClient;
         }
 
         //*******************************************************************
-        // Fetches a list of users from the API.
-        public async Task<List<User>> GetUsersAsync()
+        // Attempts to login the user
+        // Returns -1 if no user is found
+        // Returns -2 if password is incorrect
+        public async Task<int> LogInUser(User user)
         {
-            return await _httpClient.GetFromJsonAsync<List<User>>("api/users");
+            return await _httpClient.GetFromJsonAsync<int>("api/users/logInUser");
         }
 
         //*******************************************************************
-        // Fetches a specific user by ID from the API.
-        public async Task<User> GetUserAsync(int id)
+        // Registers a new user
+        // Returns -1 if username is already taken
+        public async Task<int> RegisterUser(User user)
         {
-            return await _httpClient.GetFromJsonAsync<User>($"api/users/{id}");
-        }
-
-        //*******************************************************************
-        // Sends a POST request to add a new user to the API.
-        public async Task AddUserAsync(User user)
-        {
-            await _httpClient.PostAsJsonAsync("api/users", user);
-        }
-
-        //*******************************************************************
-        // Sends a PUT request to update an existing user by ID.
-        public async Task UpdateUserAsync(int id, User user)
-        {
-            await _httpClient.PutAsJsonAsync($"api/users/{id}", user);
-        }
-
-        //*******************************************************************
-        // Sends a DELETE request to remove a user by ID.
-        public async Task DeleteUserAsync(int id)
-        {
-            await _httpClient.DeleteAsync($"api/users/{id}");
+            return await _httpClient.GetFromJsonAsync<int>("api/users/registerUser");
         }
     }
 }

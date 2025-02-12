@@ -40,7 +40,17 @@ namespace Wander.Server.Migrations
                     b.Property<string>("_name")
                         .IsRequired()
                         .HasColumnType("text")
-                        .HasColumnName("name");
+                        .HasColumnName("username");
+
+                    b.Property<string>("_password")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("userpassword");
+
+                    b.Property<string>("_salt")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("userpasswordsalt");
 
                     b.HasKey("_id");
 

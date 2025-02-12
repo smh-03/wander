@@ -5,52 +5,47 @@
 <h4>Signup</h4>
 <div>
     <InputText @bind-Value="textname" />
-    <button name="Submit" type="button" @onclick="AddUser">
-        Signup
+    <InputText @bind-Value="userPassword" />
+    <button name="addUser" type="button" @onclick="AddUser">
+        Add User
+    </button>
+    <button name="logInUser" type="button" @onclick="LogIn">
+        Log In
     </button>
 </div>
 
-<h4>User list</h4>
-<table>
-    <thead>
-        <tr>
-            <th>Id</th>
-            <th>Name</th>
-        </tr>
-    </thead>
-
-    <tbody>
-        @foreach (var user in users)
-        {
-            <tr>
-                <td>@user._id</td>
-                <td>@user._name</td>
-            </tr>
-        }
-    </tbody>
-</table>
+<input id="returncode" type="number" @bind="returnCode"/>
 
 @code {
     @using Wander.Shared.Models
 
     private string textname = string.Empty;
-    private List<User> users = new List<User>();
 
-    //******************************************************************
-    // Whenever the page is accessed, populate the users table.
-    protected override async Task OnInitializedAsync()
-    {
-        users = await userservice.GetUsersAsync();
-    }
+    private string userPassword = string.Empty;
+
+    private int returnCode = 0;
 
     //******************************************************************
     // Adds a user when Submit button is clicked.
     // TODO: update the user id in the database, not here
     private async Task AddUser()
     {
-        var newUser = new User { _id = users.Count(), _name = textname };
-        await userservice.AddUserAsync(newUser);
-        textname = string.Empty;
-        users = await userservice.GetUsersAsync();
+        if (textname != string.Empty && userPassword != string.Empty)
+        { 
+            User user = new User { _id = 0, _name = textname, _password = userPassword, _salt = "salt" };
+            returnCode = await userservice.RegisterUser(user);
+            textname = string.Empty;
+            userPassword = string.Empty;
+        }
+    }
+
+    private async Task LogIn()
+    {
+        if (textname != string.Empty && userPassword != string.Empty)
+        {
+            returnCode = await userservice.LogInUser(new User { _id = 0, _name = textname, _password = userPassword, _salt = "salt" });
+            textname = string.Empty;
+            userPassword = string.Empty;
+        }
     }
 }
