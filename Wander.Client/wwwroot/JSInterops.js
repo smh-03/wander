@@ -201,18 +201,6 @@ function loadOnStop() {
 // #endregion
 
 // #region map_controls
-//Adds layers to the map
-//var layerControl = L.control.layers(baseMaps, overlayMaps, { position: 'bottomleft' }).addTo(map);
-
-//Create zoom level display
-//L.Control.zoomValue = L.Control.extend({
-//    onAdd: function (map) {
-//        var zoomDisplay = L.DomUtil.create('div');
-
-//        zoomDisplay.style.backgroundColor = 'rgba(255, 255, 255, 0.8)';
-//        zoomDisplay.style.padding = '5px';
-//        zoomDisplay.style.borderRadius = '4px';
-//        zoomDisplay.textContent = `Zoom Level: ${map.getZoom()}`;
 
 //******************************************************************
 // Generates a random color for the trails
@@ -257,10 +245,12 @@ export function getMapBounds() {
 }
 
 //******************************************************************
-//var layer = null;
-//var oldLayer = null;
+//  Adds lines contained in 'data' to the map
 export function addLines(data) {
+
     console.log("in add lines");
+
+    //  Initialization check
     if (!map || !geojsonGroup) {
         console.error("Map or geojsonGroup is not initialized. Call intialMapLoad() first.");
         return "Map not initialized";
@@ -268,22 +258,30 @@ export function addLines(data) {
 
     let newLayerGroup = L.layerGroup();
 
-    var geojson_data = null;
-
+    //  go through data
     data.forEach(trail => {
-        geojson_data = JSON.parse(String(trail));
+        let geojson_data = JSON.parse(String(trail));
 
-        var trail = L.geoJSON(geojson_data, {
+        //  Set trail
+        let trail2 = L.geoJSON(geojson_data, {
+            //  splitting functionality
+            onEachFeature: function (feature, layer) {
+                layer.on('click', function (e) {
+                    splitTrail(layer, e.latlng);
+                });
+            },
+            //  random color
             style: function (feature) {
                 return { color: getRandomColor(), weight: 3 };
             }
         });
 
-        newLayerGroup.addLayer(trail);
+        newLayerGroup.addLayer(trail2);
     });
 
     geojsonGroup.addLayer(newLayerGroup);
 
+    //  Timeout allows time for new trails to load in before old trails are removed
     setTimeout(() => {
         if (previousLayerGroup) {
             geojsonGroup.removeLayer(previousLayerGroup);
@@ -300,6 +298,55 @@ export function addLines(data) {
 
     return "loaded data";
 }
+
+//****************************************
+//  Splits a trail 
+function splitTrail(layer, clickLatLng) {
+    //  Get geoJson
+    let feature = layer.feature;
+
+    //  check for geometry errors
+    if (!feature || !feature.geometry || feature.geometry.type !== "LineString") {
+        console.error("Error with feature geometry", feature);
+        return;
+    }
+
+    // Create turf vars
+    let clickPoint = turf.point([clickLatLng.lng, clickLatLng.lat]);
+    let lineFeature = turf.feature(feature.geometry);
+
+    // Find nearest point
+    let nearest = turf.nearestPointOnLine(lineFeature, clickPoint);
+
+    // Split the line
+    let splitResult = turf.lineSplit(lineFeature, nearest);
+
+    //  Check for success
+    if (!splitResult || splitResult.features.length < 2) {
+        console.error("Spit failed");
+        return;
+    }
+
+    //  old trail
+    geojsonGroup.removeLayer(layer);
+
+    //  Add to map
+    splitResult.features.forEach(f => {
+        let newTrail = L.geoJSON(f, {
+            style: function () {
+                return { color: getRandomColor(), weight: 3 };
+            },
+            onEachFeature: function (feature, layer) {
+                layer.on('click', function (e) {
+                    splitTrail(layer, e.latlng);
+                });
+            }
+        });
+
+        geojsonGroup.addLayer(newTrail);
+    });
+}
+
 
 //******************************************************************
 // Sets the current zoom level threshold for the map
