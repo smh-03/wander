@@ -33,5 +33,4 @@ namespace Wander.Client.APIs
             public float Lon { get; set; }
         }
     }
-
 }
