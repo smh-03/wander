@@ -19,7 +19,7 @@
 </div>
 
 <div>
-    <input @bind="_searchQuery" placeholder="Search location" />
+    <input @bind="_searchQuery" placeholder="Search location" @onclick="EnterKeyEvent"/>
     <button @onclick="SearchLocation">Search</button>
 </div>
 <button @onclick="ToggleLoadingTrails">Dynamic trail loading: @loadingSetting</button>

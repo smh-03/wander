@@ -6,6 +6,7 @@ using Wander.Client.Classes;
 using Wander.Shared.Models;
 using Wander.Client.APIs;
 using NetTopologySuite.Geometries;
+using Microsoft.AspNetCore.Components.Web;
 
 namespace Wander.Client.Pages
 {
@@ -143,6 +144,13 @@ namespace Wander.Client.Pages
             {
                 Console.WriteLine("Location not found.");
             }
+        }
+
+        private async Task EnterKeyEvent(KeyboardEventArgs e)
+        {
+            await EnterKeyEvent(e);
+
+             
         }
     }
 }
