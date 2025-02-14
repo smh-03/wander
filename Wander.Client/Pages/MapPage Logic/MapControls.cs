@@ -148,9 +148,12 @@ namespace Wander.Client.Pages
 
         private async Task EnterKeyEvent(KeyboardEventArgs e)
         {
-            await EnterKeyEvent(e);
+            //await EnterKeyEvent(e);
 
-             
+            if (e.Key == "Enter")
+            {
+                await SearchLocation();
+            }
         }
     }
 }
