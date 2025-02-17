@@ -55,6 +55,7 @@ namespace Wander.Client.Pages
                     _result = await _module.InvokeAsync<string>("intialMapLoad", dotNetHelper);
                 }
                 await JSRuntime.InvokeVoidAsync("addMoveEndHandler", _objRef);
+                await JSRuntime.InvokeVoidAsync("resizeMap");
             }
         }
 

@@ -324,4 +324,24 @@ export function clearPlotting() {
         routeCoords = [];
     }
 }
+//******************************************************************
+//  Adjusts map size while constantly updating
+//******************************************************************
+window.resizeMap = function() {
+    let mapDiv = document.getElementById("map");
+    if (mapDiv) {
+        let width = window.innerWidth;
+        let height = width * 0.5; //Adjust the ratio here
+
+        mapDiv.style.width = width + "px";
+        mapDiv.style.height = height + "px";
+    }
+}
+
+// Run on load
+window.addEventListener("load", resizeMap);
+
+// Run when resizing the window
+window.addEventListener("resize", resizeMap);
+
 // #endregion
