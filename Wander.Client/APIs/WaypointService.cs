@@ -27,6 +27,7 @@ namespace Wander.Client.APIs
         }
 
         //******************************************************************************
+        // Sends point through the API
         public async Task PostPointAsync(Waypoint newPoint)
         {
             await _httpClient.PostAsJsonAsync("api/waypoints/", newPoint);

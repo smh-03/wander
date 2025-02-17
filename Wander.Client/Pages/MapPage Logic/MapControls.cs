@@ -6,9 +6,11 @@ using Wander.Client.Classes;
 using Wander.Shared.Models;
 using Wander.Client.APIs;
 using NetTopologySuite.Geometries;
+using Microsoft.AspNetCore.Components.Web;
 
 namespace Wander.Client.Pages
 {
+    //Functions here should directly relate to some html element on the map
     public partial class MapPage
     {
         // Holds reference to the JS module for map-related functions.
@@ -18,18 +20,23 @@ namespace Wander.Client.Pages
         // Holds the result of JS function calls.
         private string? _result;
 
-        //Default zoom threshold
+        // Default zoom threshold
         private int _zoomThreshold = 12;
 
+        // Holds the lat/lng values set on the page
+        // TODO: remove these when those controls get deprecated.
         private float _latitude = 0;
         private float _longitude = 0;
 
+        // Holds location searches
         private string _searchQuery = "";
 
+        // Toggles dynamic loading. Also toggles dynamic loading button.
         private bool _loadingOnStop = false;
         private string loadingSetting => _loadingOnStop ? "On" : "Off";
 
-        // The assigned value is simply the first row of the database, and is for testing purposes only
+        // The assigned value is simply the first row of the database, and is for testing purposes only.
+        // TODO: change the value based on selection from map.
         private Way _selectedWay = new Way { _id = 197761806 };
 
         // Holds the list of 'Way' objects to be displayed on the map.
@@ -39,82 +46,11 @@ namespace Wander.Client.Pages
         private List<Waypoint> _points = new List<Waypoint>();
 
         //******************************************************************
-        // Initializes the map when the page is first rendered.
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            if (firstRender)
-            {
-                _objRef = DotNetObjectReference.Create(this);
-
-                // Loads the map JS module and calls the 'intialMapLoad' function.
-                await InitMapIfNull();
-
-                if (_module != null)
-                {
-                    var dotNetHelper = DotNetObjectReference.Create(this);
-                    _result = await _module.InvokeAsync<string>("intialMapLoad", dotNetHelper);
-                }
-                await JSRuntime.InvokeVoidAsync("addMoveEndHandler", _objRef);
-                await JSRuntime.InvokeVoidAsync("resizeMap");
-            }
-        }
-
-        async Task InitMapIfNull()
-        {
-            //if map is null, intialize it
-            if (_module == null)
-            {
-                _module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops.js?v=1.0");
-            }
-        }
-
-        //******************************************************************
+        // Directly calls any JSInterop functions that require no arguments
         private async Task CallJSFunction(string jsFunction)
         {
             await InitMapIfNull();
             await _module.InvokeAsync<string>(jsFunction);
-        }
-
-        //******************************************************************
-        // Ensures the _module is disposed of when no longer needed.
-        async ValueTask IAsyncDisposable.DisposeAsync()
-        {
-            if (_module != null)
-            {
-                await _module.DisposeAsync();
-            }
-        }
-
-        public async Task UploadWays()
-        {
-            //Ensure that the map is initialized before we try to add to it.
-            await InitMapIfNull();
-
-            //Loop through every single way we received
-            foreach (var trail in _ways)
-            {
-                //Turn each GeoJson string into a feature collection
-                string str = BuildGeoJsonForWay(trail);
-
-                //Add it to the map
-                await _module.InvokeAsync<string>("addLines", str, "osm_id:" + trail._id);
-            }
-        }
-
-        public async Task UploadWaypoints()
-        {
-            //Ensure that the map is initialized before we try to add to it.
-            await InitMapIfNull();
-
-            //Loop through every single point we received
-            foreach (var point in _points)
-            {
-                //Turn each GeoJson string into a feature collection
-                string str = BuildGeoJsonForWaypoint(point);
-
-                //Add it to the map
-                await _module.InvokeAsync<string>("addLines", str);
-            }
         }
 
         //******************************************************************
@@ -128,28 +64,9 @@ namespace Wander.Client.Pages
         }
 
         //******************************************************************
-        [JSInvokable]
-        public async Task AddAllTrailsBounded()
-        {
-            if (_loadingOnStop)
-            {
-                await InitMapIfNull();
-
-                var bounds = await _module.InvokeAsync<Bounds>("getMapBounds");
-
-                if (bounds != null)
-                {        // Fetches the list of ways.
-                    _ways = await wayservice.GetWaysBoundedAsync(bounds.SouthWest.Lng,
-                                                                bounds.SouthWest.Lat,
-                                                                bounds.NorthEast.Lng,
-                                                                bounds.NorthEast.Lat);
-                }
-                Console.WriteLine("Loading in {0} trails", _ways.Count);
-                await UploadWays();
-            }
-        }
-
-        //******************************************************************
+        // From the selected way, get all ways that intersect with the selected way.
+        // PostGIS definition of intersecting: crossing, held within, touching, and overlapping.
+        // Currently only ever calls row 1 of the database.
         public async Task AddAllTrailsCrossing()
         {
             await InitMapIfNull();
@@ -159,13 +76,9 @@ namespace Wander.Client.Pages
             await UploadWays();
         }
 
-        //******************************************************************
-        public void Dispose()
-        {
-            _objRef?.Dispose();
-        }
-
         //*******************************************************************
+        // Sets the current zoom threshold for the map.
+        // Map should automatically unload any trails when zoomed out.
         private async Task SetZoomThreshold()
         {
             await InitMapIfNull();
@@ -173,6 +86,7 @@ namespace Wander.Client.Pages
         }
 
         //******************************************************************
+        // Jumps/pans to given lat/lng values
         public async Task LoadMapLocation()
         {
             await InitMapIfNull();
@@ -180,20 +94,22 @@ namespace Wander.Client.Pages
         }
 
         //******************************************************************
+        // Fetches the list of points, and puts them on the map.
         public async Task GetPoints()
         {
-            // Fetches the list of points.
             _points = await waypointservice.GetPointsAsync();
 
             await UploadWaypoints();
         }
 
         //******************************************************************
+        // Adds a new point to database
         public async Task SubmitPoint()
         {
             // Create a Point using NetTopologySuite
             var geomPoint = new Point(_longitude, _latitude)
             {
+                // Indicates that this is referred to by a latitude and longitude coord.
                 SRID = 4326
             };
 
@@ -210,6 +126,7 @@ namespace Wander.Client.Pages
         }
 
         //*******************************************************************
+        // Gets the latitude and longitude of a given location, then jumps/pans there.
         private async Task SearchLocation()
         {
             if (string.IsNullOrWhiteSpace(_searchQuery))
@@ -229,10 +146,24 @@ namespace Wander.Client.Pages
             }
         }
 
-        //******************************************************************
-        void ToggleLoadingTrails()
+        private async Task SearchEnterKeyEvent(KeyboardEventArgs e)
         {
-            _loadingOnStop = !_loadingOnStop;
+            //await EnterKeyEvent(e);
+
+            if (e.Key == "Enter")
+            {
+                await SearchLocation();
+            }
+        }
+
+        private async Task LocateEnterKeyEvent(KeyboardEventArgs e)
+        {
+            //await EnterKeyEvent(e);
+
+            if (e.Key == "Enter")
+            {
+                await LoadMapLocation();
+            }
         }
     }
 }

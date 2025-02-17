@@ -50,17 +50,15 @@ namespace Wander.Server.Controllers
             var ways = await _context.Ways.FromSqlRaw(
                 "SELECT p.osm_id, ST_AsGeoJSON(ST_Transform(p.way, 4326)) AS way " +
                 "FROM planet_osm_line AS p " +
-                "WHERE ST_Intersects(" +
-                    "ST_Transform(p.way, 4326), " +
-                    "ST_MakeEnvelope( " +
-                        sw_lng + ", " +
-                        sw_lat + ", " +
-                        ne_lng + ", " +
-                        ne_lat + ", " +
-                        "4326" +
-                    ")" +
-                ") " +
-                "LIMIT 100;"
+                "WHERE p.way && ST_Transform(" +
+                "    ST_MakeEnvelope(" +
+                sw_lng + ", " +
+                sw_lat + ", " +
+                ne_lng + ", " +
+                ne_lat + ", " +
+                "4326), 3857" +
+                ");"
+                //"LIMIT 100;"
                 ).ToListAsync();
 
             return Ok(ways);
@@ -171,6 +169,8 @@ namespace Wander.Server.Controllers
         }
 
         //******************************************************************************
+        //Checks if way exists, without return.
+        //Useful in the case of adding ways to databases
         private bool WayExists(int id)
         {
             return _context.Ways.Any(e => e._id == id);
