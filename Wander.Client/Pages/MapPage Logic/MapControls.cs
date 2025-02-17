@@ -33,7 +33,7 @@ namespace Wander.Client.Pages
 
         // Toggles dynamic loading. Also toggles dynamic loading button.
         private bool _loadingOnStop = false;
-        private string loadingSetting => _loadingOnStop ? "On" : "Off";
+        private string _loadingSetting => _loadingOnStop ? "On" : "Off";
 
         // The assigned value is simply the first row of the database, and is for testing purposes only.
         // TODO: change the value based on selection from map.

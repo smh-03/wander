@@ -55,7 +55,8 @@ function mapAndLayerIntializations() {
     map = L.map('map', {
         center: [42.9446, -122.1090],
         zoom: 12,
-        layers: [osm, geojsonGroup, geojsonGroupBuffer, markerGroup, plotGroup]
+        layers: [osm, geojsonGroup, geojsonGroupBuffer, markerGroup, plotGroup],
+        pmIgnore: false,
     });
 
     // Setup layer controls
@@ -97,6 +98,12 @@ function mapControlIntializations() {
     });
 
     new L.Control.zoomValue().addTo(map);
+
+    map.pm.addControls({
+        position: 'topleft',
+        drawCircleMarker: false,
+        rotateMode: false
+    });
 }
 
 function mapEventIntializations(dotNetHelper) {
