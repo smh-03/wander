@@ -460,7 +460,8 @@ export function clearPlotting() {
 window.resizeMap = function() {
     let mapDiv = document.getElementById("map");
     if (mapDiv) {
-        let width = window.innerWidth;
+        let initial = window.innerWidth;
+        let width = initial * 0.9;
         let height = width * 0.5; //Adjust the ratio here
 
         mapDiv.style.width = width + "px";
