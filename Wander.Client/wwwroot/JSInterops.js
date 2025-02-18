@@ -55,8 +55,7 @@ function mapAndLayerIntializations() {
     map = L.map('map', {
         center: [42.9446, -122.1090],
         zoom: 12,
-        layers: [osm, geojsonGroup, geojsonGroupBuffer, markerGroup, plotGroup],
-        { drawControl: true }
+        layers: [osm, geojsonGroup, geojsonGroupBuffer, markerGroup, plotGroup]
     });
 
     // Setup layer controls
