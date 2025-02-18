@@ -7,30 +7,85 @@
 @inject Wander.Client.APIs.TrailSegmentService wayservice
 @inject Wander.Client.APIs.UserPointService waypointservice
 
-<h3>Map</h3>
-@*Map isn't set here; check the JSInterops file.*@
-<div id="map" style="width:600px; height:400px;"></div>
+<Layout Style="min-height: 100vh; ">
+    <Sider Collapsible>
+        <div class="logo" />
+        <Menu Theme="MenuTheme.Dark" DefaultSelectedKeys=@(new[]{"1"}) Mode="MenuMode.Inline">
+            <MenuItem Key="1">
+                <Icon Type="@IconType.Outline.Search" />
+                <Search Placeholder="Search location" @bind-Value="@_searchQuery" OnSearch="SearchLocation" AllowClear />
+            </MenuItem>
+            @{
+                RenderFragment LoadMenu =
+                    @<span>
+                        <Icon Type="@IconType.Outline.Stock" />
+                        <span>Trail Loading</span>
+                    </span>;
+            }
+            <SubMenu Key="LoadOptions" TitleTemplate=LoadMenu>
+                <MenuItem Key="ZoomThresholdSlider">
+                    <Slider TValue="int" DefaultValue="12" TooltipPlacement="Placement.Top" TooltipVisible="true" OnAfterChange="SetZoomThreshold" Value="_zoomThreshold" Min="1" Max="20"/>
+                </MenuItem>
+                <MenuItem Key="DynamicLoadingToggle">
+                    <button @onclick="ToggleLoadingTrails">Dynamic trail loading: @loadingSetting</button>
+                </MenuItem>
+                <MenuItem Key="5">Alex</MenuItem>
+            </SubMenu>
+            @{
+                RenderFragment PlotMenu =
+                    @<span>
+                        <Icon Type="@IconType.Outline.Highlight" />
+                        <span>Plotting</span>
+                    </span>;
+            }
+            <SubMenu Key="PlotOptions" TitleTemplate=PlotMenu>
+                <MenuItem Key="6">
+                    <button @onclick="@(e => CallJSFunction("toggleClickToAddMarker"))">Toggle Marker Placement</button>
+                    <button @onclick="@(e => CallJSFunction("togglePlotState"))">Toggle Plotting</button>
+                    <button @onclick="@(e => CallJSFunction("clearPlotting"))">Clear Plotting</button>
+                </MenuItem>
+                <MenuItem Key="8">Team 2</MenuItem>
+            </SubMenu>
+            @{
+                RenderFragment PointMenu =
+                    @<span>
+                        <Icon Type="@IconType.Outline.Crown" />
+                        <span>Points</span>
+                    </span>;
+            }
+            <SubMenu Key="PointOptions" TitleTemplate=PlotMenu>
+                <MenuItem Key="6">Team 1</MenuItem>
+                <MenuItem Key="8">Team 2</MenuItem>
+            </SubMenu>
+        </Menu>
+    </Sider>
+    <Layout Class="site-layout" >
+        <Header Class="site-layout-background" Style="padding: 0;" ></Header>
+        <Content Style="margin:0 16px;" >
+            @*Map isn't set here; check the JSInterops file.*@
+            <div id="map" style="width:600px; height:400px;"></div>
+        </Content>
+        <Footer Style="text-align:center">Ant Design ©2018 Created by Ant UED</Footer>
+    </Layout>
+</Layout>
 
-<div style="margin-bottom: 10px;">
-    <label for="zoomThreshold">Set Zoom Threshold:</label>
-    <input id="zoomThreshold" type="number" @bind="_zoomThreshold" style="width: 80px; text-align: center;" min="1" max="20"/>
-    <button @onclick="SetZoomThreshold">Set</button>
-</div>
 
-<button @onclick="ToggleLoadingTrails">Dynamic trail loading: @loadingSetting</button>
-@* <button @onclick="AddAllTrails">Load Trails</button> *@
+<style>
+    #components-layout-demo-side .logo {
+        height: 32px;
+        background: rgba(255, 255, 255, 0.2);
+        margin: 16px;
+    }
+
+    .site-layout .site-layout-background {
+        background: #fff;
+    }
+</style>
+
 <button @onclick="AddAllTrailsCrossing">Load Crossing Trails</button>
 
 <input id="latitude" type="number" step="0.000001" @bind="_latitude" style="width: 80px; text-align: center;" max="90" min="-90" @onkeyup="LocateEnterKeyEvent"/>
 <input id="longitude" type="number" step="0.000001" @bind="_longitude" style="width: 80px; text-align: center;" max="180" min="-180" @onkeyup="LocateEnterKeyEvent"/>
 <button @onclick="LoadMapLocation">Locate</button>
+<button @onclick="SubmitPoint">Submit Point</button>
 <button @onclick="GetPoints">Load Points</button>
-
-<button @onclick="@(e => CallJSFunction("toggleClickToAddMarker"))">Toggle Marker Placement</button>
-<button @onclick="@(e => CallJSFunction("togglePlotState"))">Toggle Plotting</button>
-<button @onclick="@(e => CallJSFunction("clearPlotting"))">Clear Plotting</button>
-
-<div>
-    <input @bind="pointName" placeholder="Enter Point Name" />
-    <button @onclick="SubmitPoint">Submit Point</button>
-</div>
