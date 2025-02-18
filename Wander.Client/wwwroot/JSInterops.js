@@ -98,6 +98,7 @@ function mapControlIntializations() {
 
     new L.Control.zoomValue().addTo(map);
 
+    //RevealOSM starts here
     const revealControl = new L.Control.RevealOSM({
         position: "topright", // Adjust control position
         option1: "value",     // Replace with actual options if needed
