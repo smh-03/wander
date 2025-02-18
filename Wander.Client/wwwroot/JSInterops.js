@@ -269,6 +269,19 @@ export function addLines(data) {
                 layer.on('click', function (e) {
                     splitTrail(layer, e.latlng);
                 });
+
+                // display trail info
+                layer.on('mouseover', function (e) {
+                    let popupContent = generateTrailPopup(feature);
+                    let popup = L.popup()
+                        .setLatLng(e.latlng)
+                        .setContent(popupContent)
+                        .openOn(map);
+                });
+
+                layer.on('mouseout', function () {
+                    map.closePopup();
+                });
             },
             //  random color
             style: function (feature) {
@@ -297,6 +310,22 @@ export function addLines(data) {
     has_data = true;
 
     return "loaded data";
+}
+
+//****************************************
+// generates info popup
+function generateTrailPopup(feature) {
+    if (!feature.properties) {
+        return "no data available";
+    }
+
+    let name = feature.properties.name || "Unknown Trail";
+    let length = feature.properties.length ? `${feature.properties.length} km` : "N/A";
+    let difficulty = feature.properties.difficulty || "Not Specified";
+
+    return `<b>Trail Name:</b> ${name}<br>
+            <b>Length:</b> ${length}<br>
+            <b>Difficulty:</b> ${difficulty}`;
 }
 
 //****************************************
