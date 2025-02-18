@@ -320,12 +320,10 @@ function generateTrailPopup(feature) {
     }
 
     let name = feature.properties.name || "Unknown Trail";
-    let length = feature.properties.length ? `${feature.properties.length} km` : "N/A";
-    let difficulty = feature.properties.difficulty || "Not Specified";
+    let material = feature.properties.material || "Unknown Surface";
 
     return `<b>Trail Name:</b> ${name}<br>
-            <b>Length:</b> ${length}<br>
-            <b>Difficulty:</b> ${difficulty}`;
+            <b>Path Type:</b> ${material}<br>`;
 }
 
 //****************************************

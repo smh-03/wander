@@ -18,5 +18,10 @@ namespace Wander.Shared.Models
         public int _id { get; set; }
         [Column("way")]
         public string _line { get; set; }
+        //[Column("name")]
+        //public string name { get; set; }
+        //[Column("surface")]
+        //public string material { get; set; }
+
     }
 }
