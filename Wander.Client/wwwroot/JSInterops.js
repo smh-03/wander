@@ -98,11 +98,8 @@ function mapControlIntializations() {
 
     new L.Control.zoomValue().addTo(map);
 
-    const search = new GeoSearch.GeoSearchControl({
-        provider: new GeoSearch.OpenStreetMapProvider(),
-    });
-
-    map.addControl(search);
+    //Set up the custom search bar
+    setupSearchControl();
 }
 
 function mapEventIntializations(dotNetHelper) {
@@ -128,6 +125,15 @@ function mapEventIntializations(dotNetHelper) {
         // Invoke the function in MapPage to update the coordinates
         dotNetHelper.invokeMethodAsync('ReceiveCoordinates', e.latlng.lat, e.latlng.lng);
     });
+
+    map.on('geosearch/showlocation', function (event) {
+        if (event.location.isCustom) {
+            console.log("Selected a custom trail:", event.location.label);
+        } else {
+            console.log("Selected a default OSM result:", event.location.label);
+        }
+    });
+
 }
 // #endregion
 
@@ -462,3 +468,51 @@ export function clearPlotting() {
 }
 // #endregion
 
+//******************************************************************
+//Gets the trail names from the database
+async function fetchTrailNames() {
+    const response = await fetch("/api/trailnames/names");
+    return response.ok ? await response.json() : [];
+}
+
+//******************************************************************
+// Custom search provider that merges OSM search with trail names
+class CustomSearchProvider extends GeoSearch.OpenStreetMapProvider {
+    constructor(trails) {
+        //Initialize the base provider
+        super();
+        //Ensure it's always an array
+        this.trails = trails || [];
+    }
+
+    async search({ query }) {
+        //Get default OSM results
+        const osmResults = await super.search({ query });
+
+        //Find matching trails and tag them as "custom" to ensure we can recognize them
+        const matchingTrails = this.trails
+            .filter(name => name.toLowerCase().startsWith(query.toLowerCase()))
+            .map(name => ({
+                label: `${name} Trail (Custom)`,
+                x: 0,
+                y: 0,
+                isCustom: true
+            }));
+
+        // Merge results without filtering
+        return [...matchingTrails, ...osmResults.map(result => ({ ...result, isCustom: false }))];
+    }
+}
+
+//******************************************************************
+// Initialize the search bar with both sources
+async function setupSearchControl() {
+    const trails = await fetchTrailNames();
+    const provider = new CustomSearchProvider(trails);
+
+    const searchControl = new GeoSearch.GeoSearchControl({
+        provider: provider
+    });
+
+    map.addControl(searchControl);
+}
