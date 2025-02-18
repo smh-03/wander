@@ -3,7 +3,7 @@ L.Control.RevealOSM = L.Control.extend({
 
     options: {
         position: 'topleft',
-        apiUrl: 'http://overpass-api.de/api/interpreter?data=',
+        apiUrl: 'https://overpass-api.de/api/interpreter?data=',
         queryTemplate: '[out:json];node(around:{radius},{lat},{lng})[name];out body qt 1;',
         helpText: "Click on names to get more infos",
         excludeKeys: [/source/, /^ref\:/ ], //
