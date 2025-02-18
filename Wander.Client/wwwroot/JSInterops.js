@@ -51,11 +51,17 @@ function mapAndLayerIntializations() {
         attribution: 'Map data: © OpenStreetMap contributors, SRTM | Map style: © OpenTopoMap (CC-BY-SA)'
     });
 
+    const revealOSMLayer = L.revealOSM({
+        opacity: 0.5,
+        interactive: true,
+        attribution: '© OpenStreetMap contributors'
+    });
+
     // Initialize map with layers
     map = L.map('map', {
         center: [42.9446, -122.1090],
         zoom: 12,
-        layers: [osm, geojsonGroup, geojsonGroupBuffer, markerGroup, plotGroup]
+        layers: [osm, geojsonGroup, geojsonGroupBuffer, markerGroup, plotGroup, revealOSMLayer]
     });
 
     // Setup layer controls
@@ -67,7 +73,8 @@ function mapAndLayerIntializations() {
     overlayMaps = {
         "Trails": geojsonGroup,
         "Markers": markerGroup,
-        "Plotted Routes": plotGroup
+        "Plotted Routes": plotGroup,
+        "Reveal OSM": revealOSMLayer
     };
 
     return map;
