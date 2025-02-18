@@ -67,8 +67,7 @@ function mapAndLayerIntializations() {
     overlayMaps = {
         "Trails": geojsonGroup,
         "Markers": markerGroup,
-        "Plotted Routes": plotGroup,
-        "Reveal OSM": revealOSMLayer
+        "Plotted Routes": plotGroup
     };
 
     return map;
