@@ -97,7 +97,13 @@ function mapControlIntializations() {
     });
 
     new L.Control.zoomValue().addTo(map);
-    new L.Control.RevealOSM().addTo(map);
+
+    const revealControl = new L.Control.RevealOSM({
+        position: "topright", // Adjust control position
+        option1: "value",     // Replace with actual options if needed
+    });
+
+    revealControl.addTo(map);
 }
 
 function mapEventIntializations(dotNetHelper) {
