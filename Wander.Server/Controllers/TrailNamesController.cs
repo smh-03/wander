@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Wander.Shared.Models;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace Wander.Server.Controllers
 {
@@ -22,11 +23,9 @@ namespace Wander.Server.Controllers
         }
 
         [HttpGet("names")]
-        public async Task<ActionResult<IEnumerable<Way>>> GetTrailNames()
+        public async Task<IActionResult> GetTrailNames()
         {
-            var trailNames = await _context.Ways
-                .FromSqlRaw("SELECT DISTINCT TrailName FROM Trails WHERE TrailName IS NOT NULL ORDER BY TrailName")
-                .ToListAsync();
+            var trailNames = await _context.Database.SqlQueryRaw<string>("SELECT TrailName FROM Trails ORDER BY TrailID").ToListAsync();
 
             return Ok(trailNames);
         }

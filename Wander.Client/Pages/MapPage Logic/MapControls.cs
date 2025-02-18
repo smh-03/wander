@@ -53,7 +53,7 @@ namespace Wander.Client.Pages
         }
 
         //******************************************************************
-        // Uploads data from the WayService and adds all lines (limit 100 for testing) to the map.
+        // Uploads data from the WayService and adds lines to the map.
         public async Task AddAllTrails()
         {
             // Fetches the list of ways.

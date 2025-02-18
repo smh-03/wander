@@ -4,103 +4,136 @@ const States = Object.freeze({
     STATE_PLOT: Symbol(2)
 });
 
-// #region map_and_layers_intialization
-//Setup all map layers, including retrieving data from API for base layers
-var osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '© OpenStreetMap'
-});
-var openTopoMap = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: 'Map data: © OpenStreetMap contributors, SRTM | Map style: © OpenTopoMap (CC-BY-SA)'
-});
-// Intialize the groups of layers
-var geojsonGroup = L.layerGroup();
-var markerGroup = L.layerGroup();
-var plotGroup = L.layerGroup();
-
-// Intialize map, centered on crater lake. "layers" controls what layers are active on map load
-var map = L.map('map', {
-    center: [42.9446, -122.1090],
-    zoom: 12,
-    layers: [osm, geojsonGroup, markerGroup, plotGroup]
-});
-
-// Sets what layers belongs to what for the purposes of the layer control
-var baseMaps = {
-    "OpenStreetMap": osm,
-    "OpenTopoMap": openTopoMap
-};
-var overlayMaps = {
-    "Trails": geojsonGroup,
-    "Markers": markerGroup,
-    "Plotted Routes" : plotGroup
-};
-// #endregion
-
+// All global variables are reset on page load
 // #region global_variables
-var state = States.STATE_NORMAL;
-var has_data = false;
-var zoomThresh = 12;
+let map = null;
+let geojsonGroup = null;
+let previousLayerGroup = null;
+let geojsonGroupBuffer = null;
+let markerGroup = null;
+let plotGroup = null;
+let baseMaps = null;
+let overlayMaps = null;
+let layerControl = null;
+
+let state = States.STATE_NORMAL;
+let has_data = false;
+let zoomThresh = 12;
 let isClickEnabled = false;
 
 let debounceTimeout;
 const timeoutMilliseconds = 300;
-let dotNetHelper;
-
-var routeCoords = [];
+let routeCoords = [];
 let marker = null;
 let polyline = null;
 // #endregion
 
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        }).addTo(map);
+// Sets all layers, events, and controls, as well as the map itself
+// Needs to be set again on page load
+// #region map_intializations
+// Setup all map layers, including retrieving data from API for base layers
+function mapAndLayerIntializations() {
+    // Initialize layer groups first
+    geojsonGroup = L.layerGroup();
+    previousLayerGroup = L.layerGroup();
+    geojsonGroup.addLayer(previousLayerGroup);
+    geojsonGroupBuffer = L.layerGroup();
+    markerGroup = L.layerGroup();
+    plotGroup = L.layerGroup();
 
-        setupSearchControl();
+    const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap'
+    });
 
-        geojsonGroup = L.layerGroup().addTo(map);
+    const openTopoMap = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: 'Map data: © OpenStreetMap contributors, SRTM | Map style: © OpenTopoMap (CC-BY-SA)'
+    });
 
-        //zoom event triggers any time the zoom is changed at all
-        map.on('zoom', function () {
-            const currentZoom = map.getZoom();
-            const zoomDisplay = document.getElementById('zoom-level-display');
+    // Initialize map with layers
+    map = L.map('map', {
+        center: [42.9446, -122.1090],
+        zoom: 12,
+        layers: [osm, geojsonGroup, geojsonGroupBuffer, markerGroup, plotGroup]
+    });
 
-            //Update the display to show current zoom level
-            if (zoomDisplay) {
-                zoomDisplay.textContent = `Zoom Level: ${currentZoom}`;
-            }
+    // Setup layer controls
+    baseMaps = {
+        "OpenStreetMap": osm,
+        "OpenTopoMap": openTopoMap
+    };
 
-            //Only if we have displayed lines on the map
-            if (has_data) {
+    overlayMaps = {
+        "Trails": geojsonGroup,
+        "Markers": markerGroup,
+        "Plotted Routes": plotGroup
+    };
+
+    const search = new GeoSearch.GeoSearchControl({
+        provider: new GeoSearch.OpenStreetMapProvider(),
+    });
+
+    map.addControl(search);
+
+    return map;
+}
+
+// Leaflet Control: a map control that stays still relative to the whole page, not the map
+function mapControlIntializations() {
+    if (!map) return;
+
+    // Add layer control
+    layerControl = L.control.layers(baseMaps, overlayMaps, { position: 'bottomleft' }).addTo(map);
+
+    // Add zoom display control
+    L.Control.zoomValue = L.Control.extend({
+        onAdd: function (map) {
+            const zoomDisplay = L.DomUtil.create('div');
+            zoomDisplay.style.backgroundColor = 'rgba(255, 255, 255, 0.8)';
+            zoomDisplay.style.padding = '5px';
+            zoomDisplay.style.borderRadius = '4px';
+            zoomDisplay.textContent = `Zoom Level: ${map.getZoom()}`;
+            map.on('zoom', () => {
+                zoomDisplay.textContent = `Zoom Level: ${map.getZoom()}`;
+            });
+            return zoomDisplay;
+        },
+        onRemove: function (map) { }
+    });
+
+    new L.Control.zoomValue().addTo(map);
+}
+
+function mapEventIntializations(dotNetHelper) {
+    //******************************************************************
+    //zoom event triggers any time the zoom is changed at all
+    map.on('zoom', function () {
+        //Only if we have displayed lines on the map
+        if (has_data) {
             //If we zoom out too far hide the trail lines
-                if (currentZoom < zoomThresh) {
-                    hideLayer();
-                }
-                //If we are not zoomed out enough or we zoomed back in display the lines
-                else {
-                    showLayer();
-                }
+            if (map.getZoom() < zoomThresh) {
+                hideLayer();
             }
-        });
-// #region map_and_window_events
-//******************************************************************
-//zoom event triggers any time the zoom is changed at all
-map.on('zoom', function () {
-    //Only if we have displayed lines on the map
-    if (has_data) {
-        //If we zoom out too far hide the trail lines
-        if (map.getZoom() < zoomThresh) {
-            hideLayer();
+            //If we are not zoomed out enough or we zoomed back in display the lines
+            else {
+                showLayer();
+            }
         }
-        //If we are not zoomed out enough or we zoomed back in display the lines
-        else {
-            showLayer();
-        }
-    }
-});
+    });
 
+    // The click event. Take a wild guess
+    map.on('click', function (e) {
+        // Get the longitude and latitude of the clicked point
+        // Invoke the function in MapPage to update the coordinates
+        dotNetHelper.invokeMethodAsync('ReceiveCoordinates', e.latlng.lat, e.latlng.lng);
+    });
+}
+// #endregion
+
+// Sets window events
+// Document events can be set here, but won't run on page changebacks
+// #region window_events
 //******************************************************************
 // Handles map moves. Speed and travel behavior is determined by distance
 window.panToLocation = (lat, lon) => {
@@ -132,7 +165,7 @@ window.addMoveEndHandler = function (helper) {
 
 //******************************************************************
 // Ensures the map is loaded on page load
-document.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', () => {
     intialMapLoad();
 });
 // #endregion
@@ -163,13 +196,29 @@ function plotRoute(e) {
 //******************************************************************
 // Invokes UploadDataBounded() in blazor c# code
 function loadOnStop() {
-    clearTimeout(debounceTimeout);
+    if (map.getZoom() >= zoomThresh) {
+        clearTimeout(debounceTimeout);
 
-    debounceTimeout = setTimeout(() => {
-        map.dotNetHelper.invokeMethodAsync('AddAllTrailsBounded');
-    }, timeoutMilliseconds)
+        debounceTimeout = setTimeout(() => {
+            map.dotNetHelper.invokeMethodAsync('AddAllTrailsBounded');
+        }, timeoutMilliseconds)
+    }
 }
 // #endregion
+
+// #region map_controls
+//Adds layers to the map
+//var layerControl = L.control.layers(baseMaps, overlayMaps, { position: 'bottomleft' }).addTo(map);
+
+//Create zoom level display
+//L.Control.zoomValue = L.Control.extend({
+//    onAdd: function (map) {
+//        var zoomDisplay = L.DomUtil.create('div');
+
+//        zoomDisplay.style.backgroundColor = 'rgba(255, 255, 255, 0.8)';
+//        zoomDisplay.style.padding = '5px';
+//        zoomDisplay.style.borderRadius = '4px';
+//        zoomDisplay.textContent = `Zoom Level: ${map.getZoom()}`;
 
 //******************************************************************
 // Generates a random color for the trails
@@ -186,48 +235,16 @@ function handleMapClick(e) {
     L.marker([lat, lng]).addTo(markerGroup);
     console.log(`Marker added at: ${lat}, ${lng}`);
 }
-
-// #region map_controls
-//Adds layers to the map
-var layerControl = L.control.layers(baseMaps, overlayMaps, { position: 'bottomleft' }).addTo(map);
-
-//Create zoom level display
-L.Control.zoomValue = L.Control.extend({
-    onAdd: function (map) {
-        var zoomDisplay = L.DomUtil.create('div');
-
-        zoomDisplay.style.backgroundColor = 'rgba(255, 255, 255, 0.8)';
-        zoomDisplay.style.padding = '5px';
-        zoomDisplay.style.borderRadius = '4px';
-        zoomDisplay.textContent = `Zoom Level: ${map.getZoom()}`;
-
-        //Update the display to show current zoom level
-        map.on('zoom', function () { zoomDisplay.textContent = `Zoom Level: ${map.getZoom()}`; });
-
-        return zoomDisplay;
-    },
-
-    onRemove: function (map) {
-        // Nothing to do here
-    }
-});
-var zoomDisplay = new L.Control.zoomValue();
-zoomDisplay.addTo(map);
 // #endregion
 
+// Contains all functions avaliable to the C# code
 // #region export_functions
 //******************************************************************
 // Any functions involing the dotnet helper are set here
 export function intialMapLoad(dotNetHelper) {
-    // The click event. Take a wild guess
-    map.on('click', function (e) {
-        // Get the longitude and latitude of the clicked point
-        var lat = e.latlng.lat;
-        var lng = e.latlng.lng;
-
-        // Invoke the function in MapPage to update the coordinates
-        dotNetHelper.invokeMethodAsync('ReceiveCoordinates', lat, lng);
-    });
+    mapAndLayerIntializations();
+    mapControlIntializations();
+    mapEventIntializations(dotNetHelper);
 
     return "loaded basemap";
 }
@@ -246,25 +263,44 @@ export function getMapBounds() {
 }
 
 //******************************************************************
-// FUnction that adds stuff to the map
-export function addLines(data, popup_data = null) {
+//var layer = null;
+//var oldLayer = null;
+export function addLines(data) {
+    console.log("in add lines");
     if (!map || !geojsonGroup) {
         console.error("Map or geojsonGroup is not initialized. Call intialMapLoad() first.");
         return "Map not initialized";
     }
 
-    var geojson_data = JSON.parse(String(data));
-    //Create a new geojson layer and add it to the group
-    var layer = L.geoJSON(geojson_data, {
-        style: function (feature) {
-            return { color: getRandomColor(), weight: 3 };
-        }
-    });
-    geojsonGroup.addLayer(layer);
+    let newLayerGroup = L.layerGroup();
 
-    if (popup_data !=  null) {
-        layer.bindPopup(popup_data);
-    }
+    var geojson_data = null;
+
+    data.forEach(trail => {
+        geojson_data = JSON.parse(String(trail));
+
+        var trail = L.geoJSON(geojson_data, {
+            style: function (feature) {
+                return { color: getRandomColor(), weight: 3 };
+            }
+        });
+
+        newLayerGroup.addLayer(trail);
+    });
+
+    geojsonGroup.addLayer(newLayerGroup);
+
+    setTimeout(() => {
+        if (previousLayerGroup) {
+            geojsonGroup.removeLayer(previousLayerGroup);
+        }
+        previousLayerGroup = newLayerGroup;
+        console.log("removed old stuff");
+    }, 100);
+
+    //if (popup_data != null) {
+    //    layer.bindPopup(popup_data);
+    //}
 
     has_data = true;
 
@@ -379,48 +415,3 @@ export function clearPlotting() {
 }
 // #endregion
 
-//******************************************************************
-//Gets the trail names from the database
-async function fetchTrailNames() {
-    const response = await fetch("/api/trailnames/names");
-    return response.ok ? await response.json() : [];
-}
-
-//******************************************************************
-// Custom search provider that merges OSM search with trail names
-class CustomSearchProvider extends GeoSearch.OpenStreetMapProvider {
-    constructor(trails) {
-        super();
-        this.trails = trails;
-    }
-
-    async search({ query }) {
-        // Get default OSM results
-        const osmResults = await super.search({ query });
-
-        // Find matching trails
-        const matchingTrails = this.trails
-            .filter(name => name.toLowerCase().includes(query.toLowerCase()))
-            .map(name => ({
-                label: `${name} trail`,
-                x: 0, 
-                y: 0
-            }));
-
-        // Merge OSM and trail results
-        return [...matchingTrails, ...osmResults];
-    }
-}
-
-//******************************************************************
-// Initialize the search bar with both sources
-async function setupSearchControl() {
-    const trails = await fetchTrailNames();
-    const provider = new CustomSearchProvider(trails);
-
-    const searchControl = new GeoSearch.GeoSearchControl({
-        provider: provider
-    });
-
-    map.addControl(searchControl);
-}

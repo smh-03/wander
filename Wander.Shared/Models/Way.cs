@@ -5,6 +5,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Wander.Shared.Models
 {
     [Table("Trails")]
+
     /*****************************
      *pulls map data from data base
      *and stores the segment id in 
@@ -14,6 +15,7 @@ namespace Wander.Shared.Models
     public class Way
     {
         [Key]
+
         [Column("TrailID")]
         public int _id { get; set; }
         [Column("way")]
