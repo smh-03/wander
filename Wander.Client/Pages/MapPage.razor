@@ -11,10 +11,7 @@
     <Sider Collapsible>
         <div class="logo" />
         <Menu Theme="MenuTheme.Dark" DefaultSelectedKeys=@(new[]{"1"}) Mode="MenuMode.Inline">
-            <MenuItem Key="1">
-                <Icon Type="@IconType.Outline.Search" />
-                <Search Placeholder="Search location" @bind-Value="@_searchQuery" OnSearch="SearchLocation" AllowClear />
-            </MenuItem>
+            <Search Placeholder="Search location" @bind-Value="@_searchQuery" OnSearch="SearchLocation" AllowClear />
             @{
                 RenderFragment LoadMenu =
                     @<span>
@@ -23,13 +20,9 @@
                     </span>;
             }
             <SubMenu Key="LoadOptions" TitleTemplate=LoadMenu>
-                <MenuItem Key="ZoomThresholdSlider">
-                    <Slider TValue="int" DefaultValue="12" TooltipPlacement="Placement.Top" TooltipVisible="true" OnAfterChange="SetZoomThreshold" Value="_zoomThreshold" Min="1" Max="20"/>
-                </MenuItem>
-                <MenuItem Key="DynamicLoadingToggle">
-                    <button @onclick="ToggleLoadingTrails">Dynamic trail loading: @loadingSetting</button>
-                </MenuItem>
-                <MenuItem Key="5">Alex</MenuItem>
+                <Slider TValue="double" DefaultValue="12" TooltipPlacement="Placement.Top" TooltipVisible="true" OnAfterChange="SetZoomThreshold" @bind-Value="_zoomThreshold" Min="1" Max="20"/>
+                <Button Type="ButtonType.Primary" @onclick="ToggleLoadingTrails">Dynamic trail loading: @loadingSetting</Button>
+                <Button Type="ButtonType.Primary" @onclick="AddAllTrailsCrossing">Load Crossing Trails</Button>
             </SubMenu>
             @{
                 RenderFragment PlotMenu =
@@ -39,12 +32,9 @@
                     </span>;
             }
             <SubMenu Key="PlotOptions" TitleTemplate=PlotMenu>
-                <MenuItem Key="6">
-                    <button @onclick="@(e => CallJSFunction("toggleClickToAddMarker"))">Toggle Marker Placement</button>
-                    <button @onclick="@(e => CallJSFunction("togglePlotState"))">Toggle Plotting</button>
-                    <button @onclick="@(e => CallJSFunction("clearPlotting"))">Clear Plotting</button>
-                </MenuItem>
-                <MenuItem Key="8">Team 2</MenuItem>
+                <Button Type="ButtonType.Primary" @onclick="@(e => CallJSFunction("toggleClickToAddMarker"))">Toggle Marker Placement</Button>
+                <Button Type="ButtonType.Primary" @onclick="@(e => CallJSFunction("togglePlotState"))">Toggle Plotting</Button>
+                <Button Type="ButtonType.Primary" @onclick="@(e => CallJSFunction("clearPlotting"))">Clear Plotting</Button>
             </SubMenu>
             @{
                 RenderFragment PointMenu =
@@ -53,9 +43,12 @@
                         <span>Points</span>
                     </span>;
             }
-            <SubMenu Key="PointOptions" TitleTemplate=PlotMenu>
-                <MenuItem Key="6">Team 1</MenuItem>
-                <MenuItem Key="8">Team 2</MenuItem>
+            <SubMenu Key="PointOptions" TitleTemplate=PointMenu>
+                <AntDesign.InputNumber Step="0.000001" @bind-Value="_latitude" Max="90" Min="-90"/>
+                <AntDesign.InputNumber Step="0.000001" @bind-Value="_longitude" Max="180" Min="-180"/>
+                <Button Type="ButtonType.Primary" @onclick="LoadMapLocation">Locate</Button>
+                <Button Type="ButtonType.Primary" @onclick="SubmitPoint">Submit Point</Button>
+                <Button Type="ButtonType.Primary" @onclick="GetPoints">Load Points</Button>
             </SubMenu>
         </Menu>
     </Sider>
@@ -65,7 +58,6 @@
             @*Map isn't set here; check the JSInterops file.*@
             <div id="map" style="width:600px; height:400px;"></div>
         </Content>
-        <Footer Style="text-align:center">Ant Design ©2018 Created by Ant UED</Footer>
     </Layout>
 </Layout>
 
@@ -81,11 +73,3 @@
         background: #fff;
     }
 </style>
-
-<button @onclick="AddAllTrailsCrossing">Load Crossing Trails</button>
-
-<input id="latitude" type="number" step="0.000001" @bind="_latitude" style="width: 80px; text-align: center;" max="90" min="-90" @onkeyup="LocateEnterKeyEvent"/>
-<input id="longitude" type="number" step="0.000001" @bind="_longitude" style="width: 80px; text-align: center;" max="180" min="-180" @onkeyup="LocateEnterKeyEvent"/>
-<button @onclick="LoadMapLocation">Locate</button>
-<button @onclick="SubmitPoint">Submit Point</button>
-<button @onclick="GetPoints">Load Points</button>

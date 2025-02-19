@@ -23,12 +23,12 @@ namespace Wander.Client.Pages
         private string? _result;
 
         // Default zoom threshold
-        private int _zoomThreshold = 12;
+        private double _zoomThreshold = 12;
 
         // Holds the lat/lng values set on the page
         // TODO: remove these when those controls get deprecated.
-        private float _latitude = 0;
-        private float _longitude = 0;
+        private double _latitude = 0;
+        private double _longitude = 0;
 
         // Toggles dynamic loading. Also toggles dynamic loading button.
         private bool _loadingOnStop = false;
@@ -83,7 +83,7 @@ namespace Wander.Client.Pages
         private async Task SetZoomThreshold()
         {
             await InitMapIfNull();
-            await _module!.InvokeVoidAsync("setZoomThreshold", _zoomThreshold);
+            await _module!.InvokeVoidAsync("setZoomThreshold", Convert.ToInt32(_zoomThreshold));
         }
 
         //******************************************************************
