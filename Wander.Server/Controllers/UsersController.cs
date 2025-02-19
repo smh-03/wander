@@ -34,10 +34,8 @@ namespace Wander.Server.Controllers
         [HttpGet("logInUser")]
         public async Task<ActionResult<int>> LogInUser(string name, string password)
         {
-            var userByName = await _context.Users.FromSqlRaw(
-                    "SELECT * " +
-                    "FROM users AS u " +
-                    "WHERE username='" + name + "';"
+            var userByName = await _context.Users.FromSqlInterpolated(
+                    $"SELECT * FROM users AS u WHERE username={name};"
                 ).ToListAsync();
 
             if (!userByName.Any())
@@ -61,10 +59,8 @@ namespace Wander.Server.Controllers
         [HttpGet("userSignUp")]
         public async Task<ActionResult<int>> UserSignUp(string name, string password)
         {
-            var userByName = await _context.Users.FromSqlRaw(
-                    "SELECT * " +
-                    "FROM users AS u " +
-                    "WHERE username='" + name + "';"
+            var userByName = await _context.Users.FromSqlInterpolated(
+                    $"SELECT * FROM users AS u WHERE username={name};"
                 ).ToListAsync();
 
             if (userByName.Any())
@@ -91,17 +87,12 @@ namespace Wander.Server.Controllers
 
             string hashedPassword = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(password + salt)));
 
-            userByName = await _context.Users.FromSqlRaw(
-                "INSERT INTO users " +
-                "VALUES(" +
-                    "nextval('iditerator'), '"
-                    + name + "', '" +
-                    hashedPassword + "', '" +
-                    salt +
-                "'); " +
-                "SELECT * " +
-                    "FROM users AS u " +
-                    "WHERE username='" + name + "';"
+            await _context.Database.ExecuteSqlInterpolatedAsync(
+                $"INSERT INTO users (id, username, password, salt) VALUES(nextval('iditerator'), {name}, {hashedPassword}, {salt});"
+                );
+
+            userByName = await _context.Users.FromSqlInterpolated(
+                    $"SELECT * FROM users AS u WHERE username={name};"
                 ).ToListAsync();
 
             if (!userByName.Any())
