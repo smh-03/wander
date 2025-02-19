@@ -29,8 +29,7 @@ namespace Wander.Server.Controllers
         public async Task<ActionResult<IEnumerable<Way>>> GetWays()
         {
             var ways = await _context.Ways.FromSqlRaw(
-                "SELECT p.osm_id, ST_AsGeoJSON(ST_Transform(p.way,4326)) as way" +
-                //"p.name, p.surface " +
+                "SELECT p.osm_id, ST_AsGeoJSON(ST_Transform(p.way,4326)) as way, p.name, p.surface " +
                 "FROM planet_osm_line as p " +
                 "LIMIT 100;"
                 ).ToListAsync();
@@ -49,8 +48,7 @@ namespace Wander.Server.Controllers
             string ne_lat)
         {
             var ways = await _context.Ways.FromSqlRaw(
-                "SELECT p.osm_id, ST_AsGeoJSON(ST_Transform(p.way, 4326)) AS way " +
-                //"p.name, p.surface" +
+                "SELECT p.osm_id, ST_AsGeoJSON(ST_Transform(p.way, 4326)) AS way, p.name, p.surface " +
                 "FROM planet_osm_line AS p " +
                 "WHERE p.way && ST_Transform(" +
                 "    ST_MakeEnvelope(" +
@@ -74,7 +72,6 @@ namespace Wander.Server.Controllers
         {
             var ways = await _context.Ways.FromSqlRaw(
                 "SELECT p.osm_id, ST_AsGeoJSON(ST_Transform(p.way, 4326)) AS way " +
-                //"p.name, p.surface" +
                 "FROM planet_osm_line AS p " +
                 "WHERE ST_Crosses(" +
                     "ST_Transform(p.way, 4326), " +
@@ -178,5 +175,6 @@ namespace Wander.Server.Controllers
         {
             return _context.Ways.Any(e => e._id == id);
         }
+
     }
 }

@@ -28,6 +28,7 @@ let marker = null;
 let polyline = null;
 // #endregion
 
+
 // Sets all layers, events, and controls, as well as the map itself
 // Needs to be set again on page load
 // #region map_intializations
@@ -266,6 +267,7 @@ export function addLines(data) {
         let trail2 = L.geoJSON(geojson_data, {
             //  splitting functionality
             onEachFeature: function (feature, layer) {
+               // console.log(feature.properties);
                 layer.on('click', function (e) {
                     splitTrail(layer, e.latlng);
                 });
@@ -318,12 +320,14 @@ function generateTrailPopup(feature) {
     if (!feature.properties) {
         return "no data available";
     }
+    console.log(feature.properties); // Add this to check the properties
+
 
     let name = feature.properties.name || "Unknown Trail";
-    let material = feature.properties.material || "Unknown Surface";
+    let surface = feature.properties.surface || "Unknown Surface";
 
     return `<b>Trail Name:</b> ${name}<br>
-            <b>Path Type:</b> ${material}<br>`;
+            <b>Path Type:</b> ${surface}<br>`;
 }
 
 //****************************************
