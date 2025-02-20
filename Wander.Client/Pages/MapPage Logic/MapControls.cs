@@ -36,10 +36,6 @@ namespace Wander.Client.Pages
 
         private string pointName = "";
 
-        // The assigned value is simply the first row of the database, and is for testing purposes only.
-        // TODO: change the value based on selection from map.
-        private TrailSegment _selectedWay = new TrailSegment { SegmentID = 197761806 };
-
         // Holds the list of 'Way' objects to be displayed on the map.
         private List<TrailSegment> _ways = new List<TrailSegment>();
 
@@ -71,8 +67,8 @@ namespace Wander.Client.Pages
         public async Task AddAllTrailsCrossing()
         {
             await InitMapIfNull();
-
-            _ways = await wayservice.GetWaysCrossingAsync(_selectedWay.SegmentID);
+            //THIS IS A PLACEHOLDER VALUE
+            _ways = await wayservice.GetWaysCrossingAsync(000000);
 
             await UploadWays();
         }
@@ -130,8 +126,6 @@ namespace Wander.Client.Pages
 
         private async Task LocateEnterKeyEvent(KeyboardEventArgs e)
         {
-            //await EnterKeyEvent(e);
-
             if (e.Key == "Enter")
             {
                 await LoadMapLocation();

@@ -172,6 +172,5 @@ namespace Wander.Server.Controllers
         {
             return _context.TrailSegments.Any(e => e.SegmentID == id);
         }
-
     }
 }

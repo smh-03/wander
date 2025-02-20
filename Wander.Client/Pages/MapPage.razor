@@ -10,7 +10,6 @@
 <Layout Style="min-height: 100vh;">
     <Sider Collapsible>
         <Menu Theme="MenuTheme.Dark" DefaultSelectedKeys=@(new[]{"1"}) Mode="MenuMode.Inline">
-            <Search Placeholder="Search location" @bind-Value="@_searchQuery" OnSearch="SearchLocation" AllowClear />
             @{
                 RenderFragment LoadMenu =
                     @<span>
@@ -21,7 +20,6 @@
             <SubMenu Key="LoadOptions" TitleTemplate=LoadMenu>
                 <Slider TValue="double" DefaultValue="12" TooltipPlacement="Placement.Top" OnAfterChange="SetZoomThreshold" @bind-Value="_zoomThreshold" Min="1" Max="20"/>
                 <Button Ghost @onclick="ToggleLoadingTrails">Dynamic trail loading: @loadingSetting</Button>
-                <Button Ghost @onclick="AddAllTrailsCrossing">Load Crossing Trails</Button>
             </SubMenu>
             @{
                 RenderFragment PlotMenu =
@@ -46,6 +44,7 @@
                 <AntDesign.InputNumber Step="0.000001" @bind-Value="_latitude" Max="90" Min="-90"/>
                 <AntDesign.InputNumber Step="0.000001" @bind-Value="_longitude" Max="180" Min="-180"/>
                 <Button Ghost @onclick="LoadMapLocation">Locate</Button>
+                <Input @bind-Value="pointName" placeholder="Enter Point Name"/>
                 <Button Ghost @onclick="SubmitPoint">Submit Point</Button>
                 <Button Ghost @onclick="GetPoints">Load Points</Button>
             </SubMenu>
@@ -57,20 +56,20 @@
             </Space>
             <Dropdown Trigger="@(new Trigger[] { Trigger.Click })">
                 <Overlay>
-                    <Form Model="@user"
+                    <Form Model="@currentUser"
                           OnFinish="OnFinish"
                           OnFinishFailed="OnFinishFailed"
                           LabelColSpan="8"
                           WrapperColSpan="16"
                           Style="background: #fbfbfb;">
                         <FormItem Label="User Name">
-                            <Input @bind-Value="@context._name" />
+                            <Input @bind-Value="@context.Username" />
                         </FormItem>
                         <FormItem Label="Password">
-                            <InputPassword @bind-Value="@context._password" />
+                            <InputPassword @bind-Value="@context.Password" />
                         </FormItem>
                         <FormItem Label="" WrapperColOffset="8" WrapperColSpan="16">
-                            <Checkbox @bind-Value="loggedin">Remember me</Checkbox>
+                            <Checkbox @bind-Value="loggedIn">Remember me</Checkbox>
                         </FormItem>
                         <FormItem WrapperColOffset="8" WrapperColSpan="16">
                             <Button Type="ButtonType.Primary" HtmlType="submit">
