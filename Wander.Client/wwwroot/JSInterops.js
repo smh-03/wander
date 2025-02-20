@@ -105,6 +105,10 @@ function mapControlIntializations() {
     });
 
     revealControl.addTo(map);
+
+    //Set up the custom search bar
+    setupSearchControl();
+
 }
 
 function mapEventIntializations(dotNetHelper) {
