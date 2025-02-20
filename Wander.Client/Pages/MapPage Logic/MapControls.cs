@@ -23,22 +23,18 @@ namespace Wander.Client.Pages
         private string? _result;
 
         // Default zoom threshold
-        private int _zoomThreshold = 12;
+        private double _zoomThreshold = 12;
 
         // Holds the lat/lng values set on the page
         // TODO: remove these when those controls get deprecated.
-        private float _latitude = 0;
-        private float _longitude = 0;
+        private double _latitude = 0;
+        private double _longitude = 0;
 
         // Toggles dynamic loading. Also toggles dynamic loading button.
         private bool _loadingOnStop = false;
         private string loadingSetting => _loadingOnStop ? "On" : "Off";
 
         private string pointName = "";
-
-        // The assigned value is simply the first row of the database, and is for testing purposes only.
-        // TODO: change the value based on selection from map.
-        private TrailSegment _selectedWay = new TrailSegment { SegmentID = 197761806 };
 
         // Holds the list of 'Way' objects to be displayed on the map.
         private List<TrailSegment> _ways = new List<TrailSegment>();
@@ -71,8 +67,8 @@ namespace Wander.Client.Pages
         public async Task AddAllTrailsCrossing()
         {
             await InitMapIfNull();
-
-            _ways = await wayservice.GetWaysCrossingAsync(_selectedWay.SegmentID);
+            //THIS IS A PLACEHOLDER VALUE
+            _ways = await wayservice.GetWaysCrossingAsync(000000);
 
             await UploadWays();
         }
@@ -83,7 +79,7 @@ namespace Wander.Client.Pages
         private async Task SetZoomThreshold()
         {
             await InitMapIfNull();
-            await _module!.InvokeVoidAsync("setZoomThreshold", _zoomThreshold);
+            await _module!.InvokeVoidAsync("setZoomThreshold", Convert.ToInt32(_zoomThreshold));
         }
 
         //******************************************************************
@@ -130,8 +126,6 @@ namespace Wander.Client.Pages
 
         private async Task LocateEnterKeyEvent(KeyboardEventArgs e)
         {
-            //await EnterKeyEvent(e);
-
             if (e.Key == "Enter")
             {
                 await LoadMapLocation();
