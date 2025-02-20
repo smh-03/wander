@@ -26,7 +26,7 @@ namespace Wander.Shared.Models
 
         public double _Distance { get; set; }
 
-        public Geometry? _SegmentPath { get; set; }
+        public string? _SegmentPath { get; set; }
 
         //IYKYK
         public Trail? _Trail { get; set; }

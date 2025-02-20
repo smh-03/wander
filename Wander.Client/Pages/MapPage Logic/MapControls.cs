@@ -37,10 +37,10 @@ namespace Wander.Client.Pages
 
         // The assigned value is simply the first row of the database, and is for testing purposes only.
         // TODO: change the value based on selection from map.
-        private Way _selectedWay = new Way { _id = 197761806 };
+        private TrailSegment _selectedWay = new TrailSegment { _SegmentID = 197761806 };
 
         // Holds the list of 'Way' objects to be displayed on the map.
-        private List<Way> _ways = new List<Way>();
+        private List<TrailSegment> _ways = new List<TrailSegment>();
 
         // Holds the list of 'Waypoint' objects to be displayed on the map.
         private List<UserPoint> _points = new List<UserPoint>();
@@ -71,7 +71,7 @@ namespace Wander.Client.Pages
         {
             await InitMapIfNull();
 
-            _ways = await wayservice.GetWaysCrossingAsync(_selectedWay._id);
+            _ways = await wayservice.GetWaysCrossingAsync(_selectedWay._SegmentID);
 
             await UploadWays();
         }
@@ -119,41 +119,10 @@ namespace Wander.Client.Pages
             // Create a new entity and add it to the DbSet
             var newPoint = new UserPoint
             {
-                _point = geoJson
+                _Waypoint = geoJson
             };
 
             await waypointservice.PostPointAsync(newPoint);
-        }
-
-        //*******************************************************************
-        // Gets the latitude and longitude of a given location, then jumps/pans there.
-        private async Task SearchLocation()
-        {
-            if (string.IsNullOrWhiteSpace(_searchQuery))
-                return;
-
-            // Use the geocoding service to get coordinates
-            var coordinates = await geocodingservice.GetCoordinates(_searchQuery);
-            if (coordinates.HasValue)
-            {
-                var (lat, lon) = coordinates.Value;
-
-                await JSRuntime.InvokeVoidAsync("panToLocation", lat, lon);
-            }
-            else
-            {
-                Console.WriteLine("Location not found.");
-            }
-        }
-
-        private async Task SearchEnterKeyEvent(KeyboardEventArgs e)
-        {
-            //await EnterKeyEvent(e);
-
-            if (e.Key == "Enter")
-            {
-                await SearchLocation();
-            }
         }
 
         private async Task LocateEnterKeyEvent(KeyboardEventArgs e)

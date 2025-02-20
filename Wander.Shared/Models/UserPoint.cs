@@ -27,7 +27,7 @@ namespace Wander.Shared.Models
         [DatabaseGenerated(DatabaseGeneratedOption.None)] 
         public int _PointID { get; set; }
 
-        public Point _Waypoint { get; set; } = null!;
+        public string _Waypoint { get; set; } = null!;
         public string? _PointName { get; set; }
 
         // Navigation property

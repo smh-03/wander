@@ -55,7 +55,7 @@ namespace Wander.Client.Pages
             List<string> ways = new List<string>();
             foreach (var trail in _ways)
             {
-                ways.Add(BuildGeoJsonForWay(trail));
+                ways.Add(BuildGeoJsonForTrailSegment(trail));
             }
             await _module.InvokeAsync<string>("addLines", ways);
         }
@@ -129,15 +129,18 @@ namespace Wander.Client.Pages
 
         //*******************************************************************
         // Constructs a Feature Collection so that each way may be added to the map
-        public string BuildGeoJsonForWay(Way way)
+        public string BuildGeoJsonForTrailSegment(TrailSegment segment)
         {
             var feature = new GeoJsonFeature
             {
-                Geometry = JsonDocument.Parse(way._line).RootElement, // Assuming "Way" is GeoJSON string
+                Geometry = JsonDocument.Parse(segment._SegmentPath).RootElement,
                 Properties = new Dictionary<string, object>
-                {
-                    { "osm_id", way._id }
-                }
+        {
+            { "trailid", segment._TrailID },
+            { "segmentid", segment._SegmentID },
+            { "terrain", segment._Terrain ?? "" },
+            { "distance", segment._Distance }
+        }
             };
 
             var featureCollection = new GeoJsonFeatureCollection
@@ -150,6 +153,7 @@ namespace Wander.Client.Pages
             {
                 WriteIndented = false // Optionally set true for pretty-print
             });
+
             return serialized;
         }
 
@@ -159,10 +163,12 @@ namespace Wander.Client.Pages
         {
             var feature = new GeoJsonFeature
             {
-                Geometry = JsonDocument.Parse(point._point).RootElement,
+                Geometry = JsonDocument.Parse(point._Waypoint).RootElement,
                 Properties = new Dictionary<string, object>
                 {
-                    { "point_id", point._id }
+                    { "pointid", point._PointID },
+                    { "waypoint", point._Waypoint },
+                    { "pointname", point._PointName }
                 }
             };
 

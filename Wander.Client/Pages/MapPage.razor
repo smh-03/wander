@@ -4,9 +4,8 @@
 @implements IAsyncDisposable
 
 @*Creates a service for each type for sending requests to the backend*@
-@inject Wander.Client.APIs.WayService wayservice
-@inject Wander.Client.APIs.WaypointService waypointservice
-@inject Wander.Client.APIs.GeocodingService geocodingservice
+@inject Wander.Client.APIs.TrailSegmentService wayservice
+@inject Wander.Client.APIs.UserPointService waypointservice
 
 <h3>Map</h3>
 @*Map isn't set here; check the JSInterops file.*@
@@ -18,10 +17,6 @@
     <button @onclick="SetZoomThreshold">Set</button>
 </div>
 
-<div>
-    <input @bind="_searchQuery" placeholder="Search location" @onkeyup="SearchEnterKeyEvent" />
-    <button @onclick="SearchLocation">Search</button>
-</div>
 <button @onclick="ToggleLoadingTrails">Dynamic trail loading: @loadingSetting</button>
 @* <button @onclick="AddAllTrails">Load Trails</button> *@
 <button @onclick="AddAllTrailsCrossing">Load Crossing Trails</button>
