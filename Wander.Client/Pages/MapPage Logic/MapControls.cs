@@ -7,7 +7,9 @@ using Wander.Shared.Models;
 using Wander.Client.APIs;
 using NetTopologySuite.Geometries;
 using Microsoft.AspNetCore.Components.Web;
-
+using System.Windows.Input;
+using Wander.Client.Layout;
+using System.Xml.Linq;
 namespace Wander.Client.Pages
 {
     //Functions here should directly relate to some html element on the map
@@ -28,22 +30,21 @@ namespace Wander.Client.Pages
         private float _latitude = 0;
         private float _longitude = 0;
 
-        // Holds location searches
-        private string _searchQuery = "";
-
         // Toggles dynamic loading. Also toggles dynamic loading button.
         private bool _loadingOnStop = false;
         private string loadingSetting => _loadingOnStop ? "On" : "Off";
 
+        private string pointName = "";
+
         // The assigned value is simply the first row of the database, and is for testing purposes only.
         // TODO: change the value based on selection from map.
-        private Way _selectedWay = new Way { _id = 197761806 };
+        private TrailSegment _selectedWay = new TrailSegment { SegmentID = 197761806 };
 
         // Holds the list of 'Way' objects to be displayed on the map.
-        private List<Way> _ways = new List<Way>();
+        private List<TrailSegment> _ways = new List<TrailSegment>();
 
         // Holds the list of 'Waypoint' objects to be displayed on the map.
-        private List<Waypoint> _points = new List<Waypoint>();
+        private List<UserPoint> _points = new List<UserPoint>();
 
         //******************************************************************
         // Directly calls any JSInterop functions that require no arguments
@@ -71,7 +72,7 @@ namespace Wander.Client.Pages
         {
             await InitMapIfNull();
 
-            _ways = await wayservice.GetWaysCrossingAsync(_selectedWay._id);
+            _ways = await wayservice.GetWaysCrossingAsync(_selectedWay.SegmentID);
 
             await UploadWays();
         }
@@ -117,43 +118,14 @@ namespace Wander.Client.Pages
             string geoJson = geoJsonWriter.Write(geomPoint);
 
             // Create a new entity and add it to the DbSet
-            var newPoint = new Waypoint
+            var newPoint = new UserPoint
             {
-                _point = geoJson
+                UserID = 1, //THIS NEEDS TO BE THE CURRENT USERS ID. IS 1 FOR TESTING
+                PointName = pointName,
+                Waypoint = geoJson
             };
 
             await waypointservice.PostPointAsync(newPoint);
-        }
-
-        //*******************************************************************
-        // Gets the latitude and longitude of a given location, then jumps/pans there.
-        private async Task SearchLocation()
-        {
-            if (string.IsNullOrWhiteSpace(_searchQuery))
-                return;
-
-            // Use the geocoding service to get coordinates
-            var coordinates = await geocodingservice.GetCoordinates(_searchQuery);
-            if (coordinates.HasValue)
-            {
-                var (lat, lon) = coordinates.Value;
-
-                await JSRuntime.InvokeVoidAsync("panToLocation", lat, lon);
-            }
-            else
-            {
-                Console.WriteLine("Location not found.");
-            }
-        }
-
-        private async Task SearchEnterKeyEvent(KeyboardEventArgs e)
-        {
-            //await EnterKeyEvent(e);
-
-            if (e.Key == "Enter")
-            {
-                await SearchLocation();
-            }
         }
 
         private async Task LocateEnterKeyEvent(KeyboardEventArgs e)

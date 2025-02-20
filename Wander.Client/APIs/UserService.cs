@@ -27,7 +27,7 @@ namespace Wander.Client.APIs
         // Returns -2 if password is incorrect
         public async Task<int> LogInUser(User user)
         {
-            return await _httpClient.GetFromJsonAsync<int>("api/users/logInUser?name=" + user._name + "&password=" + user._password);
+            return await _httpClient.GetFromJsonAsync<int>("api/user/logInUser?name=" + user.UserID + "&password=" + user.Password);
         }
 
         //*******************************************************************
@@ -35,7 +35,7 @@ namespace Wander.Client.APIs
         // Returns -1 if username is already taken
         public async Task<int> RegisterUser(User user)
         {
-            return await _httpClient.GetFromJsonAsync<int>("api/users/userSignUp?name=" + user._name + "&password=" + user._password);
+            return await _httpClient.GetFromJsonAsync<int>("api/user/userSignUp?name=" + user.UserID + "&password=" + user.Password);
         }
     }
 }
