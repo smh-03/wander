@@ -27,7 +27,6 @@
     <PackageReference Include="Npgsql.Json.NET" Version="9.0.2" />
     <PackageReference Include="Npgsql.NetTopologySuite" Version="9.0.2" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
-    <PackageReference Include="System.Windows.Extensions" Version="9.0.2" />
   </ItemGroup>
 
   <ItemGroup>
