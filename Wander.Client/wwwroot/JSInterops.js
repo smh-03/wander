@@ -26,6 +26,9 @@ const timeoutMilliseconds = 300;
 let routeCoords = [];
 let marker = null;
 let polyline = null;
+
+import { CustomSearchProvider } from './JSClasses.js';
+
 // #endregion
 
 
@@ -98,6 +101,10 @@ function mapControlIntializations() {
     });
 
     new L.Control.zoomValue().addTo(map);
+
+    //Set up the custom search bar
+    setupSearchControl();
+
 }
 
 function mapEventIntializations(dotNetHelper) {
@@ -114,6 +121,13 @@ function mapEventIntializations(dotNetHelper) {
             else {
                 showLayer();
             }
+        }
+    });
+    map.on('geosearch/showlocation', function (event) {
+        if (event.location.isCustom) {
+            console.log("Selected a custom trail:", event.location.label);
+        } else {
+            console.log("Selected a default OSM result:", event.location.label);
         }
     });
 
@@ -485,4 +499,25 @@ export function clearPlotting() {
         routeCoords = [];
     }
 }
+
+//******************************************************************
+//Gets the trail names from the database
+async function fetchTrailNames() {
+    const response = await fetch("/api/trail/names");
+    return response.ok ? await response.json() : [];
+}
+
+//******************************************************************
+// Initialize the search bar with both sources
+async function setupSearchControl() {
+    const trails = await fetchTrailNames();
+    const provider = new CustomSearchProvider(trails);
+
+    const searchControl = new GeoSearch.GeoSearchControl({
+        provider: provider
+    });
+
+    map.addControl(searchControl);
+}
+
 // #endregion
