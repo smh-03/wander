@@ -26,6 +26,9 @@ const timeoutMilliseconds = 300;
 let routeCoords = [];
 let marker = null;
 let polyline = null;
+
+import { CustomSearchProvider } from './JSClasses.js';
+
 // #endregion
 
 // Sets all layers, events, and controls, as well as the map itself
@@ -79,7 +82,7 @@ function mapControlIntializations() {
     if (!map) return;
 
     // Add layer control
-    layerControl = L.control.layers(baseMaps, overlayMaps, { position: 'bottomleft' }).addTo(map);
+    L.control.layers(baseMaps, overlayMaps, { position: 'bottomleft' }).addTo(map);
 
     // Add zoom display control
     L.Control.zoomValue = L.Control.extend({
@@ -104,6 +107,17 @@ function mapControlIntializations() {
         drawCircleMarker: false,
         rotateMode: false
     });
+
+    //RevealOSM starts here
+    const revealControl = new L.Control.RevealOSM({
+        position: "topright", // Adjust control position
+        option1: "value",     // Replace with actual options if needed
+    });
+
+    revealControl.addTo(map);
+
+    //Set up the custom search bar
+    setupSearchControl();
 }
 
 function mapEventIntializations(dotNetHelper) {
@@ -120,6 +134,13 @@ function mapEventIntializations(dotNetHelper) {
             else {
                 showLayer();
             }
+        }
+    });
+    map.on('geosearch/showlocation', function (event) {
+        if (event.location.isCustom) {
+            console.log("Selected a custom trail:", event.location.label);
+        } else {
+            console.log("Selected a default OSM result:", event.location.label);
         }
     });
 
@@ -224,6 +245,54 @@ function handleMapClick(e) {
     L.marker([lat, lng]).addTo(markerGroup);
     console.log(`Marker added at: ${lat}, ${lng}`);
 }
+
+//****************************************
+//  Splits a trail 
+function splitTrail(layer, clickLatLng) {
+    //  Get geoJson
+    let feature = layer.feature;
+
+    //  check for geometry errors
+    if (!feature || !feature.geometry || feature.geometry.type !== "LineString") {
+        console.error("Error with feature geometry", feature);
+        return;
+    }
+
+    // Create turf vars
+    let clickPoint = turf.point([clickLatLng.lng, clickLatLng.lat]);
+    let lineFeature = turf.feature(feature.geometry);
+
+    // Find nearest point
+    let nearest = turf.nearestPointOnLine(lineFeature, clickPoint);
+
+    // Split the line
+    let splitResult = turf.lineSplit(lineFeature, nearest);
+
+    //  Check for success
+    if (!splitResult || splitResult.features.length < 2) {
+        console.error("Spit failed");
+        return;
+    }
+
+    //  old trail
+    geojsonGroup.removeLayer(layer);
+
+    //  Add to map
+    splitResult.features.forEach(f => {
+        let newTrail = L.geoJSON(f, {
+            style: function () {
+                return { color: getRandomColor(), weight: 3 };
+            },
+            onEachFeature: function (feature, layer) {
+                layer.on('click', function (e) {
+                    splitTrail(layer, e.latlng);
+                });
+            }
+        });
+
+        geojsonGroup.addLayer(newTrail);
+    });
+}
 // #endregion
 
 // Contains all functions avaliable to the C# code
@@ -273,11 +342,25 @@ export function addLines(data) {
         let trail2 = L.geoJSON(geojson_data, {
             //  splitting functionality
             onEachFeature: function (feature, layer) {
+               // console.log(feature.properties);
                 layer.on('click', function (e) {
                     splitTrail(layer, e.latlng);
                 });
+
+                // display trail info
+                layer.on('mouseover', function (e) {
+                    let popupContent = generateTrailPopup(feature);
+                    let popup = L.popup()
+                        .setLatLng(e.latlng)
+                        .setContent(popupContent)
+                        .openOn(map);
+                });
+
+                layer.on('mouseout', function () {
+                    map.closePopup();
+                });
             },
-            //  random color
+            // random color
             style: function (feature) {
                 return { color: getRandomColor(), weight: 3 };
             }
@@ -288,7 +371,7 @@ export function addLines(data) {
 
     geojsonGroup.addLayer(newLayerGroup);
 
-    //  Timeout allows time for new trails to load in before old trails are removed
+    // Timeout allows time for new trails to load in before old trails are removed
     setTimeout(() => {
         if (previousLayerGroup) {
             geojsonGroup.removeLayer(previousLayerGroup);
@@ -307,53 +390,20 @@ export function addLines(data) {
 }
 
 //****************************************
-//  Splits a trail 
-function splitTrail(layer, clickLatLng) {
-    //  Get geoJson
-    let feature = layer.feature;
-
-    //  check for geometry errors
-    if (!feature || !feature.geometry || feature.geometry.type !== "LineString") {
-        console.error("Error with feature geometry", feature);
-        return;
+// generates info popup
+function generateTrailPopup(feature) {
+    if (!feature.properties) {
+        return "no data available";
     }
+    console.log(feature.properties); // Add this to check the properties
 
-    // Create turf vars
-    let clickPoint = turf.point([clickLatLng.lng, clickLatLng.lat]);
-    let lineFeature = turf.feature(feature.geometry);
 
-    // Find nearest point
-    let nearest = turf.nearestPointOnLine(lineFeature, clickPoint);
+    let name = feature.properties.name || "Unknown Trail";
+    let surface = feature.properties.surface || "Unknown Surface";
 
-    // Split the line
-    let splitResult = turf.lineSplit(lineFeature, nearest);
-
-    //  Check for success
-    if (!splitResult || splitResult.features.length < 2) {
-        console.error("Spit failed");
-        return;
-    }
-
-    //  old trail
-    geojsonGroup.removeLayer(layer);
-
-    //  Add to map
-    splitResult.features.forEach(f => {
-        let newTrail = L.geoJSON(f, {
-            style: function () {
-                return { color: getRandomColor(), weight: 3 };
-            },
-            onEachFeature: function (feature, layer) {
-                layer.on('click', function (e) {
-                    splitTrail(layer, e.latlng);
-                });
-            }
-        });
-
-        geojsonGroup.addLayer(newTrail);
-    });
+    return `<b>Trail Name:</b> ${name}<br>
+            <b>Path Type:</b> ${surface}<br>`;
 }
-
 
 //******************************************************************
 // Sets the current zoom level threshold for the map
@@ -460,5 +510,27 @@ export function clearPlotting() {
 
         routeCoords = [];
     }
+}
+// #endregion
+
+// #region async_functions
+//******************************************************************
+//Gets the trail names from the database
+async function fetchTrailNames() {
+    const response = await fetch("/api/trail/names");
+    return response.ok ? await response.json() : [];
+}
+
+//******************************************************************
+// Initialize the search bar with both sources
+async function setupSearchControl() {
+    const trails = await fetchTrailNames();
+    const provider = new CustomSearchProvider(trails);
+
+    const searchControl = new GeoSearch.GeoSearchControl({
+        provider: provider
+    });
+
+    map.addControl(searchControl);
 }
 // #endregion
