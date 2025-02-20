@@ -43,7 +43,7 @@ namespace Wander.Client.Pages
         private List<Way> _ways = new List<Way>();
 
         // Holds the list of 'Waypoint' objects to be displayed on the map.
-        private List<Waypoint> _points = new List<Waypoint>();
+        private List<UserPoint> _points = new List<UserPoint>();
 
         //******************************************************************
         // Directly calls any JSInterop functions that require no arguments
@@ -117,7 +117,7 @@ namespace Wander.Client.Pages
             string geoJson = geoJsonWriter.Write(geomPoint);
 
             // Create a new entity and add it to the DbSet
-            var newPoint = new Waypoint
+            var newPoint = new UserPoint
             {
                 _point = geoJson
             };

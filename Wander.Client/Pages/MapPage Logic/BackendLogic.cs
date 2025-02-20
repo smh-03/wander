@@ -155,7 +155,7 @@ namespace Wander.Client.Pages
 
         //*******************************************************************
         // Constructs a Feature Collection so that each point may be added to the map
-        public string BuildGeoJsonForWaypoint(Waypoint point)
+        public string BuildGeoJsonForWaypoint(UserPoint point)
         {
             var feature = new GeoJsonFeature
             {

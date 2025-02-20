@@ -28,7 +28,7 @@ namespace Wander.Server.Controllers
         // GET: api/Points
         // Retrieves a list of all points from the database.
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Waypoint>>> GetPoints()
+        public async Task<ActionResult<IEnumerable<UserPoint>>> GetPoints()
         {
             var points = await _context.Points.FromSqlRaw("SELECT p.point_id, p.point_way FROM temp_points as p LIMIT 10;").ToListAsync();
 
@@ -38,7 +38,7 @@ namespace Wander.Server.Controllers
         //******************************************************************************
         // Gets point from the database.
         [HttpGet("{id}")]
-        public async Task<ActionResult<Waypoint>> GetPoint(int id)
+        public async Task<ActionResult<UserPoint>> GetPoint(int id)
         {
             var pt = await _context.Points.FindAsync(id);
 
@@ -53,7 +53,7 @@ namespace Wander.Server.Controllers
         //******************************************************************************
         // Adds a point to the database.
         [HttpPost]
-        public async Task<ActionResult<Waypoint>> PostPoint(Waypoint newPoint)
+        public async Task<ActionResult<UserPoint>> PostPoint(UserPoint newPoint)
         {
             _context.Points.Add(newPoint);
             await _context.SaveChangesAsync();

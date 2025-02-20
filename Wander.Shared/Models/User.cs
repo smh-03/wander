@@ -14,13 +14,23 @@ namespace Wander.Shared.Models
     public class User
     {
         [Key]
-        [Column("userid")]
-        public int _id { get; set; }
-        [Column("username")]
-        public string _name { get; set; }
-        [Column("userpassword")]
-        public string _password { get; set; }
-        [Column("userpasswordsalt")]
-        public string _salt { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int _UserID { get; set; }
+
+        [Required]
+        public string _Username { get; set; } = null!;
+
+        [Required]
+        public string _Email { get; set; } = null!;
+
+        [Required]
+        public string _Password { get; set; } = null!;
+
+        [Required]
+        public string _Salt { get; set; } = null!;
+
+        // Navigation properties
+        public ICollection<UserTrail> UserTrails { get; set; } = new List<UserTrail>();
+        public ICollection<UserPoint> Points { get; set; } = new List<UserPoint>();
     }
 }

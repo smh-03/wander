@@ -21,14 +21,14 @@ namespace Wander.Client.APIs
 
         //******************************************************************************
         // Fetches a list of ways from the API.
-        public async Task<List<Waypoint>> GetPointsAsync()
+        public async Task<List<UserPoint>> GetPointsAsync()
         {
-            return await _httpClient.GetFromJsonAsync<List<Waypoint>>("api/waypoints/");
+            return await _httpClient.GetFromJsonAsync<List<UserPoint>>("api/waypoints/");
         }
 
         //******************************************************************************
         // Sends point through the API
-        public async Task PostPointAsync(Waypoint newPoint)
+        public async Task PostPointAsync(UserPoint newPoint)
         {
             await _httpClient.PostAsJsonAsync("api/waypoints/", newPoint);
         }
