@@ -53,8 +53,6 @@ namespace Wander.Server
                 app.UseWebAssemblyDebugging();
             }
 
-
-
             app.UseHttpsRedirection();
 
             app.UseBlazorFrameworkFiles();

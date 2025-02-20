@@ -31,7 +31,6 @@ import { CustomSearchProvider } from './JSClasses.js';
 
 // #endregion
 
-
 // Sets all layers, events, and controls, as well as the map itself
 // Needs to be set again on page load
 // #region map_intializations
@@ -104,7 +103,6 @@ function mapControlIntializations() {
 
     //Set up the custom search bar
     setupSearchControl();
-
 }
 
 function mapEventIntializations(dotNetHelper) {

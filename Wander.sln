@@ -9,9 +9,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Wander.Shared", "Wander.Sha
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Wander.Client", "Wander.Client\Wander.Client.csproj", "{399BFEB4-971D-4C2C-8153-9469D744CCE2}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Wander.Server.Testing", "Wander.Server.Testing\Wander.Server.Testing.csproj", "{581D26B4-DC36-4D7D-B310-847CB8C5E69D}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Wander.Server.Testing", "Wander.Server.Testing\Wander.Server.Testing.csproj", "{581D26B4-DC36-4D7D-B310-847CB8C5E69D}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Wander.Client.Testing", "Wander.Client.Testing\Wander.Client.Testing.csproj", "{459137C1-3557-418E-A91E-C4CC2070BF11}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Wander.Client.Testing", "Wander.Client.Testing\Wander.Client.Testing.csproj", "{459137C1-3557-418E-A91E-C4CC2070BF11}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
