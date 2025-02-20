@@ -7,7 +7,9 @@ using Wander.Shared.Models;
 using Wander.Client.APIs;
 using NetTopologySuite.Geometries;
 using Microsoft.AspNetCore.Components.Web;
-
+using System.Windows.Input;
+using Wander.Client.Layout;
+using System.Xml.Linq;
 namespace Wander.Client.Pages
 {
     //Functions here should directly relate to some html element on the map
@@ -28,12 +30,11 @@ namespace Wander.Client.Pages
         private float _latitude = 0;
         private float _longitude = 0;
 
-        // Holds location searches
-        private string _searchQuery = "";
-
         // Toggles dynamic loading. Also toggles dynamic loading button.
         private bool _loadingOnStop = false;
         private string loadingSetting => _loadingOnStop ? "On" : "Off";
+
+        private string pointName = "";
 
         // The assigned value is simply the first row of the database, and is for testing purposes only.
         // TODO: change the value based on selection from map.
@@ -119,6 +120,8 @@ namespace Wander.Client.Pages
             // Create a new entity and add it to the DbSet
             var newPoint = new UserPoint
             {
+                UserID = 1, //THIS NEEDS TO BE THE CURRENT USERS ID. IS 1 FOR TESTING
+                PointName = pointName,
                 Waypoint = geoJson
             };
 

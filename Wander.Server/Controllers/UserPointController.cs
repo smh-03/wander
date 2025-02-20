@@ -55,8 +55,10 @@ namespace Wander.Server.Controllers
         [HttpPost]
         public async Task<ActionResult<UserPoint>> PostPoint(UserPoint newPoint)
         {
-            _context.UserPoints.Add(newPoint);
-            await _context.SaveChangesAsync();
+            await _context.Database.ExecuteSqlRawAsync(
+                "INSERT INTO UserPoints (UserID, Waypoint, PointName) " +
+                "VALUES ({0}, ST_SetSRID(ST_GeomFromGeoJSON({1}), 4326), {2})",
+                newPoint.UserID, newPoint.Waypoint, newPoint.PointName);
 
             return CreatedAtAction("GetPoint", new { id = newPoint.PointID }, newPoint);
         }

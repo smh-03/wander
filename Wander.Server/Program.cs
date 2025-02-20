@@ -43,7 +43,20 @@ namespace Wander.Server
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowAllOrigins",
+                    builder =>
+                    {
+                        builder.WithOrigins("https://localhost:7034")
+                               .AllowAnyHeader()
+                               .AllowAnyMethod();
+                    });
+            });
+
             var app = builder.Build();
+
+            app.UseCors("AllowAllOrigins");
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
@@ -52,6 +65,8 @@ namespace Wander.Server
                 app.UseSwaggerUI();
                 app.UseWebAssemblyDebugging();
             }
+
+
 
             app.UseHttpsRedirection();
 

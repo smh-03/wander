@@ -27,6 +27,7 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL.NetTopologySuite" Version="9.0.2" />
     <PackageReference Include="Npgsql.Json.NET" Version="9.0.2" />
     <PackageReference Include="Npgsql.NetTopologySuite" Version="9.0.2" />
+    <PackageReference Include="System.Windows.Extensions" Version="9.0.2" />
   </ItemGroup>
 
   <ItemGroup>
