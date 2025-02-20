@@ -520,4 +520,25 @@ async function setupSearchControl() {
     map.addControl(searchControl);
 }
 
+//******************************************************************
+//  Adjusts map size while constantly updating
+//******************************************************************
+window.resizeMap = function() {
+    let mapDiv = document.getElementById("map");
+    if (mapDiv) {
+        let initial = window.innerWidth;
+        let width = initial * 0.9; //Adjust the width size here
+        let height = width * 0.5; //Adjust the height-to-width ratio here
+
+        mapDiv.style.width = width + "px";
+        mapDiv.style.height = height + "px";
+    }
+}
+
+// Run on load
+window.addEventListener("load", resizeMap);
+
+// Run when resizing the window
+window.addEventListener("resize", resizeMap);
+
 // #endregion
