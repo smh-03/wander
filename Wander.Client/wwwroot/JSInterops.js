@@ -26,6 +26,9 @@ const timeoutMilliseconds = 300;
 let routeCoords = [];
 let marker = null;
 let polyline = null;
+
+import { CustomSearchProvider } from './JSClasses.js';
+
 // #endregion
 
 // Sets all layers, events, and controls, as well as the map itself
@@ -125,6 +128,13 @@ function mapEventIntializations(dotNetHelper) {
             else {
                 showLayer();
             }
+        }
+    });
+    map.on('geosearch/showlocation', function (event) {
+        if (event.location.isCustom) {
+            console.log("Selected a custom trail:", event.location.label);
+        } else {
+            console.log("Selected a default OSM result:", event.location.label);
         }
     });
 
@@ -278,8 +288,22 @@ export function addLines(data) {
         let trail2 = L.geoJSON(geojson_data, {
             //  splitting functionality
             onEachFeature: function (feature, layer) {
+               // console.log(feature.properties);
                 layer.on('click', function (e) {
                     splitTrail(layer, e.latlng);
+                });
+
+                // display trail info
+                layer.on('mouseover', function (e) {
+                    let popupContent = generateTrailPopup(feature);
+                    let popup = L.popup()
+                        .setLatLng(e.latlng)
+                        .setContent(popupContent)
+                        .openOn(map);
+                });
+
+                layer.on('mouseout', function () {
+                    map.closePopup();
                 });
             },
             //  random color
@@ -309,6 +333,22 @@ export function addLines(data) {
     has_data = true;
 
     return "loaded data";
+}
+
+//****************************************
+// generates info popup
+function generateTrailPopup(feature) {
+    if (!feature.properties) {
+        return "no data available";
+    }
+    console.log(feature.properties); // Add this to check the properties
+
+
+    let name = feature.properties.name || "Unknown Trail";
+    let surface = feature.properties.surface || "Unknown Surface";
+
+    return `<b>Trail Name:</b> ${name}<br>
+            <b>Path Type:</b> ${surface}<br>`;
 }
 
 //****************************************
@@ -466,6 +506,27 @@ export function clearPlotting() {
         routeCoords = [];
     }
 }
+
+//******************************************************************
+//Gets the trail names from the database
+async function fetchTrailNames() {
+    const response = await fetch("/api/trail/names");
+    return response.ok ? await response.json() : [];
+}
+
+//******************************************************************
+// Initialize the search bar with both sources
+async function setupSearchControl() {
+    const trails = await fetchTrailNames();
+    const provider = new CustomSearchProvider(trails);
+
+    const searchControl = new GeoSearch.GeoSearchControl({
+        provider: provider
+    });
+
+    map.addControl(searchControl);
+}
+
 //******************************************************************
 //  Adjusts map size while constantly updating
 //******************************************************************

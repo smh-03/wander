@@ -4,33 +4,95 @@
 @implements IAsyncDisposable
 
 @*Creates a service for each type for sending requests to the backend*@
-@inject Wander.Client.APIs.WayService wayservice
-@inject Wander.Client.APIs.WaypointService waypointservice
-@inject Wander.Client.APIs.GeocodingService geocodingservice
+@inject Wander.Client.APIs.TrailSegmentService wayservice
+@inject Wander.Client.APIs.UserPointService waypointservice
 
-<h3>Map</h3>
-<div id="map"></div>
+<Layout Style="min-height: 100vh;">
+    <Sider Collapsible>
+        <Menu Theme="MenuTheme.Dark" DefaultSelectedKeys=@(new[]{"1"}) Mode="MenuMode.Inline">
+            @{
+                RenderFragment LoadMenu =
+                    @<span>
+                        <Icon Type="@IconType.Outline.Stock" />
+                        <span>Trail Loading</span>
+                    </span>;
+            }
+            <SubMenu Key="LoadOptions" TitleTemplate=LoadMenu>
+                <Slider TValue="double" DefaultValue="12" TooltipPlacement="Placement.Top" OnAfterChange="SetZoomThreshold" @bind-Value="_zoomThreshold" Min="1" Max="20"/>
+                <Button Ghost @onclick="ToggleLoadingTrails">Dynamic trail loading: @loadingSetting</Button>
+            </SubMenu>
+            @{
+                RenderFragment PlotMenu =
+                    @<span>
+                        <Icon Type="@IconType.Outline.Highlight" />
+                        <span>Plotting</span>
+                    </span>;
+            }
+            <SubMenu Key="PlotOptions" TitleTemplate=PlotMenu>
+                <Button Ghost @onclick="@(e => CallJSFunction("toggleClickToAddMarker"))">Toggle Marker Placement</Button>
+                <Button Ghost @onclick="@(e => CallJSFunction("togglePlotState"))">Toggle Plotting</Button>
+                <Button Ghost @onclick="@(e => CallJSFunction("clearPlotting"))">Clear Plotting</Button>
+            </SubMenu>
+            @{
+                RenderFragment PointMenu =
+                    @<span>
+                        <Icon Type="@IconType.Outline.Crown" />
+                        <span>Points</span>
+                    </span>;
+            }
+            <SubMenu Key="PointOptions" TitleTemplate=PointMenu>
+                <AntDesign.InputNumber Step="0.000001" @bind-Value="_latitude" Max="90" Min="-90"/>
+                <AntDesign.InputNumber Step="0.000001" @bind-Value="_longitude" Max="180" Min="-180"/>
+                <Button Ghost @onclick="LoadMapLocation">Locate</Button>
+                <Input @bind-Value="pointName" placeholder="Enter Point Name"/>
+                <Button Ghost @onclick="SubmitPoint">Submit Point</Button>
+                <Button Ghost @onclick="GetPoints">Load Points</Button>
+            </SubMenu>
+        </Menu>
+    </Sider>
+    <Layout Class="site-layout" >
+        <Header Class="site-layout-background" Style="padding: 0;" >
+            <Space Style="width: 93%">
+            </Space>
+            <Dropdown Trigger="@(new Trigger[] { Trigger.Click })">
+                <Overlay>
+                    <Form Model="@currentUser"
+                          OnFinish="OnFinish"
+                          OnFinishFailed="OnFinishFailed"
+                          LabelColSpan="8"
+                          WrapperColSpan="16"
+                          Style="background: #fbfbfb;">
+                        <FormItem Label="User Name">
+                            <Input @bind-Value="@context.Username" />
+                        </FormItem>
+                        <FormItem Label="Password">
+                            <InputPassword @bind-Value="@context.Password" />
+                        </FormItem>
+                        <FormItem Label="" WrapperColOffset="8" WrapperColSpan="16">
+                            <Checkbox @bind-Value="loggedIn">Remember me</Checkbox>
+                        </FormItem>
+                        <FormItem WrapperColOffset="8" WrapperColSpan="16">
+                            <Button Type="ButtonType.Primary" HtmlType="submit">
+                                Submit
+                            </Button>
+                        </FormItem>
+                    </Form>
+                </Overlay>
+                <Unbound>
+                    <Button RefBack=@context>Log In<Icon Type="@IconType.Outline.Down" /></Button>
+                </Unbound>
+            </Dropdown>
+        </Header>
+        <Content  >
+            @*Map isn't set here; check the JSInterops file.*@
+            <div id="map" style="width:100%; height:100%;"></div>
+        </Content>
+    </Layout>
+</Layout>
 
-<div style="margin-bottom: 10px;">
-    <label for="zoomThreshold">Set Zoom Threshold:</label>
-    <input id="zoomThreshold" type="number" @bind="_zoomThreshold" style="width: 80px; text-align: center;" min="1" max="20"/>
-    <button @onclick="SetZoomThreshold">Set</button>
-</div>
 
-<div>
-    <input @bind="_searchQuery" placeholder="Search location" @onkeyup="SearchEnterKeyEvent" />
-    <button @onclick="SearchLocation">Search</button>
-</div>
-<button @onclick="ToggleLoadingTrails">Dynamic trail loading: @loadingSetting</button>
-@* <button @onclick="AddAllTrails">Load Trails</button> *@
-<button @onclick="AddAllTrailsCrossing">Load Crossing Trails</button>
-
-<input id="latitude" type="number" step="0.000001" @bind="_latitude" style="width: 80px; text-align: center;" max="90" min="-90" @onkeyup="LocateEnterKeyEvent"/>
-<input id="longitude" type="number" step="0.000001" @bind="_longitude" style="width: 80px; text-align: center;" max="180" min="-180" @onkeyup="LocateEnterKeyEvent"/>
-<button @onclick="LoadMapLocation">Locate</button>
-<button @onclick="SubmitPoint">Submit Point</button>
-<button @onclick="GetPoints">Load Points</button>
-
-<button @onclick="@(e => CallJSFunction("toggleClickToAddMarker"))">Toggle Marker Placement</button>
-<button @onclick="@(e => CallJSFunction("togglePlotState"))">Toggle Plotting</button>
-<button @onclick="@(e => CallJSFunction("clearPlotting"))">Clear Plotting</button>
+<style>
+    .site-layout .site-layout-background {
+        background: #fff;
+    }
+</style>

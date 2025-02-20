@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+using Microsoft.Extensions.Logging.Abstractions;
 using Wander.Client;
 using Wander.Client.APIs;
 
@@ -19,9 +20,8 @@ namespace Wander.Client
             builder.Services.AddAntDesign();
             builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
             builder.Services.AddScoped<UserService>();
-            builder.Services.AddScoped<WayService>();
-            builder.Services.AddScoped<WaypointService>();
-            builder.Services.AddScoped<GeocodingService>();
+            builder.Services.AddScoped<TrailSegmentService>();
+            builder.Services.AddScoped<UserPointService>();
 
             // Configure authentication
             builder.Services.AddOidcAuthentication(options =>

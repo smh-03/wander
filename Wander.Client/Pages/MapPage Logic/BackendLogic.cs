@@ -30,7 +30,6 @@ namespace Wander.Client.Pages
                     var dotNetHelper = DotNetObjectReference.Create(this);
                     _result = await _module.InvokeAsync<string>("intialMapLoad", dotNetHelper);
                     await JSRuntime.InvokeVoidAsync("addMoveEndHandler", _objRef);
-                    await JSRuntime.InvokeVoidAsync("resizeMap"); //Resizes the map with each window change
                 }
             }
         }
@@ -56,7 +55,7 @@ namespace Wander.Client.Pages
             List<string> ways = new List<string>();
             foreach (var trail in _ways)
             {
-                ways.Add(BuildGeoJsonForWay(trail));
+                ways.Add(BuildGeoJsonForTrailSegment(trail));
             }
             await _module.InvokeAsync<string>("addLines", ways);
         }
@@ -69,14 +68,12 @@ namespace Wander.Client.Pages
             await InitMapIfNull();
 
             //Loop through every single point we received
-            foreach (var point in _points)
+            List<string> points = new List<string>();
+            foreach(var trail in _points)
             {
-                //Turn each GeoJson string into a feature collection
-                string str = BuildGeoJsonForWaypoint(point);
-
-                //Add it to the map
-                await _module.InvokeAsync<string>("addLines", str);
+                points.Add(BuildGeoJsonForUserPoint(trail));
             }
+            await _module.InvokeAsync<string>("addLines", points);
         }
 
         //*******************************************************************
@@ -130,15 +127,18 @@ namespace Wander.Client.Pages
 
         //*******************************************************************
         // Constructs a Feature Collection so that each way may be added to the map
-        public string BuildGeoJsonForWay(Way way)
+        public string BuildGeoJsonForTrailSegment(TrailSegment segment)
         {
             var feature = new GeoJsonFeature
             {
-                Geometry = JsonDocument.Parse(way._line).RootElement, // Assuming "Way" is GeoJSON string
+                Geometry = JsonDocument.Parse(segment.SegmentPath).RootElement,
                 Properties = new Dictionary<string, object>
-                {
-                    { "osm_id", way._id }
-                }
+        {
+            { "trailid", segment.TrailID },
+            { "segmentid", segment.SegmentID },
+            { "terrain", segment.Terrain ?? "" },
+            { "distance", segment.Distance }
+        }
             };
 
             var featureCollection = new GeoJsonFeatureCollection
@@ -151,19 +151,22 @@ namespace Wander.Client.Pages
             {
                 WriteIndented = false // Optionally set true for pretty-print
             });
+
             return serialized;
         }
 
         //*******************************************************************
         // Constructs a Feature Collection so that each point may be added to the map
-        public string BuildGeoJsonForWaypoint(Waypoint point)
+        public string BuildGeoJsonForUserPoint(UserPoint point)
         {
             var feature = new GeoJsonFeature
             {
-                Geometry = JsonDocument.Parse(point._point).RootElement,
+                Geometry = JsonDocument.Parse(point.Waypoint).RootElement,
                 Properties = new Dictionary<string, object>
                 {
-                    { "point_id", point._id }
+                    { "pointid", point.PointID },
+                    { "waypoint", point.Waypoint },
+                    { "pointname", point.PointName }
                 }
             };
 
