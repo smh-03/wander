@@ -68,14 +68,12 @@ namespace Wander.Client.Pages
             await InitMapIfNull();
 
             //Loop through every single point we received
-            foreach (var point in _points)
+            List<string> points = new List<string>();
+            foreach(var trail in _points)
             {
-                //Turn each GeoJson string into a feature collection
-                string str = BuildGeoJsonForUserPoint(point);
-
-                //Add it to the map
-                await _module.InvokeAsync<string>("addLines", str);
+                points.Add(BuildGeoJsonForUserPoint(trail));
             }
+            await _module.InvokeAsync<string>("addLines", points);
         }
 
         //*******************************************************************

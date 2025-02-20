@@ -30,7 +30,7 @@ namespace Wander.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<UserPoint>>> GetPoints()
         {
-            var points = await _context.UserPoints.FromSqlRaw("SELECT p.UserID, p.PointID, p.Waypoint, p.PointName FROM UserPoints as p;").ToListAsync();
+            var points = await _context.UserPoints.FromSqlRaw("SELECT p.UserID, p.PointID, ST_AsGeoJSON(ST_Transform(p.Waypoint, 4326)) as Waypoint, p.PointName FROM UserPoints as p;").ToListAsync();
 
             return Ok(points);
         }
