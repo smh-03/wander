@@ -12,13 +12,13 @@ namespace Wander.Shared.Models
     {
         [Key]
         [Column(Order = 1)]
-        public int _UserID { get; set; }
+        public int UserID { get; set; }
 
         [Key]
         [Column(Order = 2)]
-        public int _TrailID { get; set; }
+        public int TrailID { get; set; }
 
-        public User? _User { get; set; }
-        public Trail? _Trail { get; set; }
+        public User? User { get; set; }
+        public Trail? Trail { get; set; }
     }
 }

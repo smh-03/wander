@@ -32,7 +32,7 @@
     {
         if (textname != string.Empty && userPassword != string.Empty)
         { 
-            var user = new User { _UserID = 0, _Username = textname, _Password = userPassword, _Salt = "salt" };
+            var user = new User { UserID = 0, Username = textname, Password = userPassword, Salt = "salt" };
             returnCode = await userservice.RegisterUser(user);
             textname = string.Empty;
             userPassword = string.Empty;
@@ -43,7 +43,7 @@
     {
         if (textname != string.Empty && userPassword != string.Empty)
         {
-            returnCode = await userservice.LogInUser(new User { _UserID = 0, _Username = textname, _Password = userPassword, _Salt = "salt" });
+            returnCode = await userservice.LogInUser(new User { UserID = 0, Username = textname, Password = userPassword, Salt = "salt" });
             textname = string.Empty;
             userPassword = string.Empty;
         }

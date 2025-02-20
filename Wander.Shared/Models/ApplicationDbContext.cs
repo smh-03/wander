@@ -22,51 +22,51 @@ namespace Wander.Shared.Models
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<User>()
-            .HasIndex(u => u._Email)
+            .HasIndex(u => u.Email)
             .IsUnique();
 
             // Configure UserTrail (join table)
             modelBuilder.Entity<UserTrail>()
-                .HasKey(ut => new { ut._UserID, ut._TrailID });
+                .HasKey(ut => new { ut.UserID, ut.TrailID });
 
             modelBuilder.Entity<UserTrail>()
-                .HasOne(ut => ut._User)
+                .HasOne(ut => ut.User)
                 .WithMany(u => u.UserTrails)
-                .HasForeignKey(ut => ut._UserID)
+                .HasForeignKey(ut => ut.UserID)
                 .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<UserTrail>()
-                .HasOne(ut => ut._Trail)
+                .HasOne(ut => ut.Trail)
                 .WithMany(t => t.UserTrails)
-                .HasForeignKey(ut => ut._TrailID)
+                .HasForeignKey(ut => ut.TrailID)
                 .OnDelete(DeleteBehavior.Cascade);
 
             // Configure TrailSegment
             modelBuilder.Entity<TrailSegment>()
-                .HasKey(t => new { t._TrailID, t._SegmentID });
+                .HasKey(t => new { t.TrailID, t.SegmentID });
 
             modelBuilder.Entity<TrailSegment>()
-                .Property(t => t._SegmentID)
+                .Property(t => t.SegmentID)
                 .HasComputedColumnSql("nextval('get_segment_id')");
 
             modelBuilder.Entity<TrailSegment>()
-                .HasOne(t => t._Trail)
+                .HasOne(t => t.Trail)
                 .WithMany(t => t.Segments)
-                .HasForeignKey(t => t._TrailID)
+                .HasForeignKey(t => t.TrailID)
                 .OnDelete(DeleteBehavior.Cascade);
 
             // Configure UserPoint
             modelBuilder.Entity<UserPoint>()
-                .HasKey(p => new { p._UserID, p._PointID });
+                .HasKey(p => new { p.UserID, p.PointID });
 
             modelBuilder.Entity<UserPoint>()
-                .Property(p => p._PointID)
+                .Property(p => p.PointID)
                 .HasComputedColumnSql("nextval('get_user_point_id')");
 
             modelBuilder.Entity<UserPoint>()
                 .HasOne(p => p.User)
                 .WithMany(u => u.Points)
-                .HasForeignKey(p => p._UserID)
+                .HasForeignKey(p => p.UserID)
                 .OnDelete(DeleteBehavior.Cascade);
         }
 

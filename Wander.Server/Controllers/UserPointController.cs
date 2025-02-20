@@ -30,7 +30,7 @@ namespace Wander.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<UserPoint>>> GetPoints()
         {
-            var points = await _context.UserPoints.FromSqlRaw("SELECT p.point_id, p.point_way FROM temp_points as p LIMIT 10;").ToListAsync();
+            var points = await _context.UserPoints.FromSqlRaw("SELECT p.UserID, p.PointID, p.Waypoint, p.PointName FROM UserPoints as p;").ToListAsync();
 
             return Ok(points);
         }
@@ -58,7 +58,7 @@ namespace Wander.Server.Controllers
             _context.UserPoints.Add(newPoint);
             await _context.SaveChangesAsync();
 
-            return CreatedAtAction("GetPoint", new { id = newPoint._PointID }, newPoint);
+            return CreatedAtAction("GetPoint", new { id = newPoint.PointID }, newPoint);
         }
     }
 }

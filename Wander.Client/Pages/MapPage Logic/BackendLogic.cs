@@ -71,7 +71,7 @@ namespace Wander.Client.Pages
             foreach (var point in _points)
             {
                 //Turn each GeoJson string into a feature collection
-                string str = BuildGeoJsonForWaypoint(point);
+                string str = BuildGeoJsonForUserPoint(point);
 
                 //Add it to the map
                 await _module.InvokeAsync<string>("addLines", str);
@@ -133,13 +133,13 @@ namespace Wander.Client.Pages
         {
             var feature = new GeoJsonFeature
             {
-                Geometry = JsonDocument.Parse(segment._SegmentPath).RootElement,
+                Geometry = JsonDocument.Parse(segment.SegmentPath).RootElement,
                 Properties = new Dictionary<string, object>
         {
-            { "trailid", segment._TrailID },
-            { "segmentid", segment._SegmentID },
-            { "terrain", segment._Terrain ?? "" },
-            { "distance", segment._Distance }
+            { "trailid", segment.TrailID },
+            { "segmentid", segment.SegmentID },
+            { "terrain", segment.Terrain ?? "" },
+            { "distance", segment.Distance }
         }
             };
 
@@ -159,16 +159,16 @@ namespace Wander.Client.Pages
 
         //*******************************************************************
         // Constructs a Feature Collection so that each point may be added to the map
-        public string BuildGeoJsonForWaypoint(UserPoint point)
+        public string BuildGeoJsonForUserPoint(UserPoint point)
         {
             var feature = new GeoJsonFeature
             {
-                Geometry = JsonDocument.Parse(point._Waypoint).RootElement,
+                Geometry = JsonDocument.Parse(point.Waypoint).RootElement,
                 Properties = new Dictionary<string, object>
                 {
-                    { "pointid", point._PointID },
-                    { "waypoint", point._Waypoint },
-                    { "pointname", point._PointName }
+                    { "pointid", point.PointID },
+                    { "waypoint", point.Waypoint },
+                    { "pointname", point.PointName }
                 }
             };
 

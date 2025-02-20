@@ -43,13 +43,13 @@ namespace Wander.Server.Controllers
             if (!userByName.Any())
                 return Ok(-1);
 
-            string hashedProvidedPassword = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(password + userByName[0]._Salt)));
+            string hashedProvidedPassword = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(password + userByName[0].Salt)));
 
-            if (hashedProvidedPassword != userByName[0]._Password)
+            if (hashedProvidedPassword != userByName[0].Password)
                 return Ok(-2);
 
 
-            return Ok(userByName[0]._UserID);
+            return Ok(userByName[0].UserID);
         }
 
         //******************************************************************************
@@ -63,8 +63,8 @@ namespace Wander.Server.Controllers
         {
             var userByName = await _context.Users.FromSqlRaw(
                     "SELECT * " +
-                    "FROM users AS u " +
-                    "WHERE username='" + name + "';"
+                    "FROM Users AS u " +
+                    "WHERE u.Username='" + name + "';"
                 ).ToListAsync();
 
             if (userByName.Any())
@@ -92,22 +92,22 @@ namespace Wander.Server.Controllers
             string hashedPassword = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(password + salt)));
 
             userByName = await _context.Users.FromSqlRaw(
-                "INSERT INTO users " +
-                "VALUES(" +
-                    "nextval('iditerator'), '"
-                    + name + "', '" +
-                    hashedPassword + "', '" +
-                    salt +
-                "'); " +
+                "INSERT INTO Users " +
+                "VALUES(" + name 
+                        + "', '" 
+                        + hashedPassword 
+                        + "', '" 
+                        + salt 
+                        + "'); " +
                 "SELECT * " +
                     "FROM users AS u " +
-                    "WHERE username='" + name + "';"
+                    "WHERE u.Username='" + name + "';"
                 ).ToListAsync();
 
             if (!userByName.Any())
                 return Ok(-2);
 
-            return Ok(userByName[0]._UserID);
+            return Ok(userByName[0].UserID);
         }
     }
 }

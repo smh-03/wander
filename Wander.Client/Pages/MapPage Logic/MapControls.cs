@@ -37,7 +37,7 @@ namespace Wander.Client.Pages
 
         // The assigned value is simply the first row of the database, and is for testing purposes only.
         // TODO: change the value based on selection from map.
-        private TrailSegment _selectedWay = new TrailSegment { _SegmentID = 197761806 };
+        private TrailSegment _selectedWay = new TrailSegment { SegmentID = 197761806 };
 
         // Holds the list of 'Way' objects to be displayed on the map.
         private List<TrailSegment> _ways = new List<TrailSegment>();
@@ -71,7 +71,7 @@ namespace Wander.Client.Pages
         {
             await InitMapIfNull();
 
-            _ways = await wayservice.GetWaysCrossingAsync(_selectedWay._SegmentID);
+            _ways = await wayservice.GetWaysCrossingAsync(_selectedWay.SegmentID);
 
             await UploadWays();
         }
@@ -119,7 +119,7 @@ namespace Wander.Client.Pages
             // Create a new entity and add it to the DbSet
             var newPoint = new UserPoint
             {
-                _Waypoint = geoJson
+                Waypoint = geoJson
             };
 
             await waypointservice.PostPointAsync(newPoint);

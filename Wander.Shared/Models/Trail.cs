@@ -12,10 +12,10 @@ namespace Wander.Shared.Models
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int _TrailID { get; set; }
+        public int TrailID { get; set; }
 
-        public string? _TrailName { get; set; }
-        public double _TrailLength { get; set; }
+        public string? TrailName { get; set; }
+        public double TrailLength { get; set; }
 
         public ICollection<UserTrail> UserTrails { get; set; } = new List<UserTrail>();
         public ICollection<TrailSegment> Segments { get; set; } = new List<TrailSegment>();

@@ -20,15 +20,15 @@ namespace Wander.Shared.Models
     {
         [Key]
         [Column(Order = 1)]
-        public int _UserID { get; set; }
+        public int UserID { get; set; }
 
         [Key]
         [Column(Order = 2)]
         [DatabaseGenerated(DatabaseGeneratedOption.None)] 
-        public int _PointID { get; set; }
+        public int PointID { get; set; }
 
-        public string _Waypoint { get; set; } = null!;
-        public string? _PointName { get; set; }
+        public string Waypoint { get; set; } = null!;
+        public string? PointName { get; set; }
 
         // Navigation property
         public User? User { get; set; }

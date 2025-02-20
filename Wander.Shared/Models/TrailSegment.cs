@@ -15,20 +15,20 @@ namespace Wander.Shared.Models
     {
         [Key]
         [Column(Order = 1)]
-        public int _TrailID { get; set; }
+        public int TrailID { get; set; }
 
         [Key]
         [Column(Order = 2)]
         [DatabaseGenerated(DatabaseGeneratedOption.None)]
-        public int _SegmentID { get; set; }
+        public int SegmentID { get; set; }
 
-        public string? _Terrain { get; set; }
+        public string? Terrain { get; set; }
 
-        public double _Distance { get; set; }
+        public double Distance { get; set; }
 
-        public string? _SegmentPath { get; set; }
+        public string? SegmentPath { get; set; }
 
         //IYKYK
-        public Trail? _Trail { get; set; }
+        public Trail? Trail { get; set; }
     }
 }

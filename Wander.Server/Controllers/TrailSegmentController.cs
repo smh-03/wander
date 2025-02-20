@@ -29,9 +29,8 @@ namespace Wander.Server.Controllers
         public async Task<ActionResult<IEnumerable<TrailSegment>>> GetWays()
         {
             var ways = await _context.TrailSegments.FromSqlRaw(
-                "SELECT p.osm_id, ST_AsGeoJSON(ST_Transform(p.way,4326)) as way, p.name, p.surface " +
-                "FROM planet_osm_line as p " +
-                "LIMIT 100;"
+                "SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, ST_AsGeoJSON(ST_Transform(p.SegmentPath,4326)) as SegmentPath " +
+                "FROM planet_osm_line as p;"
                 ).ToListAsync();
 
             return Ok(ways);
@@ -48,9 +47,9 @@ namespace Wander.Server.Controllers
             string ne_lat)
         {
             var ways = await _context.TrailSegments.FromSqlRaw(
-                "SELECT p.osm_id, ST_AsGeoJSON(ST_Transform(p.way, 4326)) AS way, p.name, p.surface " +
-                "FROM planet_osm_line AS p " +
-                "WHERE p.way && ST_Transform(" +
+                "SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath " +
+                "FROM TrailSegments AS p " +
+                "WHERE p.SegmentPath && ST_Transform(" +
                 "    ST_MakeEnvelope(" +
                 sw_lng + ", " +
                 sw_lat + ", " +
@@ -58,7 +57,6 @@ namespace Wander.Server.Controllers
                 ne_lat + ", " +
                 "4326), 3857" +
                 ");"
-                //"LIMIT 100;"
                 ).ToListAsync();
 
             return Ok(ways);
@@ -71,18 +69,17 @@ namespace Wander.Server.Controllers
         public async Task<ActionResult<IEnumerable<TrailSegment>>> GetWaysCrossing(string wayId)
         {
             var ways = await _context.TrailSegments.FromSqlRaw(
-                "SELECT p.osm_id, ST_AsGeoJSON(ST_Transform(p.way, 4326)) AS way " +
-                "FROM planet_osm_line AS p " +
+                "SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath " +
+                "FROM TrailSegments AS p " +
                 "WHERE ST_Crosses(" +
-                    "ST_Transform(p.way, 4326), " +
+                    "ST_Transform(p.SegmentPath, 4326), " +
                     "ST_Transform(" +
-                        "(SELECT p.way " +
-                            "FROM planet_osm_line AS p " +
-                            "WHERE p.osm_id=" + wayId + "), " +
+                        "(SELECT p.SegmentPath " +
+                            "FROM TrailSegments AS p " +
+                            "WHERE p.SegmentID=" + wayId + "), " +
                         "4326" +
                     ")" +
-                ") " +
-                "LIMIT 100;"
+                ");"
                 ).ToListAsync();
 
             return Ok(ways);
@@ -111,7 +108,7 @@ namespace Wander.Server.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> PutWay(int id, TrailSegment way)
         {
-            if (id != way._TrailID)
+            if (id != way.TrailID)
             {
                 return BadRequest();
             }
@@ -147,7 +144,7 @@ namespace Wander.Server.Controllers
             _context.TrailSegments.Add(way);
             await _context.SaveChangesAsync();
 
-            return CreatedAtAction("GetWay", new { id = way._SegmentID }, way);
+            return CreatedAtAction("GetWay", new { id = way.SegmentID }, way);
         }
 
         //******************************************************************************
@@ -173,7 +170,7 @@ namespace Wander.Server.Controllers
         //Useful in the case of adding ways to databases
         private bool WayExists(int id)
         {
-            return _context.TrailSegments.Any(e => e._SegmentID == id);
+            return _context.TrailSegments.Any(e => e.SegmentID == id);
         }
 
     }

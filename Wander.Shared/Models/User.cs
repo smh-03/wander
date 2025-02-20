@@ -15,19 +15,19 @@ namespace Wander.Shared.Models
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int _UserID { get; set; }
+        public int UserID { get; set; }
 
         [Required]
-        public string _Username { get; set; } = null!;
+        public string Username { get; set; } = null!;
 
         [Required]
-        public string _Email { get; set; } = null!;
+        public string Email { get; set; } = null!;
 
         [Required]
-        public string _Password { get; set; } = null!;
+        public string Password { get; set; } = null!;
 
         [Required]
-        public string _Salt { get; set; } = null!;
+        public string Salt { get; set; } = null!;
 
         // Navigation properties
         public ICollection<UserTrail> UserTrails { get; set; } = new List<UserTrail>();
