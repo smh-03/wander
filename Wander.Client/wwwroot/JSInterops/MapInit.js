@@ -17,7 +17,6 @@ let baseMaps = null;
 let overlayMaps = null;
 let layerControl = null;
 
-let state = States.STATE_NORMAL;
 let has_data = false;
 let zoomThresh = 12;
 let isClickEnabled = false;
