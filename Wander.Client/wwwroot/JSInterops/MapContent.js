@@ -35,12 +35,11 @@ function generateTrailPopup(feature) {
     }
     console.log(feature.properties); // Add this to check the properties
 
+    let terrain = feature.properties.terrain || "Unknown Terrain";
+    let distance = feature.properties.distance || "Unknown Distance";
 
-    let name = feature.properties.name || "Unknown Trail";
-    let surface = feature.properties.surface || "Unknown Surface";
-
-    return `<b>Trail Name:</b> ${name}<br>
-            <b>Path Type:</b> ${surface}<br>`;
+    return `<b>Path Type:</b> ${terrain}<br>
+            <b>Path Distance:</b> ${distance}<br>`;
 }
 
 //******************************************************************
