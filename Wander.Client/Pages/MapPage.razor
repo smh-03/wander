@@ -19,7 +19,7 @@
             }
             <SubMenu Key="LoadOptions" TitleTemplate=LoadMenu>
                 <Slider TValue="double" DefaultValue="12" TooltipPlacement="Placement.Top" OnAfterChange="SetZoomThreshold" @bind-Value="_zoomThreshold" Min="1" Max="20"/>
-                <Button Ghost @onclick="ToggleLoadingTrails">Dynamic trail loading: @loadingSetting</Button>
+                <Button Ghost @onclick="ToggleLoadingTrails">Dynamic trail loading: @_loadingSetting</Button>
             </SubMenu>
             @{
                 RenderFragment PlotMenu =
