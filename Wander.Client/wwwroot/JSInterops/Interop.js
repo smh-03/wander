@@ -8,14 +8,12 @@ import { initialMapLoad } from './MapInit.js';
 
 import { addLines, setZoomThreshold } from './MapContent.js';
 
-//import { getMapBounds } from './MapUtil.js';
-
-//import { getMapLocation } from './MapSearchingMovement.js';
+import { getMapBounds, loadMapLocation } from './MapUtil.js';
 
 export {
     initialMapLoad,
     addLines,
-    //setZoomThreshold,
-    //getMapBounds,
-    //getMapLocation
+    setZoomThreshold,
+    getMapBounds,
+    loadMapLocation
 }
