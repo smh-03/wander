@@ -28,7 +28,7 @@ namespace Wander.Client.Pages
                 if (_module != null)
                 {
                     var dotNetHelper = DotNetObjectReference.Create(this);
-                    _result = await _module.InvokeAsync<string>("intialMapLoad", dotNetHelper);
+                    _result = await _module.InvokeAsync<string>("initialMapLoad", dotNetHelper);
                     await JSRuntime.InvokeVoidAsync("addMoveEndHandler", _objRef);
                 }
             }

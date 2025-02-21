@@ -233,13 +233,13 @@ function getRandomColor() {
 
 //******************************************************************
 // Add a marker at the clicked location
-function handleMapClick(e) {
-    // Get the latitude and longitude of the click event
-    const { lat, lng } = e.latlng;
+//function handleMapClick(e) {
+//    // Get the latitude and longitude of the click event
+//    const { lat, lng } = e.latlng;
 
-    L.marker([lat, lng]).addTo(markerGroup);
-    console.log(`Marker added at: ${lat}, ${lng}`);
-}
+//    L.marker([lat, lng]).addTo(markerGroup);
+//    console.log(`Marker added at: ${lat}, ${lng}`);
+//}
 
 //****************************************
 //  Splits a trail 
@@ -294,7 +294,7 @@ function splitTrail(layer, clickLatLng) {
 // #region export_functions
 //******************************************************************
 // Any functions involing the dotnet helper are set here
-export function intialMapLoad(dotNetHelper) {
+export function initialMapLoad(dotNetHelper) {
     mapAndLayerIntializations();
     mapControlIntializations();
     mapEventIntializations(dotNetHelper);
