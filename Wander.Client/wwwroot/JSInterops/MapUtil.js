@@ -3,8 +3,7 @@
  * 
  ******************************************************************/
 
-
-import { map } from './MapInit.js';
+import { map } from './MapGlobalVariables.js';
 
 //******************************************************************
 // Returns the current bounds of the map as a pair of coords

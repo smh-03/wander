@@ -6,11 +6,10 @@
  ***********************************************/
 
 import { CustomSearchProvider } from './JSClasses.js';
+import { map, geojsonGroup, previousLayerGroup, zoomThresh } from './MapGlobalVariables.js'
 
 // All global variables are reset on page load
-export let map = null;
-export let geojsonGroup = null;
-export let previousLayerGroup = null;
+
 let geojsonGroupBuffer = null;
 let markerGroup = null;
 let plotGroup = null;
@@ -19,7 +18,6 @@ let overlayMaps = null;
 let layerControl = null;
 
 let has_data = false;
-export let zoomThresh = 12;
 let isClickEnabled = false;
 
 let debounceTimeout;
@@ -168,19 +166,19 @@ function mapEventIntializations(dotNetHelper) {
             }
         }
     };
-
-    // Adds a function to window so it can be accessed globally.
-    // Helper is an object (a MapPage instance), so it can be remembered.
-    window.addMoveEndHandler = function (helper) {
-        map.dotNetHelper = helper;
-        map.on('moveend', loadOnStop);
-    }
-
-    // Ensures the map is loaded on page load
-    window.addEventListener('DOMContentLoaded', () => {
-        intialMapLoad();
-    });
 }
+
+// Adds a function to window so it can be accessed globally.
+// Helper is an object (a MapPage instance), so it can be remembered.
+window.addMoveEndHandler = function (helper) {
+    map.dotNetHelper = helper;
+    map.on('moveend', loadOnStop);
+}
+
+// Ensures the map is loaded on page load
+window.addEventListener('DOMContentLoaded', () => {
+    intialMapLoad();
+});
 
 //******************************************************************
 // Any functions involing the dotnet helper are set here
