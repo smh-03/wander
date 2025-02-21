@@ -292,15 +292,7 @@ function splitTrail(layer, clickLatLng) {
 
 // Contains all functions avaliable to the C# code
 // #region export_functions
-//******************************************************************
-// Any functions involing the dotnet helper are set here
-export function initialMapLoad(dotNetHelper) {
-    mapAndLayerIntializations();
-    mapControlIntializations();
-    mapEventIntializations(dotNetHelper);
 
-    return "loaded basemap";
-}
 
 //******************************************************************
 // Returns the current bounds of the map as a pair of coords

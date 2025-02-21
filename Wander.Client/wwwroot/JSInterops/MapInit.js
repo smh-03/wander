@@ -178,3 +178,13 @@ function mapEventIntializations(dotNetHelper) {
         intialMapLoad();
     });
 }
+
+//******************************************************************
+// Any functions involing the dotnet helper are set here
+export function initialMapLoad(dotNetHelper) {
+    mapAndLayerIntializations();
+    mapControlIntializations();
+    mapEventIntializations(dotNetHelper);
+
+    return "loaded basemap";
+}
