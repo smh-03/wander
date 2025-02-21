@@ -8,9 +8,9 @@
 import { CustomSearchProvider } from './JSClasses.js';
 
 // All global variables are reset on page load
-let map = null;
-let geojsonGroup = null;
-let previousLayerGroup = null;
+export let map = null;
+export let geojsonGroup = null;
+export let previousLayerGroup = null;
 let geojsonGroupBuffer = null;
 let markerGroup = null;
 let plotGroup = null;
@@ -19,7 +19,7 @@ let overlayMaps = null;
 let layerControl = null;
 
 let has_data = false;
-let zoomThresh = 12;
+export let zoomThresh = 12;
 let isClickEnabled = false;
 
 let debounceTimeout;

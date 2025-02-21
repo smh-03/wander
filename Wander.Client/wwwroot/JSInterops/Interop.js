@@ -6,7 +6,7 @@
 
 import { initialMapLoad } from './MapInit.js';
 
-//import { addLines, setZoomThreshold } from './MapContent.js';
+import { addLines, setZoomThreshold } from './MapContent.js';
 
 //import { getMapBounds } from './MapUtil.js';
 
@@ -14,7 +14,7 @@ import { initialMapLoad } from './MapInit.js';
 
 export {
     initialMapLoad,
-    //addLines,
+    addLines,
     //setZoomThreshold,
     //getMapBounds,
     //getMapLocation
