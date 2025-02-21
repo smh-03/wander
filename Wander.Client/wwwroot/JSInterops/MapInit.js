@@ -38,7 +38,8 @@ function mapAndLayerIntializations() {
     mapVars.map = L.map('map', {
         center: [42.9446, -122.1090],
         zoom: 12,
-        layers: [osm, mapVars.geojsonGroup, mapVars.geojsonGroupBuffer, mapVars.markerGroup]
+        layers: [osm, mapVars.geojsonGroup, mapVars.geojsonGroupBuffer, mapVars.markerGroup],
+        pmIgnore: false
     });
 
     // Setup layer controls
@@ -81,7 +82,13 @@ function mapControlIntializations() {
         onRemove: function (map) { }
     });
 
-new L.Control.zoomValue().addTo(mapVars.map);
+    new L.Control.zoomValue().addTo(mapVars.map);
+
+    mapVars.map.pm.addControls({
+        position: 'topleft',
+        drawCircleMarker: false,
+        rotateMode: false
+    });
 
     //RevealOSM starts here
     const revealControl = new L.Control.RevealOSM({
