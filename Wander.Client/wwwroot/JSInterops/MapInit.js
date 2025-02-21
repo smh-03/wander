@@ -7,7 +7,7 @@
 
 import { mapVars } from './MapGlobalVariables.js';
 import { setupSearchControl } from './MapSearchAndMovement.js';
-import { loadOnStop } from './MapContent.js';
+import { loadOnStop, showLayer, hideLayer } from './MapContent.js';
 
 // All global variables are reset on page load
 
@@ -127,7 +127,6 @@ function mapEventIntializations(dotNetHelper) {
         // Invoke the function in MapPage to update the coordinates
         dotNetHelper.invokeMethodAsync('ReceiveCoordinates', e.latlng.lat, e.latlng.lng);
     });
-
 
     // Sets window events
     // Document events can be set here, but won't run on page changebacks

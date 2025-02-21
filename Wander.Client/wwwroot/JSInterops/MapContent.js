@@ -87,7 +87,7 @@ export function addLines(data) {
                     let popup = L.popup()
                         .setLatLng(e.latlng)
                         .setContent(popupContent)
-                        .openOn(map);
+                        .openOn(mapVars.map);
                 });
 
                 layer.on('mouseout', function () {
