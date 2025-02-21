@@ -4,10 +4,12 @@
  * 
  */
 
+import { mapVars } from './MapGlobalVariables.js'
+import { CustomSearchProvider } from './JSClasses.js';
 
 //******************************************************************
 // Initialize the search bar with both sources
-async function setupSearchControl() {
+export async function setupSearchControl() {
     const trails = await fetchTrailNames();
     const provider = new CustomSearchProvider(trails);
 
@@ -15,7 +17,7 @@ async function setupSearchControl() {
         provider: provider
     });
 
-    map.addControl(searchControl);
+    mapVars.map.addControl(searchControl);
 }
 
 //******************************************************************
@@ -28,6 +30,6 @@ async function fetchTrailNames() {
 //******************************************************************
 // Gets the coordinates from user input and sets map location to that area
 export function loadMapLocation(latitude, longitude) {
-    map.setView({ lat: latitude, lon: longitude }, 12);
+    mapVars.map.setView({ lat: latitude, lon: longitude }, 12);
     return "loaded basemap location";
 }

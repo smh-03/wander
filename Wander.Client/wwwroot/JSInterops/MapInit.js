@@ -5,26 +5,11 @@
  * 
  ***********************************************/
 
-import { CustomSearchProvider } from './JSClasses.js';
-import { map, geojsonGroup, previousLayerGroup, zoomThresh } from './MapGlobalVariables.js'
+import { mapVars } from './MapGlobalVariables.js';
+import { setupSearchControl } from './MapSearchAndMovement.js';
+import { loadOnStop } from './MapContent.js';
 
 // All global variables are reset on page load
-
-let geojsonGroupBuffer = null;
-let markerGroup = null;
-let plotGroup = null;
-let baseMaps = null;
-let overlayMaps = null;
-let layerControl = null;
-
-let has_data = false;
-let isClickEnabled = false;
-
-let debounceTimeout;
-const timeoutMilliseconds = 300;
-let routeCoords = [];
-let marker = null;
-let polyline = null;
 
 //**************************************************************************
 // Sets all layers, events, and controls, as well as the map itself
@@ -33,12 +18,11 @@ let polyline = null;
 function mapAndLayerIntializations() {
 
     // Initialize layer groups first
-    geojsonGroup = L.layerGroup();
-    previousLayerGroup = L.layerGroup();
-    geojsonGroup.addLayer(previousLayerGroup);
-    geojsonGroupBuffer = L.layerGroup();
-    markerGroup = L.layerGroup();
-    plotGroup = L.layerGroup();
+    mapVars.geojsonGroup = L.layerGroup();
+    mapVars.previousLayerGroup = L.layerGroup();
+    mapVars.geojsonGroup.addLayer(mapVars.previousLayerGroup);
+    mapVars.geojsonGroupBuffer = L.layerGroup();
+    mapVars.markerGroup = L.layerGroup();
 
     const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
@@ -51,25 +35,24 @@ function mapAndLayerIntializations() {
     });
 
     // Initialize map with layers
-    map = L.map('map', {
+    mapVars.map = L.map('map', {
         center: [42.9446, -122.1090],
         zoom: 12,
-        layers: [osm, geojsonGroup, geojsonGroupBuffer, markerGroup, plotGroup]
+        layers: [osm, mapVars.geojsonGroup, mapVars.geojsonGroupBuffer, mapVars.markerGroup]
     });
 
     // Setup layer controls
-    baseMaps = {
+    mapVars.baseMaps = {
         "OpenStreetMap": osm,
         "OpenTopoMap": openTopoMap
     };
 
-    overlayMaps = {
-        "Trails": geojsonGroup,
-        "Markers": markerGroup,
-        "Plotted Routes": plotGroup
+    mapVars.overlayMaps = {
+        "Trails": mapVars.geojsonGroup,
+        "Markers": mapVars.markerGroup,
     };
 
-    return map;
+    return mapVars.map;
 }
 
 //*********************************************************
@@ -77,10 +60,10 @@ function mapAndLayerIntializations() {
 //  relative to the whole page, not the map.
 function mapControlIntializations() {
 
-    if (!map) return;
+    if (!mapVars.map) return;
 
     // Add layer control
-    L.control.layers(baseMaps, overlayMaps, { position: 'bottomleft' }).addTo(map);
+    L.control.layers(mapVars.baseMaps, mapVars.overlayMaps, { position: 'bottomleft' }).addTo(mapVars.map);
 
     // Add zoom display control
     L.Control.zoomValue = L.Control.extend({
@@ -89,16 +72,16 @@ function mapControlIntializations() {
             zoomDisplay.style.backgroundColor = 'rgba(255, 255, 255, 0.8)';
             zoomDisplay.style.padding = '5px';
             zoomDisplay.style.borderRadius = '4px';
-            zoomDisplay.textContent = `Zoom Level: ${map.getZoom()}`;
+            zoomDisplay.textContent = `Zoom Level: ${mapVars.map.getZoom()}`;
             map.on('zoom', () => {
-                zoomDisplay.textContent = `Zoom Level: ${map.getZoom()}`;
+                zoomDisplay.textContent = `Zoom Level: ${mapVars.map.getZoom()}`;
             });
             return zoomDisplay;
         },
         onRemove: function (map) { }
     });
 
-    new L.Control.zoomValue().addTo(map);
+new L.Control.zoomValue().addTo(mapVars.map);
 
     //RevealOSM starts here
     const revealControl = new L.Control.RevealOSM({
@@ -106,7 +89,7 @@ function mapControlIntializations() {
         option1: "value",     // Replace with actual options if needed
     });
 
-    revealControl.addTo(map);
+    revealControl.addTo(mapVars.map);
 
     //Set up the custom search bar
     setupSearchControl();
@@ -117,11 +100,11 @@ function mapControlIntializations() {
 function mapEventIntializations(dotNetHelper) {
 
     //zoom event triggers any time the zoom is changed at all
-    map.on('zoom', function () {
+    mapVars.map.on('zoom', function () {
         //Only if we have displayed lines on the map
         if (has_data) {
             //If we zoom out too far hide the trail lines
-            if (map.getZoom() < zoomThresh) {
+            if (mapVars.map.getZoom() < zoomThresh) {
                 hideLayer();
             }
             //If we are not zoomed out enough or we zoomed back in display the lines
@@ -130,7 +113,7 @@ function mapEventIntializations(dotNetHelper) {
             }
         }
     });
-    map.on('geosearch/showlocation', function (event) {
+    mapVars.map.on('geosearch/showlocation', function (event) {
         if (event.location.isCustom) {
             console.log("Selected a custom trail:", event.location.label);
         } else {
@@ -139,7 +122,7 @@ function mapEventIntializations(dotNetHelper) {
     });
 
     // The click event. Take a wild guess
-    map.on('click', function (e) {
+    mapVars.map.on('click', function (e) {
         // Get the longitude and latitude of the clicked point
         // Invoke the function in MapPage to update the coordinates
         dotNetHelper.invokeMethodAsync('ReceiveCoordinates', e.latlng.lat, e.latlng.lng);
@@ -149,20 +132,20 @@ function mapEventIntializations(dotNetHelper) {
     // Sets window events
     // Document events can be set here, but won't run on page changebacks
     window.panToLocation = (lat, lon) => {
-        if (map) {
-            const currentCenter = map.getCenter();
+        if (mapVars.map) {
+            const currentCenter = mapVars.map.getCenter();
 
             const distance = getDistance(currentCenter.lat, currentCenter.lng, lat, lon);
 
             if (distance < 50) {
                 // Very close: Pan slowly
-                map.flyTo([lat, lon], 13, { duration: 2.5 });
+                mapVars.map.flyTo([lat, lon], 13, { duration: 2.5 });
             } else if (distance < 200) {
                 // Medium distance: Pan quicker
-                map.flyTo([lat, lon], 13, { duration: 1.5 });
+                mapVars.map.flyTo([lat, lon], 13, { duration: 1.5 });
             } else {
                 // Far distance: Snap immediately
-                map.setView([lat, lon], 13);
+                mapVars.map.setView([lat, lon], 13);
             }
         }
     };
@@ -171,8 +154,8 @@ function mapEventIntializations(dotNetHelper) {
 // Adds a function to window so it can be accessed globally.
 // Helper is an object (a MapPage instance), so it can be remembered.
 window.addMoveEndHandler = function (helper) {
-    map.dotNetHelper = helper;
-    map.on('moveend', loadOnStop);
+    mapVars.map.dotNetHelper = helper;
+    mapVars.map.on('moveend', loadOnStop);
 }
 
 // Ensures the map is loaded on page load

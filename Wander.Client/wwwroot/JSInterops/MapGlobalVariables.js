@@ -3,7 +3,21 @@
  * circular includes
  */
 
-export let map = null;
-export let geojsonGroup = null;
-export let previousLayerGroup = null;
-export let zoomThresh = 12;
+export const mapVars = {
+    map: null,
+    geojsonGroup: null,
+    previousLayerGroup: null,
+    zoomThresh: 12,
+    geojsonGroupBuffer: null,
+    markerGroup: null,
+    plotGroup: null,
+    baseMaps: null,
+    overlayMaps: null,
+    layerControl: null,
+    has_data: false,
+    isClickEnabled: false,
+    debounceTimeout: null,
+    timeoutMilliseconds: 300,
+    marker: null,
+    polyline: null
+};

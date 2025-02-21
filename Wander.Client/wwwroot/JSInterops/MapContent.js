@@ -3,7 +3,7 @@
  * 
  *******************************************************/
 
-import { map, zoomThresh, geojsonGroup, previousLayerGroup } from './MapGlobalVariables.js';
+import { mapVars } from './MapGlobalVariables.js';
 
 //******************************************************************
 // Sets the current zoom level threshold for the map
@@ -14,7 +14,7 @@ export function setZoomThreshold(threshold) {
 //******************************************************************
 // Removes the trails layer completly from the map
 export function hideLayer() {
-    if (geojsonGroup && map.hasLayer(geojsonGroup)) {
+    if (geojsonGroup && mapVars.map.hasLayer(geojsonGroup)) {
         map.removeLayer(geojsonGroup);
     }
 }
@@ -22,8 +22,8 @@ export function hideLayer() {
 //******************************************************************
 // Adds the layer back to the map
 export function showLayer() {
-    if (geojsonGroup && !map.hasLayer(geojsonGroup)) {
-        map.addLayer(geojsonGroup);
+    if (geojsonGroup && !mapVars.map.hasLayer(geojsonGroup)) {
+        mapVars.map.addLayer(geojsonGroup);
     }
 }
 
@@ -45,12 +45,12 @@ function generateTrailPopup(feature) {
 
 //******************************************************************
 // Invokes UploadDataBounded() in blazor c# code
-function loadOnStop() {
-    if (map.getZoom() >= zoomThresh) {
+export function loadOnStop() {
+    if (mapVars.map.getZoom() >= zoomThresh) {
         clearTimeout(debounceTimeout);
 
         debounceTimeout = setTimeout(() => {
-            map.dotNetHelper.invokeMethodAsync('AddAllTrailsBounded');
+            mapVars.map.dotNetHelper.invokeMethodAsync('AddAllTrailsBounded');
         }, timeoutMilliseconds)
     }
 }
@@ -62,7 +62,7 @@ export function addLines(data) {
     console.log("in add lines");
 
     //  Initialization check
-    if (!map || !geojsonGroup) {
+    if (!mapVars.map || !geojsonGroup) {
         console.error("Map or geojsonGroup is not initialized. Call intialMapLoad() first.");
         return "Map not initialized";
     }
@@ -92,7 +92,7 @@ export function addLines(data) {
                 });
 
                 layer.on('mouseout', function () {
-                    map.closePopup();
+                    mapVars.map.closePopup();
                 });
             },
             // random color
