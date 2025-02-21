@@ -29,5 +29,6 @@ namespace Wander.Server.Controllers
 
             return Ok(trailNames);
         }
+
     }
 }
