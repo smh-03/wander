@@ -102,7 +102,7 @@ function mapEventIntializations(dotNetHelper) {
     //zoom event triggers any time the zoom is changed at all
     mapVars.map.on('zoom', function () {
         //Only if we have displayed lines on the map
-        if (has_data) {
+        if (mapVars.has_data) {
             //If we zoom out too far hide the trail lines
             if (mapVars.map.getZoom() < zoomThresh) {
                 hideLayer();
