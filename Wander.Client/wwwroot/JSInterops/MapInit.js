@@ -104,7 +104,7 @@ function mapEventIntializations(dotNetHelper) {
         //Only if we have displayed lines on the map
         if (mapVars.has_data) {
             //If we zoom out too far hide the trail lines
-            if (mapVars.map.getZoom() < zoomThresh) {
+            if (mapVars.map.getZoom() < mapVars.zoomThresh) {
                 hideLayer();
             }
             //If we are not zoomed out enough or we zoomed back in display the lines

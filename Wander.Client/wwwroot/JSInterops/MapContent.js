@@ -94,11 +94,7 @@ export function addLines(data) {
                 layer.on('mouseout', function () {
                     mapVars.map.closePopup();
                 });
-            }//,
-            // random color
-            //style: function (feature) {
-            //    return { color: getRandomColor(), weight: 3 };
-            //}
+            }
         });
 
         newLayerGroup.addLayer(trail2);
@@ -114,10 +110,6 @@ export function addLines(data) {
         mapVars.previousLayerGroup = newLayerGroup;
         console.log("removed old stuff");
     }, 100);
-
-    //if (popup_data != null) {
-    //    layer.bindPopup(popup_data);
-    //}
 
     mapVars.has_data = true;
 
