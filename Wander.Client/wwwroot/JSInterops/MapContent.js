@@ -94,11 +94,11 @@ export function addLines(data) {
                 layer.on('mouseout', function () {
                     mapVars.map.closePopup();
                 });
-            },
+            }//,
             // random color
-            style: function (feature) {
-                return { color: getRandomColor(), weight: 3 };
-            }
+            //style: function (feature) {
+            //    return { color: getRandomColor(), weight: 3 };
+            //}
         });
 
         newLayerGroup.addLayer(trail2);
