@@ -74,6 +74,17 @@ export function addLines(data) {
 
         //  Set trail
         let trail2 = L.geoJSON(geojson_data, {
+
+            style: function (feature) {
+                return {
+                    //color: "#1E3A8A",  // Darker blue outline
+                    weight: 1,         // Outline thickness
+                    opacity: 1,        // Outline opacity
+                    fillColor: "#60A5FA", // Light blue fill
+                    fillOpacity: 0.7   // Adjust fill transparency
+                };
+            },
+
             //  splitting functionality
             onEachFeature: function (feature, layer) {
                 // console.log(feature.properties);
