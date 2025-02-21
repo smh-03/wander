@@ -5,6 +5,7 @@
  * 
  ***********************************************/
 
+import { CustomSearchProvider } from './JSClasses.js';
 
 // All global variables are reset on page load
 let map = null;
