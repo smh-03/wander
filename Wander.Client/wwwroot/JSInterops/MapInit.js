@@ -147,6 +147,9 @@ function mapEventIntializations(dotNetHelper) {
         dotNetHelper.invokeMethodAsync('ReceiveCoordinates', e.latlng.lat, e.latlng.lng);
     });
 
+
+    // Sets window events
+    // Document events can be set here, but won't run on page changebacks
     window.panToLocation = (lat, lon) => {
         if (map) {
             const currentCenter = map.getCenter();
