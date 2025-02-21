@@ -190,3 +190,23 @@ export function initialMapLoad(dotNetHelper) {
 
     return "loaded basemap";
 }
+
+//******************************************************************
+// Initialize the search bar with both sources
+async function setupSearchControl() {
+    const trails = await fetchTrailNames();
+    const provider = new CustomSearchProvider(trails);
+
+    const searchControl = new GeoSearch.GeoSearchControl({
+        provider: provider
+    });
+
+    map.addControl(searchControl);
+}
+
+//******************************************************************
+//Gets the trail names from the database
+async function fetchTrailNames() {
+    const response = await fetch("/api/trail/names");
+    return response.ok ? await response.json() : [];
+}
