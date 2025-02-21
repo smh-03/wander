@@ -8,8 +8,8 @@ import { map } from './MapGlobalVariables.js';
 //******************************************************************
 // Returns the current bounds of the map as a pair of coords
 export function getMapBounds() {
-    if (map) {
-        const bounds = map.getBounds();
+    if (mapVars.map) {
+        const bounds = mapVars.map.getBounds();
         return {
             southWest: { lat: bounds.getSouthWest().lat, lng: bounds.getSouthWest().lng },
             northEast: { lat: bounds.getNorthEast().lat, lng: bounds.getNorthEast().lng },
