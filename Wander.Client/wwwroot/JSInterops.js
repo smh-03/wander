@@ -143,6 +143,40 @@ function mapEventIntializations(dotNetHelper) {
         // Invoke the function in MapPage to update the coordinates
         dotNetHelper.invokeMethodAsync('ReceiveCoordinates', e.latlng.lat, e.latlng.lng);
     });
+
+    window.panToLocation = (lat, lon) => {
+        if (map) {
+            const currentCenter = map.getCenter();
+
+            const distance = getDistance(currentCenter.lat, currentCenter.lng, lat, lon);
+
+            if (distance < 50) {
+                // Very close: Pan slowly
+                map.flyTo([lat, lon], 13, { duration: 2.5 });
+            } else if (distance < 200) {
+                // Medium distance: Pan quicker
+                map.flyTo([lat, lon], 13, { duration: 1.5 });
+            } else {
+                // Far distance: Snap immediately
+                map.setView([lat, lon], 13);
+            }
+        }
+    };
+
+    //******************************************************************
+    // Adds a function to window so it can be accessed globally.
+    // Helper is an object (a MapPage instance), so it can be remembered.
+    window.addMoveEndHandler = function (helper) {
+        map.dotNetHelper = helper;
+        map.on('moveend', loadOnStop);
+    }
+
+    //******************************************************************
+    // Ensures the map is loaded on page load
+    window.addEventListener('DOMContentLoaded', () => {
+        intialMapLoad();
+    });
+    // #endregion
 }
 // #endregion
 
@@ -151,39 +185,7 @@ function mapEventIntializations(dotNetHelper) {
 // #region window_events
 //******************************************************************
 // Handles map moves. Speed and travel behavior is determined by distance
-window.panToLocation = (lat, lon) => {
-    if (map) {
-        const currentCenter = map.getCenter();
 
-        const distance = getDistance(currentCenter.lat, currentCenter.lng, lat, lon);
-
-        if (distance < 50) {
-            // Very close: Pan slowly
-            map.flyTo([lat, lon], 13, { duration: 2.5 });
-        } else if (distance < 200) {
-            // Medium distance: Pan quicker
-            map.flyTo([lat, lon], 13, { duration: 1.5 });
-        } else {
-            // Far distance: Snap immediately
-            map.setView([lat, lon], 13);
-        }
-    }
-};
-
-//******************************************************************
-// Adds a function to window so it can be accessed globally.
-// Helper is an object (a MapPage instance), so it can be remembered.
-window.addMoveEndHandler = function (helper) {
-    map.dotNetHelper = helper;
-    map.on('moveend', loadOnStop);
-}
-
-//******************************************************************
-// Ensures the map is loaded on page load
-window.addEventListener('DOMContentLoaded', () => {
-    intialMapLoad();
-});
-// #endregion
 
 // #region map_functions
 //******************************************************************
