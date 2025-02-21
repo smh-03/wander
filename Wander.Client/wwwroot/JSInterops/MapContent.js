@@ -3,9 +3,7 @@
  * 
  *******************************************************/
 
-
-
-
+import { map, zoomThresh, geojsonGroup, previousLayerGroup } from 'MapInit.js';
 
 //******************************************************************
 // Sets the current zoom level threshold for the map

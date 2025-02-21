@@ -5,6 +5,8 @@
  ************************************************/
 
 import { CustomSearchProvider } from './JSClasses.js';
+import { map } from 'MapInit.js';
+
 
 //******************************************************************
 // Gets the coordinates from user input and sets map location to that area

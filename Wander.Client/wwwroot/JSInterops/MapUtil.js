@@ -3,6 +3,9 @@
  * 
  ******************************************************************/
 
+
+import { map } from 'MapInit.js';
+
 //******************************************************************
 // Returns the current bounds of the map as a pair of coords
 export function getMapBounds() {
