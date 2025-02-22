@@ -74,6 +74,7 @@ export function addLines(data) {
 
         //  Set trail
         let outerTrail = L.geoJSON(geojson_data, {
+            pmIgnore: true,
             style: {
                 color: "#1E3A8A",  // Dark blue border
                 weight: 6,
@@ -83,6 +84,7 @@ export function addLines(data) {
 
         // Create the inner line
         let innerTrail = L.geoJSON(geojson_data, {
+            pmIgnore: true,
             style: {
                 color: "#60A5FA",  //    Light blue center
                 weight: 4,
@@ -101,8 +103,7 @@ export function addLines(data) {
                 layer.on('mouseout', function () {
                     mapVars.map.closePopup();
                 });
-            }
-
+            },
         });
 
         newLayerGroup.addLayer(innerTrail);

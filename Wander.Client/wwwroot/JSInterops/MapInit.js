@@ -88,7 +88,7 @@ function mapControlIntializations() {
         position: 'topleft',
         drawCircleMarker: false,
         rotateMode: false,
-        oneBlock: true
+        oneBlock: true,
     });
 
     mapVars.map.pm.Toolbar.createCustomControl({
@@ -104,6 +104,10 @@ function mapControlIntializations() {
             });
         },
     });
+
+    mapVars.map.pm.setPathOptions({
+        color: 'red'
+    })
 
     //RevealOSM starts here
     const revealControl = new L.Control.RevealOSM({
