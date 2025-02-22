@@ -83,11 +83,6 @@ export function addLines(data) {
 
             //  splitting functionality
             onEachFeature: function (feature, layer) {
-                // console.log(feature.properties);
-                layer.on('click', function (e) {
-                    splitTrail(layer, e.latlng);
-                });
-
                 // display trail info
                 layer.on('mouseover', function (e) {
                     let popupContent = generateTrailPopup(feature);
