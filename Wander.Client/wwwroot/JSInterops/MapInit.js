@@ -94,13 +94,13 @@ function mapControlIntializations() {
     mapVars.map.pm.Toolbar.createCustomControl({
         name: "eraseAll",
         block: "custom",
-        className: "leaflet-pm-icon-delete", // Use an existing icon class or define your own
+        className: "leaflet-pm-icon-delete",
         title: "Erase All Drawings",
+        toggle: false,
         onClick: () => {
-            mapVars.map.eachLayer((layer) => {
-                if (layer.pm && layer.pm.enabled()) {
-                    mapVars.map.removeLayer(layer);
-                }
+            const drawnLayers = mapVars.map.pm.getGeomanDrawLayers();
+            drawnLayers.forEach(layer => {
+                mapVars.map.removeLayer(layer);
             });
         },
     });
