@@ -108,7 +108,7 @@ export function addLines(data) {
         });
 
         newLayerGroup.addLayer(innerTrail);
-        newLayerGroup.addLayer(outerTrail);
+        newLayerGroup.almostOver.addLayer(outerTrail);
     });
 
     mapVars.geojsonGroup.addLayer(newLayerGroup);
