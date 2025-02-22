@@ -95,17 +95,22 @@ export function addLines(data) {
         mapVars.map.almostOver.addLayer(innerTrail);
 
         //  Add popups
+        let activePopup = null;
         mapVars.map.on('almost:over', function (e) {
+            if (activePopup) return;
             let feature = e.layer.feature;
             let popupContent = generateTrailPopup(feature);
-            let popup = L.popup()
+            activePopup = L.popup()
                 .setLatLng(e.latlng)
                 .setContent(popupContent)
                 .openOn(mapVars.map);
         });
 
         mapVars.map.on('almost:out', function (e) {
-            mapVars.map.closePopup();
+            if (activePopup) {
+                mapVars.map.closePopup();
+                activePopup = null;
+            }
         });
     });
 
