@@ -73,16 +73,12 @@ export function addLines(data) {
         let geojson_data = JSON.parse(String(trail));
 
         //  Set trail
-        let trail2 = L.geoJSON(geojson_data, {
+        let outerTrail = L.geoJSON(geojson_data, {
 
-            style: function (feature) {
-                return {
-                    //color: "#1E3A8A",  // Darker blue outline
-                    weight: 1,         // Outline thickness
-                    opacity: 1,        // Outline opacity
-                    fillColor: "#60A5FA", // Light blue fill
-                    fillOpacity: 0.7   // Adjust fill transparency
-                };
+            style: {
+                color: "#1E3A8A",  // Dark blue border
+                weight: 6,
+                opacity: 1
             },
 
             //  splitting functionality
@@ -107,7 +103,17 @@ export function addLines(data) {
             }
         });
 
-        newLayerGroup.addLayer(trail2);
+        // Create the inner line
+        let innerTrail = L.geoJSON(geojson_data, {
+            style: {
+                color: "#60A5FA",  //    Light blue center
+                weight: 3,
+                opacity: 1
+            }
+        });
+
+        newLayerGroup.addLayer(innerTrail);
+        newLayerGroup.addLayer(outerTrail);
     });
 
     mapVars.geojsonGroup.addLayer(newLayerGroup);
