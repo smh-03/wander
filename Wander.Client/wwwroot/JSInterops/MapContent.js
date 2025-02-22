@@ -85,33 +85,29 @@ export function addLines(data) {
         let innerTrail = L.geoJSON(geojson_data, {
             style: {
                 color: "#60A5FA",  //    Light blue center
-                weight: 3,
+                weight: 4,
                 opacity: 1
+            },
+            onEachFeature: function (feature, layer) {
+                // display trail info
+                layer.on('mouseover', function (e) {
+                    let popupContent = generateTrailPopup(feature);
+                    let popup = L.popup()
+                        .setLatLng(e.latlng)
+                        .setContent(popupContent)
+                        .openOn(mapVars.map);
+                });
+
+                layer.on('mouseout', function () {
+                    mapVars.map.closePopup();
+                });
             }
+
         });
 
         newLayerGroup.addLayer(innerTrail);
         newLayerGroup.addLayer(outerTrail);
-        mapVars.map.almostOver.addLayer(innerTrail);
-
-        //  Add popups
-        let activePopup = null;
-        mapVars.map.on('almost:over', function (e) {
-            if (activePopup) return;
-            let feature = e.layer.feature;
-            let popupContent = generateTrailPopup(feature);
-            activePopup = L.popup()
-                .setLatLng(e.latlng)
-                .setContent(popupContent)
-                .openOn(mapVars.map);
-        });
-
-        mapVars.map.on('almost:out', function (e) {
-            if (activePopup) {
-                mapVars.map.closePopup();
-                activePopup = null;
-            }
-        });
+        //mapVars.map.almostOver.addLayer(innerTrail);
     });
 
     mapVars.geojsonGroup.addLayer(newLayerGroup);
