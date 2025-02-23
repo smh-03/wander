@@ -107,7 +107,7 @@ export function addLines(data) {
                     if (mapVars.isAddLinesToPlottingEnabled) {
                         const duplicate = L.polyline(e.target.getLatLngs(), {
                             color: 'red',
-                            pmIgnore: true
+                            //pmIgnore: true
                         });
                         mapVars.plottingLayer.addLayer(duplicate);
                     }
@@ -121,6 +121,10 @@ export function addLines(data) {
     });
 
     mapVars.geojsonGroup.addLayer(newLayerGroup);
+    //mapVars.geojsonGroup.moveToBack();
+    //mapVars.geojsonGroup.setZIndex(1);
+    //mapVars.plottingLayer.setZIndex(1000);
+    //mapVars.plottingLayer.moveToFront();
 
     // Timeout allows time for new trails to load in before old trails are removed
     setTimeout(() => {

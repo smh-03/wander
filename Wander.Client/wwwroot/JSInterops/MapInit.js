@@ -102,10 +102,7 @@ function mapControlIntializations() {
         title: "Erase All Drawings",
         toggle: false,
         onClick: () => {
-            const drawnLayers = mapVars.map.pm.getGeomanDrawLayers();
-            drawnLayers.forEach(layer => {
-                mapVars.map.removeLayer(layer);
-            });
+            mapVars.plottingLayer.clearLayers();
         },
     });
 
