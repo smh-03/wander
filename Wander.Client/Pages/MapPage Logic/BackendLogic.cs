@@ -28,7 +28,7 @@ namespace Wander.Client.Pages
                 if (_module != null)
                 {
                     var dotNetHelper = DotNetObjectReference.Create(this);
-                    _result = await _module.InvokeAsync<string>("intialMapLoad", dotNetHelper);
+                    _result = await _module.InvokeAsync<string>("initialMapLoad", dotNetHelper);
                     await JSRuntime.InvokeVoidAsync("addMoveEndHandler", _objRef);
                 }
             }
@@ -41,7 +41,7 @@ namespace Wander.Client.Pages
             //if map is null, intialize it
             if (_module == null)
             {
-                _module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops.js?v=1.0");
+                _module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops/Interop.js?v=1.0");
             }
         }
 

@@ -1,0 +1,116 @@
+﻿/********************************************************
+ * Functions for manipulating content on the map
+ * 
+ *******************************************************/
+
+import { mapVars } from './MapGlobalVariables.js';
+
+//******************************************************************
+// Sets the current zoom level threshold for the map
+export function setZoomThreshold(threshold) {
+    mapVars.zoomThresh = threshold;
+}
+
+//******************************************************************
+// Removes the trails layer completly from the map
+export function hideLayer() {
+    if (mapVars.geojsonGroup && mapVars.map.hasLayer(mapVars.geojsonGroup)) {
+        mapVars.map.removeLayer(mapVars.geojsonGroup);
+    }
+}
+
+//******************************************************************
+// Adds the layer back to the map
+export function showLayer() {
+    if (mapVars.geojsonGroup && !mapVars.map.hasLayer(mapVars.geojsonGroup)) {
+        mapVars.map.addLayer(mapVars.geojsonGroup);
+    }
+}
+
+//****************************************
+// generates info popup
+function generateTrailPopup(feature) {
+    if (!feature.properties) {
+        return "no data available";
+    }
+    console.log(feature.properties); // Add this to check the properties
+
+    let terrain = feature.properties.terrain || "Unknown Terrain";
+    let distance = feature.properties.distance || "Unknown Distance";
+
+    return `<b>Path Type:</b> ${terrain}<br>
+            <b>Path Distance:</b> ${distance}<br>`;
+}
+
+//******************************************************************
+// Invokes UploadDataBounded() in blazor c# code
+export function loadOnStop() {
+    if (mapVars.map.getZoom() >= mapVars.zoomThresh) {
+        clearTimeout(mapVars.debounceTimeout);
+
+        mapVars.debounceTimeout = setTimeout(() => {
+            mapVars.map.dotNetHelper.invokeMethodAsync('AddAllTrailsBounded');
+        }, mapVars.timeoutMilliseconds)
+    }
+}
+
+//******************************************************************
+//  Adds lines contained in 'data' to the map
+export function addLines(data) {
+
+    console.log("in add lines");
+
+    //  Initialization check
+    if (!mapVars.map || !mapVars.geojsonGroup) {
+        console.error("Map or geojsonGroup is not initialized. Call intialMapLoad() first.");
+        return "Map not initialized";
+    }
+
+    let newLayerGroup = L.layerGroup();
+
+    //  go through data
+    data.forEach(trail => {
+        let geojson_data = JSON.parse(String(trail));
+
+        //  Set trail
+        let trail2 = L.geoJSON(geojson_data, {
+            //  splitting functionality
+            onEachFeature: function (feature, layer) {
+                // console.log(feature.properties);
+                layer.on('click', function (e) {
+                    splitTrail(layer, e.latlng);
+                });
+
+                // display trail info
+                layer.on('mouseover', function (e) {
+                    let popupContent = generateTrailPopup(feature);
+                    let popup = L.popup()
+                        .setLatLng(e.latlng)
+                        .setContent(popupContent)
+                        .openOn(mapVars.map);
+                });
+
+                layer.on('mouseout', function () {
+                    mapVars.map.closePopup();
+                });
+            }
+        });
+
+        newLayerGroup.addLayer(trail2);
+    });
+
+    mapVars.geojsonGroup.addLayer(newLayerGroup);
+
+    // Timeout allows time for new trails to load in before old trails are removed
+    setTimeout(() => {
+        if (mapVars.previousLayerGroup) {
+            mapVars.geojsonGroup.removeLayer(mapVars.previousLayerGroup);
+        }
+        mapVars.previousLayerGroup = newLayerGroup;
+        console.log("removed old stuff");
+    }, 100);
+
+    mapVars.has_data = true;
+
+    return "loaded data";
+}
