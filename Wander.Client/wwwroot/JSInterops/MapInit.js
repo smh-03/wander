@@ -1,4 +1,4 @@
-﻿/************************************************
+/************************************************
  * Map initializations 
  * 
  * Event setting
@@ -81,7 +81,7 @@ function mapControlIntializations() {
         onRemove: function (map) { }
     });
 
-new L.Control.zoomValue().addTo(mapVars.map);
+    new L.Control.zoomValue().addTo(mapVars.map);
 
     //RevealOSM starts here
     const revealControl = new L.Control.RevealOSM({
