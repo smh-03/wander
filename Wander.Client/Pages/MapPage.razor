@@ -7,7 +7,7 @@
 @inject Wander.Client.APIs.TrailSegmentService wayservice
 @inject Wander.Client.APIs.UserPointService waypointservice
 
-<Layout Style="min-height: 100vh;">
+<Layout Class="overall-layout">
     <Sider Collapsible>
         <Menu Theme="MenuTheme.Dark" DefaultSelectedKeys=@(new[]{"1"}) Mode="MenuMode.Inline">
             @{
@@ -18,7 +18,14 @@
                     </span>;
             }
             <SubMenu Key="LoadOptions" TitleTemplate=LoadMenu>
-                <Slider TValue="double" DefaultValue="12" TooltipPlacement="Placement.Top" OnAfterChange="SetZoomThreshold" @bind-Value="_zoomThreshold" Min="1" Max="20"/>
+                <Slider 
+                    TValue="double" 
+                    DefaultValue="12" 
+                    TooltipPlacement="Placement.Top" 
+                    OnAfterChange="SetZoomThreshold" 
+                    @bind-Value="_zoomThreshold" 
+                    Min="1" Max="20"
+                />
                 <Button Ghost @onclick="ToggleLoadingTrails">Dynamic trail loading: @loadingSetting</Button>
             </SubMenu>
             @{
@@ -50,18 +57,19 @@
             </SubMenu>
         </Menu>
     </Sider>
-    <Layout Class="site-layout" >
-        <Header Class="site-layout-background" Style="padding: 0;" >
+    <Layout Class="content-layout" >
+        <Header Class="header-layout" >
             <Space Style="width: 93%">
             </Space>
             <Dropdown Trigger="@(new Trigger[] { Trigger.Click })">
                 <Overlay>
-                    <Form Model="@currentUser"
-                          OnFinish="OnFinish"
-                          OnFinishFailed="OnFinishFailed"
-                          LabelColSpan="8"
-                          WrapperColSpan="16"
-                          Style="background: #fbfbfb;">
+                    <Form
+                        Class="login-form"
+                        Model="@currentUser"
+                        OnFinish="OnFinish"
+                        OnFinishFailed="OnFinishFailed"
+                        LabelColSpan="8"
+                        WrapperColSpan="16">
                         <FormItem Label="User Name">
                             <Input @bind-Value="@context.Username" />
                         </FormItem>
@@ -85,14 +93,32 @@
         </Header>
         <Content  >
             @*Map isn't set here; check the JSInterops file.*@
-            <div id="map" style="width:100%; height:100%;"></div>
+            <div id="map"/>
         </Content>
     </Layout>
 </Layout>
 
 
 <style>
-    .site-layout .site-layout-background {
+    .overall-layout {
+        min-height: 100vh;
+    }
+
+    .content-layout{
         background: #fff;
+    }
+
+    .header-layout {
+        padding: 0;
+        background: #fff;
+    }
+
+    .login-form {
+        background: #fbfbfb;
+    }
+
+    #map {
+        width:100%;
+        height:100%;
     }
 </style>
