@@ -23,6 +23,7 @@ function mapAndLayerIntializations() {
     mapVars.geojsonGroup.addLayer(mapVars.previousLayerGroup);
     mapVars.geojsonGroupBuffer = L.layerGroup();
     mapVars.markerGroup = L.layerGroup();
+    mapVars.plottingLayer = L.layerGroup();
 
     const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
@@ -38,7 +39,7 @@ function mapAndLayerIntializations() {
     mapVars.map = L.map('map', {
         center: [42.9446, -122.1090],
         zoom: 12,
-        layers: [osm, mapVars.geojsonGroup, mapVars.geojsonGroupBuffer, mapVars.markerGroup],
+        layers: [osm, mapVars.geojsonGroup, mapVars.geojsonGroupBuffer, mapVars.markerGroup, mapVars.plottingLayer],
         pmIgnore: false
     });
 
@@ -51,6 +52,7 @@ function mapAndLayerIntializations() {
     mapVars.overlayMaps = {
         "Trails": mapVars.geojsonGroup,
         "Markers": mapVars.markerGroup,
+        "Plotting": mapVars.plottingLayer,
     };
 
     return mapVars.map;
@@ -91,6 +93,8 @@ function mapControlIntializations() {
         oneBlock: true,
     });
 
+    mapVars.map.pm.setGlobalOptions({ layerGroup: mapVars.plottingLayer });
+
     mapVars.map.pm.Toolbar.createCustomControl({
         name: "eraseAll",
         block: "custom",
@@ -102,6 +106,16 @@ function mapControlIntializations() {
             drawnLayers.forEach(layer => {
                 mapVars.map.removeLayer(layer);
             });
+        },
+    });
+
+    mapVars.map.pm.Toolbar.createCustomControl({
+        name: "addExistingTrails",
+        block: "custom",
+        className: "leaflet-pm-icon-delete",
+        title: "Add Existing Trails to Plot",
+        onClick: () => {
+            mapVars.isAddLinesToPlottingEnabled = !mapVars.isAddLinesToPlottingEnabled;
         },
     });
 

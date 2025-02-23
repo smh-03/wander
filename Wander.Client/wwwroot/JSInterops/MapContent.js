@@ -103,6 +103,15 @@ export function addLines(data) {
                 layer.on('mouseout', function () {
                     mapVars.map.closePopup();
                 });
+                layer.on('click', function (e) {
+                    if (mapVars.isAddLinesToPlottingEnabled) {
+                        const duplicate = L.polyline(e.target.getLatLngs(), {
+                            color: 'red',
+                            pmIgnore: true
+                        });
+                        mapVars.plottingLayer.addLayer(duplicate);
+                    }
+                });
             },
         });
 
