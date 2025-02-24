@@ -22,29 +22,34 @@ namespace Wander.Client.Pages
 
         //******************************************************************
         // Triggers when login form is submitted
-        private async void OnFinishLogIn(EditContext editContext)
+        private async void OnFinishLogIn()
         {
-            returnCode = await userservice.LogInUser(currentUser);
+            currentUser.UserID = await userservice.LogInUser(currentUser);
 
-            if (returnCode == -1)
+            if (currentUser.UserID == -1)
                 logInForm?.SetValidationMessages("Username", ["User not found."]);
-            else if (returnCode == -2)
+            else if (currentUser.UserID == -2)
                 logInForm?.SetValidationMessages("Password", ["Incorrect Password."]);
             else
             {
                 loggedIn = true;
                 StateHasChanged();
+
+                if (stayLoggedIn)
+                {
+                    await localStorage.SetItemAsync("storedUser", currentUser);
+                }
             }
         }
 
         //******************************************************************
         // Triggers if login form doesnt submit properly
         // Currently not handled
-        private async void OnFinishFailedLogIn(EditContext editContext)
+        private async void OnFinishFailedLogIn()
         {
         }
 
-        private async void OnFinishRegister(EditContext editContext)
+        private async void OnFinishRegister()
         {
             if(confirmPassword != currentUser.Password)
             {
@@ -52,11 +57,11 @@ namespace Wander.Client.Pages
                 return;
             }
 
-            returnCode = await userservice.RegisterUser(currentUser);
+            currentUser.UserID = await userservice.RegisterUser(currentUser);
 
-            if (returnCode == -1)
+            if (currentUser.UserID == -1)
                 registerForm?.SetValidationMessages("Username", ["User already exists."]);
-            else if (returnCode == -2)
+            else if (currentUser.UserID == -2)
                 registerForm?.SetValidationMessages("Password", ["Error creating account."]);
             else
             {
@@ -66,10 +71,20 @@ namespace Wander.Client.Pages
         }
 
         //******************************************************************
+        // Triggers if register form doesnt submit properly
+        // Currently not handled
+        private async void OnFinishFailedRegister()
+        {
+        }
+
+        //******************************************************************
         // Triggers if login form doesnt submit properly
         // Currently not handled
-        private async void OnFinishFailedRegister(EditContext editContext)
+        private async void OnLogOut()
         {
+            loggedIn = false;
+
+            await localStorage.SetItemAsync<User>("storedUser", null);
         }
     }
 }

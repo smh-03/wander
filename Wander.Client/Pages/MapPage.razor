@@ -2,6 +2,8 @@
 @*IJSRuntime allows for running javascript methods through a module*@
 @inject IJSRuntime JSRuntime
 @implements IAsyncDisposable
+@*Stores variables in the cache*@
+@inject Blazored.LocalStorage.ILocalStorageService localStorage
 
 @*Creates a service for each type for sending requests to the backend*@
 @inject Wander.Client.APIs.TrailSegmentService wayservice
@@ -132,7 +134,7 @@
             @if(loggedIn)
             {
                 <text>Hello @currentUser.Username  </text>
-                <Button OnClick="@(e => loggedIn = false)">Log Out</Button>
+                <Button OnClick="OnLogOut">Log Out</Button>
             }
         </Header>
         <Content  >
