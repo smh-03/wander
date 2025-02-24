@@ -117,14 +117,11 @@ export function addLines(data) {
 
         newLayerGroup.addLayer(innerTrail);
         newLayerGroup.addLayer(outerTrail);
-        //mapVars.map.almostOver.addLayer(innerTrail);
     });
 
+    
+
     mapVars.geojsonGroup.addLayer(newLayerGroup);
-    //mapVars.geojsonGroup.moveToBack();
-    //mapVars.geojsonGroup.setZIndex(1);
-    //mapVars.plottingLayer.setZIndex(1000);
-    //mapVars.plottingLayer.moveToFront();
 
     // Timeout allows time for new trails to load in before old trails are removed
     setTimeout(() => {
@@ -136,6 +133,9 @@ export function addLines(data) {
     }, 100);
 
     mapVars.has_data = true;
+
+    mapVars.map.removeLayer(mapVars.plottingLayer);
+    mapVars.map.addLayer(mapVars.plottingLayer);
 
     return "loaded data";
 }
