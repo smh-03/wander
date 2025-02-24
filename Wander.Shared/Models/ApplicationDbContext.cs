@@ -21,9 +21,6 @@ namespace Wander.Shared.Models
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.Entity<User>()
-            .HasIndex(u => u.Email)
-            .IsUnique();
 
             // Configure UserTrail (join table)
             modelBuilder.Entity<UserTrail>()
