@@ -14,6 +14,9 @@ namespace Wander.Client.Pages
     // Or from other MapPage methods
     public partial class MapPage
     {
+        // A list of already uploaded ways, to prevent repeats
+        SortedSet<int> alreadyUploadedWays = new SortedSet<int>();
+
         //******************************************************************
         // Initializes the map whenever the page is accessed.
         protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -55,7 +58,11 @@ namespace Wander.Client.Pages
             List<string> ways = new List<string>();
             foreach (var trail in _ways)
             {
-                ways.Add(BuildGeoJsonForTrailSegment(trail));
+                if(!alreadyUploadedWays.Contains(trail.TrailID))
+                {
+                    ways.Add(BuildGeoJsonForTrailSegment(trail));
+                    alreadyUploadedWays.Add(trail.TrailID);
+                }
             }
             await _module.InvokeAsync<string>("addLines", ways);
         }

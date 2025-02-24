@@ -102,13 +102,13 @@ export function addLines(data) {
     mapVars.geojsonGroup.addLayer(newLayerGroup);
 
     // Timeout allows time for new trails to load in before old trails are removed
-    setTimeout(() => {
-        if (mapVars.previousLayerGroup) {
-            mapVars.geojsonGroup.removeLayer(mapVars.previousLayerGroup);
-        }
-        mapVars.previousLayerGroup = newLayerGroup;
-        console.log("removed old stuff");
-    }, 100);
+    //setTimeout(() => {
+    //    if (mapVars.previousLayerGroup) {
+    //        mapVars.geojsonGroup.removeLayer(mapVars.previousLayerGroup);
+    //    }
+    //    mapVars.previousLayerGroup = newLayerGroup;
+    //    console.log("removed old stuff");
+    //}, 100);
 
     mapVars.has_data = true;
 
