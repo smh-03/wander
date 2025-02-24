@@ -48,7 +48,7 @@ namespace Wander.Client.Pages
         {
             if(confirmPassword != currentUser.Password)
             {
-                confirmPasswordField?.SetValidationMessage("Password", ["Passwords do not match."]);
+                registerForm?.SetValidationMessages("Password", ["Passwords do not match."]);
                 return;
             }
 

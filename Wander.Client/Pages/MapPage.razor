@@ -45,9 +45,13 @@
                 <AntDesign.InputNumber Step="0.000001" @bind-Value="_latitude" Max="90" Min="-90"/>
                 <AntDesign.InputNumber Step="0.000001" @bind-Value="_longitude" Max="180" Min="-180"/>
                 <Button Ghost @onclick="LoadMapLocation">Locate</Button>
-                <Input @bind-Value="pointName" placeholder="Enter Point Name"/>
-                <Button Ghost @onclick="SubmitPoint">Submit Point</Button>
-                <Button Ghost @onclick="GetPoints">Load Points</Button>
+                
+                @if (loggedIn)
+                {
+                    <Input @bind-Value="pointName" placeholder="Enter Point Name"/>
+                    <Button Ghost @onclick="SubmitPoint">Submit Point</Button>
+                    <Button Ghost @onclick="GetPoints">Load Points</Button>
+                }
             </SubMenu>
         </Menu>
     </Sider>
