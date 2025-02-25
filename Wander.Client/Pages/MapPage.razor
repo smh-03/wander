@@ -62,8 +62,8 @@
             </SubMenu>
         </Menu>
     </Sider>
-    <Layout Class="content-layout" >
-        <Header Class="site-layout-background" Style="padding: 0;" >
+    <Layout Class="content-layout">
+        <Header Class="header-layout">
             @if (!loggedIn)
             {
                 <Dropdown Trigger="@(new Trigger[] { Trigger.Click })">
@@ -156,7 +156,7 @@
         min-height: 100vh;
     }
 
-    .content-layout{
+    .content-layout {
         background: #fff;
     }
 
@@ -165,7 +165,11 @@
         background: #fff;
     }
 
-    .login-form .register-form{
+    .login-form {
+        background: #fbfbfb;
+    }
+
+    .register-form {
         background: #fbfbfb;
     }
 
