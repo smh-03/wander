@@ -135,9 +135,12 @@
                     }
                 </Overlay>
                 <Unbound>
-                    <Button RefBack=@context>Log In<Icon Type="@IconType.Outline.Down" /></Button>
-                </Unbound>
+                    <div class="right-align">
+                          <Button RefBack=@context>Log In <Icon Type="@IconType.Outline.Down" /></Button>
+                    </div>
+                 </Unbound>
             </Dropdown>
+
             }
             @if(loggedIn)
             {
@@ -179,4 +182,10 @@
         width:100%;
         height:100%;
     }
+
+    .right-align {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+}
 </style>
