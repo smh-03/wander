@@ -10,6 +10,8 @@ using Npgsql;
 using Wander.Shared.Models;
 using NetTopologySuite.Geometries;
 
+#nullable disable
+
 namespace Wander.Server.Controllers
 {
     [Route("api/[controller]")]

@@ -11,14 +11,12 @@ namespace Wander.Client.Pages
     public partial class MapPage
     {
         private User currentUser = new User();
-        [Required]
-        string confirmPassword = "";
+        [Required] string confirmPassword = "";
         private bool loggedIn = false;
         private bool stayLoggedIn = true;
         private bool registering = false;
-        Form<User> logInForm;
-        Form<User> registerForm;
-        private int returnCode = -1;
+        Form<User>? logInForm;
+        Form<User>? registerForm;
 
         //******************************************************************
         // Triggers when login form is submitted
@@ -45,7 +43,7 @@ namespace Wander.Client.Pages
         //******************************************************************
         // Triggers if login form doesnt submit properly
         // Currently not handled
-        private async void OnFinishFailedLogIn()
+        private void OnFinishFailedLogIn()
         {
         }
 
@@ -73,7 +71,7 @@ namespace Wander.Client.Pages
         //******************************************************************
         // Triggers if register form doesnt submit properly
         // Currently not handled
-        private async void OnFinishFailedRegister()
+        private void OnFinishFailedRegister()
         {
         }
 
@@ -84,7 +82,7 @@ namespace Wander.Client.Pages
         {
             loggedIn = false;
 
-            await localStorage.SetItemAsync<User>("storedUser", null);
+            await localStorage.SetItemAsync<User>("storedUser", null!);
         }
     }
 }

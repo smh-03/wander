@@ -1,6 +1,8 @@
 ﻿using Microsoft.JSInterop;
 using Wander.Client.Classes;
 
+#nullable disable
+
 namespace Wander.Client.Pages
 {
     // Functions here should be called from within the JSInterops file
