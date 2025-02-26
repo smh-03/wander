@@ -9,6 +9,16 @@
 @inject Wander.Client.APIs.TrailSegmentService wayservice
 @inject Wander.Client.APIs.UserPointService waypointservice
 @inject Wander.Client.APIs.UserService userservice
+@inject IJSRuntime _jsRuntime
+
+
+@inject GpsService GpsService
+
+<h3>GPS Tracker</h3>
+<p>Latitude: @_latitude</p>
+<p>Longitude: @_longitude</p>
+<button @onclick="StartTracking">Start Tracking</button>
+<button @onclick="StopTracking">Stop Tracking</button>
 
 <Layout Class="overall-layout">
     <Sider Collapsible>

@@ -23,6 +23,7 @@ namespace Wander.Client
             builder.Services.AddScoped<UserService>();
             builder.Services.AddScoped<TrailSegmentService>();
             builder.Services.AddScoped<UserPointService>();
+            builder.Services.AddSingleton<GpsService>();
             builder.Services.AddBlazoredLocalStorage();
 
             // Configure authentication

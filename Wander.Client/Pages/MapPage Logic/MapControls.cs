@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Components.Web;
 using System.Windows.Input;
 using Wander.Client.Layout;
 using System.Xml.Linq;
+
 namespace Wander.Client.Pages
 {
     //Functions here should directly relate to some html element on the map
@@ -35,6 +36,8 @@ namespace Wander.Client.Pages
         private string loadingSetting => _loadingOnStop ? "On" : "Off";
 
         private string pointName = "";
+
+        private DotNetObjectReference<MapPage>? _dotNetObjectRef;
 
         // Holds the list of 'Way' objects to be displayed on the map.
         private List<TrailSegment> _ways = new List<TrailSegment>();
@@ -131,5 +134,48 @@ namespace Wander.Client.Pages
                 await LoadMapLocation();
             }
         }
+        protected override async Task OnInitializedAsync()
+        {
+            // Initialize the GPS service
+            await GpsService.InitializeAsync();
+
+            // Subscribe to the location update event
+            GpsService.OnLocationUpdated += UpdateLocation;
+
+            // Create the DotNetObjectReference
+            _dotNetObjectRef = DotNetObjectReference.Create(this);
+
+            // Initialize dotNetHelper in JS
+            await _jsRuntime.InvokeVoidAsync("initializeDotNetHelper", _dotNetObjectRef);
+        }
+
+
+        private async Task StartTracking()
+        {
+            await GpsService.StartTrackingAsync();
+        }
+
+        private async Task StopTracking()
+        {
+            await GpsService.StopTrackingAsync();
+        }
+
+        private async void UpdateLocation(double lat, double lon)
+        {
+            _latitude = lat;
+            _longitude = lon;
+
+            await InitMapIfNull();
+
+            // Update the marker on the map
+            await _module.InvokeVoidAsync("updateMarker", _latitude, _longitude);
+
+            // Call JavaScript function to pan the map to the user's location
+            await _module.InvokeVoidAsync("panToLocation", _latitude, _longitude);
+
+            StateHasChanged();
+        }
+
+
     }
 }

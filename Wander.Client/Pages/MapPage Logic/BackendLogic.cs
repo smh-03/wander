@@ -21,6 +21,7 @@ namespace Wander.Client.Pages
             if (firstRender)
             {
                 _objRef = DotNetObjectReference.Create(this);
+                await JSRuntime.InvokeVoidAsync("initializeDotNetHelper", DotNetObjectReference.Create(this));
 
                 // Loads the map JS module and calls the 'intialMapLoad' function.
                 await InitMapIfNull();
