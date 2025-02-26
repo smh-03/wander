@@ -138,11 +138,19 @@ namespace Wander.Server.Controllers
         // POST: api/Ways
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         // Adds a new way to the database and returns the created way with its ID.
-        [HttpPost]
-        public async Task<ActionResult<User>> PostWay(TrailSegment way)
+        [HttpPost("{trail}/{way}/{user}")]
+        public async Task<ActionResult<User>> PostNewTrail(Trail trail, TrailSegment way, User user)
         {
-            _context.TrailSegments.Add(way);
-            await _context.SaveChangesAsync();
+            var trailid = _context.Database.ExecuteSqlRaw(@"INSERT INTO Trails (TrailName, TrailLength)
+                                                VALUES ('{0}', {1}) RETURNING TrailID;", trail.TrailName, way.Distance);
+
+            _context.Database.ExecuteSqlRaw(@"INSERT INTO UserTrails (UserID, TrailID)
+                                                VALUES ({0}, {1});", user.UserID, trailid);
+
+            _context.Database.ExecuteSqlRaw(@"INSERT INTO TrailSegments (TrailID, Terrain, Distance, SegmentPath)
+                                                VALUES ({0}, '{1}', ST_Length(ST_Transform(ST_GeomFromGeoJSON({2}), 4326)), 
+                                                ST_SetSRID(ST_GeomFromGeoJSON({2}), 4326));", 
+                                                trailid, way.Terrain, way.SegmentPath);
 
             return CreatedAtAction("GetWay", new { id = way.SegmentID }, way);
         }

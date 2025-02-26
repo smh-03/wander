@@ -6,6 +6,7 @@
 @*Creates a service for each type for sending requests to the backend*@
 @inject Wander.Client.APIs.TrailSegmentService wayservice
 @inject Wander.Client.APIs.UserPointService waypointservice
+@inject Wander.Client.APIs.TrailSegmentService trailsegmentservice;
 
 <Layout Style="min-height: 100vh;">
     <Sider Collapsible>
@@ -32,6 +33,9 @@
                 <Button Ghost @onclick="@(e => CallJSFunction("toggleClickToAddMarker"))">Toggle Marker Placement</Button>
                 <Button Ghost @onclick="@(e => CallJSFunction("togglePlotState"))">Toggle Plotting</Button>
                 <Button Ghost @onclick="@(e => CallJSFunction("clearPlotting"))">Clear Plotting</Button>
+                <Input @bind-Value="trailName" placeholder="Enter Trail Name"/>
+                <Button Ghost @onclick="SubmitTrail">Submit Trail</Button>
+
             </SubMenu>
             @{
                 RenderFragment PointMenu =
