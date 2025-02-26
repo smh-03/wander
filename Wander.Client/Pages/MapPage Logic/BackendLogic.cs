@@ -208,4 +208,12 @@ namespace Wander.Client.Pages
             _loadingOnStop = !_loadingOnStop;
         }
     }
+
+    //Data Transfer Object to send data to server as one paramter for trail submission
+    public class TrailRequest
+    {
+        public Trail trail { get; set; }
+        public TrailSegment way { get; set; }
+        public User user { get; set; }
+    }
 }

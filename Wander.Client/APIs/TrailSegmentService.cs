@@ -10,6 +10,7 @@ using Wander.Client.Classes;
 using NetTopologySuite.Geometries;
 using NetTopologySuite.IO;
 using System.Collections;
+using Wander.Client.Pages;
 
 namespace Wander.Client.APIs
 {
@@ -57,9 +58,15 @@ namespace Wander.Client.APIs
 
         //*******************************************************************
         // Sends a POST request to add a new way to the API.
-        public async Task AddWayAsync(Trail trail, TrailSegment way, User user)
+        public async Task AddWayAsync(Trail _trail, TrailSegment _way, User _user)
         {
-            await _httpClient.PostAsJsonAsync("api/trailsegment/{trail}/{way}/{user}", new { });
+            TrailRequest request = new TrailRequest
+            {
+                trail = _trail,
+                way = _way,
+                user = _user
+            };
+            await _httpClient.PostAsJsonAsync("api/trailsegment/{request}", new { });
         }
 
         //*******************************************************************

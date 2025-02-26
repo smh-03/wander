@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using Wander.Client.Pages;
 using Wander.Shared.Models;
 
 namespace Wander.Server.Controllers
@@ -138,21 +139,21 @@ namespace Wander.Server.Controllers
         // POST: api/Ways
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         // Adds a new way to the database and returns the created way with its ID.
-        [HttpPost("{trail}/{way}/{user}")]
-        public async Task<ActionResult<User>> PostNewTrail(Trail trail, TrailSegment way, User user)
+        [HttpPost("{request}")]
+        public async Task<ActionResult<User>> PostNewTrail(TrailRequest request)
         {
             var trailid = _context.Database.ExecuteSqlRaw(@"INSERT INTO Trails (TrailName, TrailLength)
-                                                VALUES ('{0}', {1}) RETURNING TrailID;", trail.TrailName, way.Distance);
+                                                VALUES ('{0}', {1}) RETURNING TrailID;", request.trail.TrailName, request.way.Distance);
 
             _context.Database.ExecuteSqlRaw(@"INSERT INTO UserTrails (UserID, TrailID)
-                                                VALUES ({0}, {1});", user.UserID, trailid);
+                                                VALUES ({0}, {1});", request.user.UserID, trailid);
 
             _context.Database.ExecuteSqlRaw(@"INSERT INTO TrailSegments (TrailID, Terrain, Distance, SegmentPath)
                                                 VALUES ({0}, '{1}', ST_Length(ST_Transform(ST_GeomFromGeoJSON({2}), 4326)), 
                                                 ST_SetSRID(ST_GeomFromGeoJSON({2}), 4326));", 
-                                                trailid, way.Terrain, way.SegmentPath);
+                                                trailid, request.way.Terrain, request.way.SegmentPath);
 
-            return CreatedAtAction("GetWay", new { id = way.SegmentID }, way);
+            return CreatedAtAction("GetWay", new { id = request.way.SegmentID }, request.way);
         }
 
         //******************************************************************************
