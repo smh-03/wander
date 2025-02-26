@@ -71,3 +71,9 @@ main {
         padding-right: 1.5rem !important;
     }
 }
+
+.right-align {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+}
