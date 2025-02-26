@@ -1,3 +1,4 @@
+using Blazored.LocalStorage;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -22,6 +23,7 @@ namespace Wander.Client
             builder.Services.AddScoped<UserService>();
             builder.Services.AddScoped<TrailSegmentService>();
             builder.Services.AddScoped<UserPointService>();
+            builder.Services.AddBlazoredLocalStorage();
 
             // Configure authentication
             builder.Services.AddOidcAuthentication(options =>
