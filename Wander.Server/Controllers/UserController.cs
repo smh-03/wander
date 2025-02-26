@@ -18,11 +18,12 @@ namespace Wander.Server.Controllers
     {
         private readonly ApplicationDbContext _context;
         Random rand = new Random();
+        private readonly QueryService _queryService;
 
         //******************************************************************************
         public UserController(ApplicationDbContext context)
         {
-            _context = context;
+            _queryService = new QueryService(context);
         }
 
         //******************************************************************************
@@ -34,11 +35,9 @@ namespace Wander.Server.Controllers
         [HttpGet("logInUser")]
         public async Task<ActionResult<int>> LogInUser(string name, string password)
         {
-            var userByName = await _context.Users.FromSqlRaw(
-                    "SELECT * " +
-                    "FROM users AS u " +
-                    "WHERE username='" + name + "';"
-                ).ToListAsync();
+            var userByName = await _queryService.RunSelectQueryAsync<User>(
+                    $"SELECT * FROM Users AS u WHERE Username = {name};");
+                
 
             if (!userByName.Any())
                 return Ok(-1);
