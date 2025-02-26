@@ -6,6 +6,7 @@ using Wander.Client.Classes;
 using Wander.Shared.Models;
 using Wander.Client.APIs;
 using NetTopologySuite.Geometries;
+using NetTopologySuite.Features;
 
 namespace Wander.Client.Pages
 {
@@ -66,6 +67,19 @@ namespace Wander.Client.Pages
                 ways.Add(BuildGeoJsonForTrailSegment(trail));
             }
             await _module.InvokeAsync<string>("addLines", ways);
+        }
+
+        public async Task UploadNames()
+        {
+            //Ensure that the map is initialized before we try to add to it.
+            await InitMapIfNull();
+
+            List<string> names = new List<string>();
+            foreach (var name in _trailnames)
+            {
+                names.Add(BuildGeoJsonForTrailNames(name));
+            }
+            await _module.InvokeAsync<string>("addLines", names);
         }
 
         //******************************************************************
@@ -136,13 +150,7 @@ namespace Wander.Client.Pages
         //*******************************************************************
         // Constructs a Feature Collection so that each way may be added to the map
         public string BuildGeoJsonForTrailSegment(TrailSegment segment)
-        {
-            if (trailservice == null)
-            {
-                throw new ArgumentNullException(nameof(trailservice), "Trail service is not initialized.");
-            }
-
-
+        {            
             var feature = new GeoJsonFeature
             {
                 Geometry = JsonDocument.Parse(segment.SegmentPath).RootElement,
@@ -150,7 +158,6 @@ namespace Wander.Client.Pages
         {
             { "trailid", segment.TrailID },
             { "segmentid", segment.SegmentID },
-            { "trailname", _trailnames?.FirstOrDefault() ??"Unknown" },
             { "terrain", segment.Terrain ?? "" },
             { "distance", segment.Distance }
         }
@@ -168,6 +175,35 @@ namespace Wander.Client.Pages
             });
 
             return serialized;
+        }
+
+        public string BuildGeoJsonForTrailNames(Trail trail)
+        {
+            var nFeature = new GeoJsonFeature
+            {
+                Geometry = JsonDocument.Parse(trail.TrailName).RootElement,
+                Properties = new Dictionary<string, object>
+        {
+                { "trailname", trail.TrailName },
+                { "trailid", trail.TrailID },
+                { "length", trail.TrailLength }
+        }
+            };
+
+
+            var featureCollection = new GeoJsonFeatureCollection
+            {
+                Features = new List<GeoJsonFeature> { nFeature }
+            };
+
+            // Serialize the FeatureCollection to GeoJSON
+            var serialized = JsonSerializer.Serialize(featureCollection, new JsonSerializerOptions
+            {
+                WriteIndented = false // Optionally set true for pretty-print
+            });
+
+            return serialized;
+
         }
 
         //*******************************************************************

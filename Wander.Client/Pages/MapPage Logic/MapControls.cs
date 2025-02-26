@@ -42,7 +42,7 @@ namespace Wander.Client.Pages
         // Holds the list of 'Waypoint' objects to be displayed on the map.
         private List<UserPoint> _points = new List<UserPoint>();
 
-        private List<string> _trailnames;
+        private List<Trail> _trailnames = new List<Trail>();
 
         //******************************************************************
         // Directly calls any JSInterop functions that require no arguments
@@ -101,18 +101,13 @@ namespace Wander.Client.Pages
             await UploadWaypoints();
         }
 
-        public TrailService GetTrailservice()
-        {
-            return trailservice;
-        }
-
-        public async Task GetNames(TrailService trailservice)
+        public async Task GetNames()
         {
             _trailnames = await trailservice.GetTrailNameMapAsync();
 
-         
+            await UploadNames();
         }
-
+                
         //******************************************************************
         // Adds a new point to database
         public async Task SubmitPoint()
