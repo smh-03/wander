@@ -13,15 +13,16 @@ public class QueryService
         _context = context;
     }
 
-    // Executes SELECT queries and returns a list of results
-    public async Task<List<T>> RunSelectQueryAsync<T>(FormattableString query) where T : class
-    {
-        return await _context.Set<T>().FromSqlInterpolated(query).ToListAsync();
-    }
-
     // Executes INSERT, UPDATE, DELETE queries (returns rows affected)
     public async Task<int> RunNonSelectQueryAsync(FormattableString query)
     {
         return await _context.Database.ExecuteSqlInterpolatedAsync(query);
+    }
+
+    // Executes SELECT queries and returns a list of results
+    public async Task<List<User>> RunSelectUserByNameAsync(string name)
+    {
+        return await _context.Users.FromSqlInterpolated(
+            $"SELECT * FROM Users AS u WHERE u.Username = {name}").ToListAsync();
     }
 }
