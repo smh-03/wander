@@ -1,5 +1,5 @@
 L.Control.RevealOSM = L.Control.extend({
-    includes: L.Mixin.Events,
+    includes: L.Evented,
 
     options: {
         position: 'topleft',
