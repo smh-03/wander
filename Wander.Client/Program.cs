@@ -21,6 +21,7 @@ namespace Wander.Client
             builder.Services.AddAntDesign();
             builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
             builder.Services.AddScoped<UserService>();
+            builder.Services.AddScoped<TrailService>();
             builder.Services.AddScoped<TrailSegmentService>();
             builder.Services.AddScoped<UserPointService>();
             builder.Services.AddBlazoredLocalStorage();

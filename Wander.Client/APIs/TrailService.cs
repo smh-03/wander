@@ -12,9 +12,28 @@ namespace Wander.Client.APIs
             this._httpClient = httpClient;
         }
 
-        public async Task<Dictionary<int, string>> GetTrailNameMapAsync()
+        public async Task<List<string>> GetTrailNameMapAsync()
         {
-            return await _httpClient.GetFromJsonAsync<Dictionary<int, string>>("api/trail/names");
+            try
+            {
+                var response = await _httpClient.GetAsync("api/trail/names");
+                if (response.IsSuccessStatusCode)
+                {
+                    var trailNames = await response.Content.ReadFromJsonAsync<List<string>>();
+                    return trailNames ?? new List<string>(); // Return an empty list if null
+                }
+                else
+                {
+                    Console.WriteLine($"Error fetching trail names: {response.StatusCode}");
+                    return new List<string>(); // Return an empty list on error
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Exception occurred: {ex.Message}");
+                return new List<string>(); // Return an empty list on exception
+            }
         }
+
     }
 }

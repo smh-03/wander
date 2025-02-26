@@ -137,6 +137,12 @@ namespace Wander.Client.Pages
         // Constructs a Feature Collection so that each way may be added to the map
         public string BuildGeoJsonForTrailSegment(TrailSegment segment)
         {
+            if (trailservice == null)
+            {
+                throw new ArgumentNullException(nameof(trailservice), "Trail service is not initialized.");
+            }
+
+
             var feature = new GeoJsonFeature
             {
                 Geometry = JsonDocument.Parse(segment.SegmentPath).RootElement,
@@ -144,6 +150,7 @@ namespace Wander.Client.Pages
         {
             { "trailid", segment.TrailID },
             { "segmentid", segment.SegmentID },
+            { "trailname", _trailnames?.FirstOrDefault() ??"Unknown" },
             { "terrain", segment.Terrain ?? "" },
             { "distance", segment.Distance }
         }
