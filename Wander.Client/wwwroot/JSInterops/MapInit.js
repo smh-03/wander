@@ -58,6 +58,8 @@ function mapAndLayerIntializations() {
 //  relative to the whole page, not the map.
 function mapControlIntializations() {
 
+    let revealControl;
+
     if (!mapVars.map) return;
 
     // Add layer control
@@ -81,13 +83,7 @@ function mapControlIntializations() {
 
     new L.Control.zoomValue().addTo(mapVars.map);
 
-    //RevealOSM starts here
-    const revealControl = new L.Control.RevealOSM({
-        position: "topright", // Adjust control position
-        option1: "value",     // Replace with actual options if needed
-    });
 
-    revealControl.addTo(mapVars.map);
 
     //Set up the custom search bar
     setupSearchControl();
@@ -169,3 +165,21 @@ export function initialMapLoad(dotNetHelper) {
 
     return "loaded basemap";
 }
+
+//******************************************************************
+//Toggles the RevealOSM leaflet function
+//******************************************************************
+window.toggleRevealOSM = function () {
+    if (!window.revealControl) {
+        console.error("Reveal Control is not initialized!");
+        return;
+    }
+
+    if (L.DomUtil.hasClass(mapVars.map._container, "reveal-osm")) {
+        console.log("Deactivating RevealOSM...");
+        window.revealControl.deactivate();
+    } else {
+        console.log("Activating RevealOSM...");
+        window.revealControl.activate();
+    }
+};

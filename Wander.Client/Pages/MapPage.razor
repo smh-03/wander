@@ -42,6 +42,7 @@
                 <Button Ghost @onclick="@(e => CallJSFunction("toggleClickToAddMarker"))">Toggle Marker Placement</Button>
                 <Button Ghost @onclick="@(e => CallJSFunction("togglePlotState"))">Toggle Plotting</Button>
                 <Button Ghost @onclick="@(e => CallJSFunction("clearPlotting"))">Clear Plotting</Button>
+                <Button Ghost @onclick="@(e => CallJSFunction("toggleRevealOSM"))">Toggle Location Info</Button>
             </SubMenu>
             @{
                 RenderFragment PointMenu =
