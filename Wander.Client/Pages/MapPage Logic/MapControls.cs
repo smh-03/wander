@@ -34,7 +34,7 @@ namespace Wander.Client.Pages
 
         // Toggles dynamic loading. Also toggles dynamic loading button.
         private bool _loadingOnStop = false;
-        private string loadingSetting => _loadingOnStop ? "On" : "Off";
+        private string _loadingSetting => _loadingOnStop ? "On" : "Off";
 
         private string pointName = "";
 

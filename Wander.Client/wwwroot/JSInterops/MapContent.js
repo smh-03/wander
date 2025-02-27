@@ -73,14 +73,24 @@ export function addLines(data) {
         let geojson_data = JSON.parse(String(trail));
 
         //  Set trail
-        let trail2 = L.geoJSON(geojson_data, {
-            //  splitting functionality
-            onEachFeature: function (feature, layer) {
-                // console.log(feature.properties);
-                layer.on('click', function (e) {
-                    splitTrail(layer, e.latlng);
-                });
+        let outerTrail = L.geoJSON(geojson_data, {
+            pmIgnore: true,
+            style: {
+                color: "#1E3A8A",  // Dark blue border
+                weight: 6,
+                opacity: 1
+            }
+        });
 
+        // Create the inner line
+        let innerTrail = L.geoJSON(geojson_data, {
+            pmIgnore: true,
+            style: {
+                color: "#60A5FA",  //    Light blue center
+                weight: 4,
+                opacity: 1
+            },
+            onEachFeature: function (feature, layer) {
                 // display trail info
                 layer.on('mouseover', function (e) {
                     let popupContent = generateTrailPopup(feature);
@@ -93,11 +103,23 @@ export function addLines(data) {
                 layer.on('mouseout', function () {
                     mapVars.map.closePopup();
                 });
-            }
+                layer.on('click', function (e) {
+                    if (mapVars.isAddLinesToPlottingEnabled) {
+                        const duplicate = L.polyline(e.target.getLatLngs(), {
+                            color: 'red',
+                            //pmIgnore: true
+                        });
+                        mapVars.plottingLayer.addLayer(duplicate);
+                    }
+                });
+            },
         });
 
-        newLayerGroup.addLayer(trail2);
+        newLayerGroup.addLayer(innerTrail);
+        newLayerGroup.addLayer(outerTrail);
     });
+
+    
 
     mapVars.geojsonGroup.addLayer(newLayerGroup);
 
@@ -111,6 +133,9 @@ export function addLines(data) {
     }, 100);
 
     mapVars.has_data = true;
+
+    mapVars.map.removeLayer(mapVars.plottingLayer);
+    mapVars.map.addLayer(mapVars.plottingLayer);
 
     return "loaded data";
 }

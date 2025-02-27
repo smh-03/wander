@@ -23,6 +23,7 @@ function mapAndLayerIntializations() {
     mapVars.geojsonGroup.addLayer(mapVars.previousLayerGroup);
     mapVars.geojsonGroupBuffer = L.layerGroup();
     mapVars.markerGroup = L.layerGroup();
+    mapVars.plottingLayer = L.layerGroup();
 
     const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19
@@ -36,7 +37,8 @@ function mapAndLayerIntializations() {
     mapVars.map = L.map('map', {
         center: [42.9446, -122.1090],
         zoom: 12,
-        layers: [osm, mapVars.geojsonGroup, mapVars.geojsonGroupBuffer, mapVars.markerGroup]
+        layers: [osm, mapVars.geojsonGroup, mapVars.geojsonGroupBuffer, mapVars.markerGroup, mapVars.plottingLayer],
+        pmIgnore: false
     });
 
     // Setup layer controls
@@ -48,6 +50,7 @@ function mapAndLayerIntializations() {
     mapVars.overlayMaps = {
         "Trails": mapVars.geojsonGroup,
         "Markers": mapVars.markerGroup,
+        "Plotting": mapVars.plottingLayer,
     };
 
     return mapVars.map;
@@ -81,6 +84,40 @@ function mapControlIntializations() {
 
     new L.Control.zoomValue().addTo(mapVars.map);
 
+    mapVars.map.pm.addControls({
+        position: 'topleft',
+        drawCircleMarker: false,
+        rotateMode: false,
+        oneBlock: true,
+    });
+
+    mapVars.map.pm.setGlobalOptions({ layerGroup: mapVars.plottingLayer });
+
+    mapVars.map.pm.Toolbar.createCustomControl({
+        name: "eraseAll",
+        block: "custom",
+        className: "leaflet-pm-icon-delete",
+        title: "Erase All Drawings",
+        toggle: false,
+        onClick: () => {
+            mapVars.plottingLayer.clearLayers();
+        },
+    });
+
+    mapVars.map.pm.Toolbar.createCustomControl({
+        name: "addExistingTrails",
+        block: "custom",
+        className: "leaflet-pm-icon-delete",
+        title: "Add Existing Trails to Plot",
+        onClick: () => {
+            mapVars.isAddLinesToPlottingEnabled = !mapVars.isAddLinesToPlottingEnabled;
+        },
+    });
+
+    mapVars.map.pm.setPathOptions({
+        color: 'red'
+    })
+
     //RevealOSM starts here
     const revealControl = new L.Control.RevealOSM({
         position: "topright", // Adjust control position
@@ -91,6 +128,10 @@ function mapControlIntializations() {
 
     //Set up the custom search bar
     setupSearchControl();
+
+    //  Initialize almostOver
+    mapVars.map.almostOver = new L.Handler.AlmostOver(mapVars.map);
+    mapVars.map.almostOver.enable();
 }
 
 //******************************************************************
