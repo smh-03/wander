@@ -7,7 +7,7 @@ import { initialMapLoad } from './MapInit.js';
 import { addLines, setZoomThreshold } from './MapContent.js';
 import { getMapBounds } from './MapUtil.js';
 import { loadMapLocation } from './MapSearchAndMovement.js';
-import { toggleRevealOSM } from './MapInit.js';
+import { toggleRevealOSM } from './MapContent.js';
 
 export {
     initialMapLoad,
