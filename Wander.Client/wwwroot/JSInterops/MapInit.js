@@ -166,3 +166,22 @@ export function initialMapLoad(dotNetHelper) {
 
     return "loaded basemap";
 }
+
+//******************************************************************
+//Toggles the RevealOSM leaflet function
+//******************************************************************
+export function toggleRevealOSM() {
+    /*if (!mapVars.revealControl) {
+        console.error("Reveal Control is not initialized!");
+        return;
+    }
+
+    if (L.DomUtil.hasClass(mapVars.map._container, "reveal-osm")) {
+        console.log("Deactivating RevealOSM...");
+        mapVars.revealControl.deactivate();
+    } else {
+        console.log("Activating RevealOSM...");
+        mapVars.revealControl.activate();
+    }*/
+    return "blah";
+}
