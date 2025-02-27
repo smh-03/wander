@@ -12,9 +12,9 @@
     width: 36px;
     display: inline-block;
 }
-.leaflet-control-reveal-osm a {
+/*.leaflet-control-reveal-osm a {
     background-image: url("./reveal-osm.png");
-}
+}*/
 .leaflet-container.reveal-osm {
     cursor: context-menu;
 }
