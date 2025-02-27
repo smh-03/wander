@@ -221,9 +221,9 @@ L.Control.RevealOSM = L.Control.extend({
 
 });
 
-/*L.Map.addInitHook(function () {
+L.Map.addInitHook(function () {
     if (this.options.revealOSMControl) {
         var options = this.options.revealOSMControlOptions || {};
         this.revealOSMControl = (new L.Control.RevealOSM(options)).addTo(this);
     }
-});*/
+});
