@@ -183,5 +183,6 @@ export function toggleRevealOSM() {
         console.log("Activating RevealOSM...");
         mapVars.revealControl.activate();
     }*/
+    console.log("tests");
     return "blah";
 }
