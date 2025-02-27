@@ -10,6 +10,8 @@ using Microsoft.AspNetCore.Components.Web;
 using System.Windows.Input;
 using Wander.Client.Layout;
 using System.Xml.Linq;
+using System.Reflection;
+
 namespace Wander.Client.Pages
 {
     //Functions here should directly relate to some html element on the map
@@ -17,7 +19,7 @@ namespace Wander.Client.Pages
     {
         // Holds reference to the JS module for map-related functions.
         private IJSObjectReference? _module;
-        private DotNetObjectReference<MapPage> _objRef;
+        private DotNetObjectReference<MapPage>? _objRef;
 
         // Holds the result of JS function calls.
         private string? _result;
@@ -39,17 +41,18 @@ namespace Wander.Client.Pages
         private string trailName = "";
 
         // Holds the list of 'Way' objects to be displayed on the map.
-        private List<TrailSegment> _ways = new List<TrailSegment>();
+        private List<TrailSegment>? _ways = new List<TrailSegment>();
 
         // Holds the list of 'Waypoint' objects to be displayed on the map.
-        private List<UserPoint> _points = new List<UserPoint>();
+        private List<UserPoint>? _points = new List<UserPoint>();
 
         //******************************************************************
         // Directly calls any JSInterop functions that require no arguments
         private async Task CallJSFunction(string jsFunction)
         {
             await InitMapIfNull();
-            await _module.InvokeAsync<string>(jsFunction);
+            if(_module != null)
+                await _module.InvokeAsync<string>(jsFunction);
         }
 
         //******************************************************************
@@ -89,7 +92,8 @@ namespace Wander.Client.Pages
         public async Task LoadMapLocation()
         {
             await InitMapIfNull();
-            await _module.InvokeVoidAsync("loadMapLocation", _latitude, _longitude);
+            if(_module != null)
+                await _module.InvokeVoidAsync("loadMapLocation", _latitude, _longitude);
         }
 
         //******************************************************************

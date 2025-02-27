@@ -2,13 +2,16 @@
 @*IJSRuntime allows for running javascript methods through a module*@
 @inject IJSRuntime JSRuntime
 @implements IAsyncDisposable
+@*Stores variables in the cache*@
+@inject Blazored.LocalStorage.ILocalStorageService localStorage
 
 @*Creates a service for each type for sending requests to the backend*@
 @inject Wander.Client.APIs.TrailSegmentService wayservice
 @inject Wander.Client.APIs.UserPointService waypointservice
+@inject Wander.Client.APIs.UserService userservice
 @inject Wander.Client.APIs.TrailSegmentService trailsegmentservice;
 
-<Layout Style="min-height: 100vh;">
+<Layout Class="overall-layout">
     <Sider Collapsible>
         <Menu Theme="MenuTheme.Dark" DefaultSelectedKeys=@(new[]{"1"}) Mode="MenuMode.Inline">
             @{
@@ -19,7 +22,14 @@
                     </span>;
             }
             <SubMenu Key="LoadOptions" TitleTemplate=LoadMenu>
-                <Slider TValue="double" DefaultValue="12" TooltipPlacement="Placement.Top" OnAfterChange="SetZoomThreshold" @bind-Value="_zoomThreshold" Min="1" Max="20"/>
+                <Slider 
+                    TValue="double" 
+                    DefaultValue="12" 
+                    TooltipPlacement="Placement.Top" 
+                    OnAfterChange="SetZoomThreshold" 
+                    @bind-Value="_zoomThreshold" 
+                    Min="1" Max="20"
+                />
                 <Button Ghost @onclick="ToggleLoadingTrails">Dynamic trail loading: @_loadingSetting</Button>
             </SubMenu>
             @{
@@ -48,55 +58,138 @@
                 <AntDesign.InputNumber Step="0.000001" @bind-Value="_latitude" Max="90" Min="-90"/>
                 <AntDesign.InputNumber Step="0.000001" @bind-Value="_longitude" Max="180" Min="-180"/>
                 <Button Ghost @onclick="LoadMapLocation">Locate</Button>
-                <Input @bind-Value="pointName" placeholder="Enter Point Name"/>
-                <Button Ghost @onclick="SubmitPoint">Submit Point</Button>
-                <Button Ghost @onclick="GetPoints">Load Points</Button>
+                
+                @if (loggedIn)
+                {
+                    <Input @bind-Value="pointName" placeholder="Enter Point Name"/>
+                    <Button Ghost @onclick="SubmitPoint">Submit Point</Button>
+                    <Button Ghost @onclick="GetPoints">Load Points</Button>
+                }
             </SubMenu>
         </Menu>
     </Sider>
-    <Layout Class="site-layout" >
-        <Header Class="site-layout-background" Style="padding: 0;" >
-            <Space Style="width: 93%">
-            </Space>
-            <Dropdown Trigger="@(new Trigger[] { Trigger.Click })">
+    <Layout Class="content-layout">
+        <Header Class="header-layout">
+            @if (!loggedIn)
+            {
+                <Dropdown Trigger="@(new Trigger[] { Trigger.Click })">
                 <Overlay>
-                    <Form Model="@currentUser"
-                          OnFinish="OnFinish"
-                          OnFinishFailed="OnFinishFailed"
-                          LabelColSpan="8"
-                          WrapperColSpan="16"
-                          Style="background: #fbfbfb;">
-                        <FormItem Label="User Name">
-                            <Input @bind-Value="@context.Username" />
-                        </FormItem>
-                        <FormItem Label="Password">
-                            <InputPassword @bind-Value="@context.Password" />
-                        </FormItem>
-                        <FormItem Label="" WrapperColOffset="8" WrapperColSpan="16">
-                            <Checkbox @bind-Value="loggedIn">Remember me</Checkbox>
-                        </FormItem>
-                        <FormItem WrapperColOffset="8" WrapperColSpan="16">
-                            <Button Type="ButtonType.Primary" HtmlType="submit">
-                                Submit
-                            </Button>
-                        </FormItem>
-                    </Form>
+                    @if (!registering)
+                    {
+                        <Form 
+                              Class="login-form"
+                              Model="@currentUser"
+                              @ref="logInForm"
+                              OnFinish="OnFinishLogIn"
+                              OnFinishFailed="OnFinishFailedLogIn"
+                              LabelColSpan="8"
+                              WrapperColSpan="16">
+                            <FormItem Label="User Name">
+                                <Input @bind-Value="@context.Username" />
+                            </FormItem>
+                            <FormItem Label="Password">
+                                <InputPassword @bind-Value="@context.Password" />
+                            </FormItem>
+                            <FormItem WrapperColOffset="8" WrapperColSpan="16">
+                                <Checkbox @bind-Value="stayLoggedIn">Remember me</Checkbox>
+                            </FormItem>
+                            <FormItem WrapperColOffset="8" WrapperColSpan="16">
+                                <Button Type="ButtonType.Primary" HtmlType="submit">
+                                    Submit
+                                </Button>
+                            </FormItem>
+                            <FormItem WrapperColOffset="8" WrapperColSpan="16">
+                                <Button Type="ButtonType.Link" OnClick="@(e => registering = true)">
+                                    Don't have an account?
+                                </Button>
+                            </FormItem>
+                        </Form>
+                    }
+                    
+                    @if (registering)
+                    {
+                        <Form
+                            Class="register-form"
+                            @ref="registerForm"
+                            Model="@currentUser"
+                            OnFinish="OnFinishRegister"
+                            OnFinishFailed="OnFinishFailedRegister"
+                            LabelColSpan="8"
+                            WrapperColSpan="16">
+                            <FormItem Label="User Name">
+                                <Input @bind-Value="@context.Username" />
+                            </FormItem>
+                            <FormItem Label="Password">
+                                <InputPassword @bind-Value="@context.Password" />
+                            </FormItem>
+                            <FormItem Label="Retype Password">
+                                <InputPassword @bind-Value="@confirmPassword" />
+                            </FormItem>
+                            <FormItem WrapperColOffset="8" WrapperColSpan="16">
+                                <Button Type="ButtonType.Primary" HtmlType="submit">
+                                    Register
+                                </Button>
+                            </FormItem>
+                            <FormItem WrapperColOffset="8" WrapperColSpan="16">
+                                <Button Type="ButtonType.Link" OnClick="@(e => registering = false)">
+                                    Already have an account?
+                                </Button>
+                            </FormItem>
+                        </Form>
+                    }
                 </Overlay>
                 <Unbound>
-                    <Button RefBack=@context>Log In<Icon Type="@IconType.Outline.Down" /></Button>
-                </Unbound>
+                    <div class="right-align">
+                          <Button RefBack=@context>Log In <Icon Type="@IconType.Outline.Down" /></Button>
+                    </div>
+                 </Unbound>
             </Dropdown>
+
+            }
+            @if(loggedIn)
+            {
+                <text>Hello @currentUser.Username  </text>
+                <Button OnClick="OnLogOut">Log Out</Button>
+            }
         </Header>
         <Content  >
             @*Map isn't set here; check the JSInterops file.*@
-            <div id="map" style="width:100%; height:100%;"></div>
+            <div id="map"/>
         </Content>
     </Layout>
 </Layout>
 
 
 <style>
-    .site-layout .site-layout-background {
+    .overall-layout {
+        min-height: 100vh;
+    }
+
+    .content-layout {
         background: #fff;
     }
+
+    .header-layout {
+        padding: 0;
+        background: #fff;
+    }
+
+    .login-form {
+        background: #fbfbfb;
+    }
+
+    .register-form {
+        background: #fbfbfb;
+    }
+
+    #map {
+        width:100%;
+        height:100%;
+    }
+
+    .right-align {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+}
 </style>

@@ -92,8 +92,8 @@ namespace Wander.Server.Controllers
             string hashedPassword = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(password + salt)));
 
             userByName = await _context.Users.FromSqlRaw(
-                "INSERT INTO Users " +
-                "VALUES(" + name 
+                "INSERT INTO Users (username, password, salt) " +
+                "VALUES('" + name 
                         + "', '" 
                         + hashedPassword 
                         + "', '" 
