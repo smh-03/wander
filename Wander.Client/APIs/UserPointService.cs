@@ -6,6 +6,8 @@ using NetTopologySuite.Geometries;
 using NetTopologySuite.IO;
 using System.Text.Json.Serialization;
 
+#nullable disable
+
 namespace Wander.Client.APIs
 {
     public class UserPointService
