@@ -215,5 +215,11 @@ namespace Wander.Client.Pages
         {
             _loadingOnStop = !_loadingOnStop;
         }
+
+        //******************************************************************
+        async Task<List<String>> GetPlottingTrails()
+        {
+            return await _module.InvokeAsync<List<string>>("GetPlotTrails");
+        }
     }
 }
