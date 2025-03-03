@@ -84,39 +84,7 @@ function mapControlIntializations() {
 
     new L.Control.zoomValue().addTo(mapVars.map);
 
-    mapVars.map.pm.addControls({
-        position: 'topleft',
-        drawCircleMarker: false,
-        rotateMode: false,
-        oneBlock: true,
-    });
-
-    mapVars.map.pm.setGlobalOptions({ layerGroup: mapVars.plottingLayer });
-
-    mapVars.map.pm.Toolbar.createCustomControl({
-        name: "eraseAll",
-        block: "custom",
-        className: "leaflet-pm-icon-delete",
-        title: "Erase All Drawings",
-        toggle: false,
-        onClick: () => {
-            mapVars.plottingLayer.clearLayers();
-        },
-    });
-
-    mapVars.map.pm.Toolbar.createCustomControl({
-        name: "addExistingTrails",
-        block: "custom",
-        className: "leaflet-pm-icon-delete",
-        title: "Add Existing Trails to Plot",
-        onClick: () => {
-            mapVars.isAddLinesToPlottingEnabled = !mapVars.isAddLinesToPlottingEnabled;
-        },
-    });
-
-    mapVars.map.pm.setPathOptions({
-        color: 'red'
-    })
+    initializePlotting();
 
     //RevealOSM starts here
     const revealControl = new L.Control.RevealOSM({
@@ -209,4 +177,47 @@ export function initialMapLoad(dotNetHelper) {
     mapEventIntializations(dotNetHelper);
 
     return "loaded basemap";
+}
+
+//******************************************************************
+//  Plotting stuff
+function initializePlotting() {
+    mapVars.map.pm.addControls({
+        position: 'topleft',
+        drawCircleMarker: false,
+        drawRectangle: false,
+        drawPolygon: false,
+        drawCircle: false,
+        drawText: false,
+        cutPolygon: false,
+        rotateMode: false,
+        oneBlock: true,
+    });
+
+    mapVars.map.pm.setGlobalOptions({ layerGroup: mapVars.plottingLayer });
+
+    mapVars.map.pm.Toolbar.createCustomControl({
+        name: "eraseAll",
+        block: "custom",
+        className: "leaflet-pm-icon-delete",
+        title: "Erase All Drawings",
+        toggle: false,
+        onClick: () => {
+            mapVars.plottingLayer.clearLayers();
+        },
+    });
+
+    mapVars.map.pm.Toolbar.createCustomControl({
+        name: "addExistingTrails",
+        block: "custom",
+        className: "leaflet-pm-icon-delete",
+        title: "Add Existing Trails to Plot",
+        onClick: () => {
+            mapVars.isAddLinesToPlottingEnabled = !mapVars.isAddLinesToPlottingEnabled;
+        },
+    });
+
+    mapVars.map.pm.setPathOptions({
+        color: 'red'
+    })
 }
