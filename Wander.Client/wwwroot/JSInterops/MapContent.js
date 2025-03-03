@@ -139,3 +139,20 @@ export function addLines(data) {
 
     return "loaded data";
 }
+
+//******************************************************************
+//  Get plotting to c#
+export function GetPlotTrails() {
+    let trailStrings = [];
+    mapVars.plottingLayer.eachLayer(function (layer) {
+        if (layer.toGeoJSON) {
+            let geoJson = layer.toGeoJSON();
+            let geoJsonString = JSON.stringify(geoJson);
+
+            console.log("Adding plotted trail");
+            trailStrings.push(geoJsonString);
+        }
+    });
+
+    return trailStrings;
+}
