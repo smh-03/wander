@@ -25,14 +25,6 @@ namespace Wander.Client
             builder.Services.AddScoped<UserPointService>();
             builder.Services.AddBlazoredLocalStorage();
 
-            // Configure authentication
-            builder.Services.AddOidcAuthentication(options =>
-            {
-                // Configure your authentication provider options here.
-                // For more information, see https://aka.ms/blazor-standalone-auth
-                builder.Configuration.Bind("Local", options.ProviderOptions);
-            });
-
             // Build and run the app
             await builder.Build().RunAsync();
         }

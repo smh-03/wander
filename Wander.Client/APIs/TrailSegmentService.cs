@@ -11,6 +11,8 @@ using NetTopologySuite.Geometries;
 using NetTopologySuite.IO;
 using System.Collections;
 
+#nullable disable
+
 namespace Wander.Client.APIs
 {
     public class TrailSegmentService
