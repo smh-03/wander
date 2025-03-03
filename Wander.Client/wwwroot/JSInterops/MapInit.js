@@ -119,7 +119,7 @@ function mapControlIntializations() {
 
     //RevealOSM starts here
     const revealControl = new L.Control.RevealOSM({
-        position: "topright", // Adjust control position
+        position: "bottomleft", // Adjust control position
         option1: "value",     // Replace with actual options if needed
     })
 
@@ -213,7 +213,7 @@ export function initialMapLoad(dotNetHelper) {
 //Toggles the RevealOSM leaflet function
 //******************************************************************
 export function toggleRevealOSM() {
-    /*if (!mapVars.revealControl) {
+    if (!mapVars.revealControl) {
         console.error("Reveal Control is not initialized!");
         return;
     }
@@ -224,6 +224,6 @@ export function toggleRevealOSM() {
     } else {
         console.log("Activating RevealOSM...");
         mapVars.revealControl.activate();
-    }*/
+    }
     return "blah";
 }
