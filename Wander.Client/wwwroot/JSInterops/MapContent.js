@@ -105,18 +105,21 @@ export function addLines(data) {
                 });
                 layer.on('click', function (e) {
                     if (mapVars.isAddLinesToPlottingEnabled) {
-                        const duplicate = L.polyline(e.target.getLatLngs(), {
-                            color: 'red',
-                            //pmIgnore: true
-                        });
+                        const geoJson = e.target.toGeoJSON();
+
+                        // Create a new polyline from the GeoJSON (this preserves the feature data)
+                        const duplicate = L.geoJSON(geoJson, {
+                            style: {
+                                color: 'red'
+                                //pmIgnore: true
+                            }
+                        }).getLayers()[0];
+
                         duplicate.on('click', function (e) {
                             splitTrail(duplicate, e.latlng);
                         })
                         mapVars.plottingLayer.addLayer(duplicate);
                     }
-                    //else if (mapVars.isSplittingEnabled) {
-                        //splitTrail(layer, e.latlng);
-                    //}
                 });
             },
         });
@@ -169,6 +172,8 @@ function splitTrail(layer, clickLatLng) {
 
     //  Get geoJson
     let feature = layer.feature;
+    let color = layer.options.color;
+    let color2 = chroma(color).brighten(1).hex();
 
     //  check for geometry errors
     if (!feature || !feature.geometry || feature.geometry.type !== "LineString") {
@@ -196,9 +201,9 @@ function splitTrail(layer, clickLatLng) {
     mapVars.plottingLayer.removeLayer(layer);
 
     //  Add to map
-    splitResult.features.forEach(f => {
+    splitResult.features.forEach((f, index) => {
         let newTrail = L.geoJSON(f, {
-            color: 'blue',
+            color: index === 0 ? color : color2,
             onEachFeature: function (feature, layer) {
                 layer.on('click', function (e) {
                     splitTrail(layer, e.latlng);
