@@ -20,5 +20,6 @@ export const mapVars = {
     timeoutMilliseconds: 300,
     marker: null,
     polyline: null,
-    revealControl: null
+    plottingLayer: null,
+    isAddLinesToPlottingEnabled: false,
 };

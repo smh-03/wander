@@ -48,9 +48,7 @@ namespace Wander.Client.Pages
         {
             //if map is null, intialize it
             if (_module == null)
-            {
                 _module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops/Interop.js?v=1.0");
-            }
         }
 
         //******************************************************************
@@ -61,11 +59,15 @@ namespace Wander.Client.Pages
             await InitMapIfNull();
 
             List<string> ways = new List<string>();
+            if (_ways == null)
+                return;
             foreach (var trail in _ways)
             {
                 ways.Add(BuildGeoJsonForTrailSegment(trail));
             }
-            await _module.InvokeAsync<string>("addLines", ways);
+
+            if(_module != null)
+                _result = await _module.InvokeAsync<string>("addLines", ways);
         }
 
         //******************************************************************
@@ -77,11 +79,15 @@ namespace Wander.Client.Pages
 
             //Loop through every single point we received
             List<string> points = new List<string>();
-            foreach(var trail in _points)
+            if (_points == null)
+                return;
+            foreach (var trail in _points)
             {
                 points.Add(BuildGeoJsonForUserPoint(trail));
             }
-            await _module.InvokeAsync<string>("addLines", points);
+
+            if (_module != null)
+                await _module.InvokeAsync<string>("addLines", points);
         }
 
         //*******************************************************************
@@ -93,32 +99,28 @@ namespace Wander.Client.Pages
                 // Parse the GeoJSON
                 var geoJsonObject = JsonSerializer.Deserialize<JsonDocument>(geoJson);
 
+                if(geoJsonObject == null)
+                    throw new InvalidDataException("Failed to generate geoJsonObject.");
+
                 // Ensure the "features" array exists
-                if (!geoJsonObject.RootElement.TryGetProperty("features", out var featuresArray) || !featuresArray.EnumerateArray().Any())
-                {
+                if (!geoJsonObject.RootElement.TryGetProperty("features", out var featuresArray) 
+                    || !featuresArray.EnumerateArray().Any())
                     throw new KeyNotFoundException("The GeoJSON does not contain a 'features' array or it is empty.");
-                }
 
                 // Access the first feature
                 var firstFeature = featuresArray.EnumerateArray().First();
 
                 // Validate the "geometry" property in the feature
                 if (!firstFeature.TryGetProperty("geometry", out var geometry))
-                {
                     throw new KeyNotFoundException("The 'geometry' object is missing in the first feature.");
-                }
 
                 // Ensure the geometry is a LineString
                 if (geometry.GetProperty("type").GetString() != "LineString")
-                {
                     throw new InvalidOperationException("The 'geometry.type' must be 'LineString' in the first feature.");
-                }
 
                 // Validate the "coordinates" property
                 if (!geometry.TryGetProperty("coordinates", out var coordinatesArray))
-                {
                     throw new KeyNotFoundException("The 'coordinates' array is missing in the geometry object.");
-                }
 
                 // Extract the first and last coordinates
                 var coordinates = coordinatesArray.EnumerateArray();
@@ -137,6 +139,9 @@ namespace Wander.Client.Pages
         // Constructs a Feature Collection so that each way may be added to the map
         public string BuildGeoJsonForTrailSegment(TrailSegment segment)
         {
+            if (segment.SegmentPath == null)
+                throw new InvalidDataException("Must provide segment path");
+
             var feature = new GeoJsonFeature
             {
                 Geometry = JsonDocument.Parse(segment.SegmentPath).RootElement,
@@ -167,6 +172,9 @@ namespace Wander.Client.Pages
         // Constructs a Feature Collection so that each point may be added to the map
         public string BuildGeoJsonForUserPoint(UserPoint point)
         {
+            if (point.PointName == null)
+                throw new InvalidDataException("Point must contain a name");
+
             var feature = new GeoJsonFeature
             {
                 Geometry = JsonDocument.Parse(point.Waypoint).RootElement,
