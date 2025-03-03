@@ -7,7 +7,7 @@
 
 import { mapVars } from './MapGlobalVariables.js';
 import { setupSearchControl } from './MapSearchAndMovement.js';
-import { loadOnStop, showLayer, hideLayer } from './MapContent.js';
+import { loadOnStop, showLayer, hideLayer, splitTrail, RemovePlottedTrail } from './MapContent.js';
 
 // All global variables are reset on page load
 
@@ -192,6 +192,7 @@ function initializePlotting() {
         cutPolygon: false,
         rotateMode: false,
         oneBlock: true,
+        removalMode: false,
     });
 
     mapVars.map.pm.setGlobalOptions({ layerGroup: mapVars.plottingLayer });
@@ -212,7 +213,7 @@ function initializePlotting() {
     mapVars.map.pm.Toolbar.createCustomControl({
         name: "addExistingTrails",
         block: "custom",
-        className: "leaflet-pm-icon-delete",
+        className: "leaflet-pm-icon-rotate",
         title: "Add Existing Trails to Plot",
         onClick: () => {
             mapVars.isAddLinesToPlottingEnabled = !mapVars.isAddLinesToPlottingEnabled;
@@ -223,14 +224,37 @@ function initializePlotting() {
     mapVars.map.pm.Toolbar.createCustomControl({
         name: "splitTrails",
         block: "custom",
-        className: "leaflet-pm-icon-delete",
+        className: "leaflet-pm-icon-cut",
         title: "Split a trail",
         onClick: () => {
             mapVars.isSplittingEnabled = !mapVars.isSplittingEnabled;
         },
     });
 
+    /* TOGGLE ERASING */
+    mapVars.map.pm.Toolbar.createCustomControl({
+        name: "eraseTrails",
+        block: "custom",
+        className: "leaflet-pm-icon-delete",
+        title: "Erase trails",
+        onClick: () => {
+            mapVars.isEraseEnabled = !mapVars.isEraseEnabled;
+        },
+    });
+
     mapVars.map.pm.setPathOptions({
         color: 'red'
-    })
+    });
+
+    mapVars.map.on('pm:create', function (e) {
+        // Check if the created shape is a line
+        if (e.shape === 'Line' || e.shape === 'Polyline') {
+            const newLine = e.layer;
+
+            newLine.on('click', function (event) {
+                splitTrail(newLine, event.latlng);
+                RemovePlottedTrail(newLine);
+            });
+        }
+    });
 }

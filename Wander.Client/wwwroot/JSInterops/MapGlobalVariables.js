@@ -23,4 +23,5 @@ export const mapVars = {
     plottingLayer: null,
     isAddLinesToPlottingEnabled: false,
     isSplittingEnabled: false,
+    isEraseEnabled: false,
 };

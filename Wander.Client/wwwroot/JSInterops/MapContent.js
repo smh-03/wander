@@ -117,6 +117,7 @@ export function addLines(data) {
 
                         duplicate.on('click', function (e) {
                             splitTrail(duplicate, e.latlng);
+                            RemovePlottedTrail(duplicate);
                         })
                         mapVars.plottingLayer.addLayer(duplicate);
                     }
@@ -166,7 +167,7 @@ export function GetPlotTrails() {
 
 //****************************************
 //  Splits a trail 
-function splitTrail(layer, clickLatLng) {
+export function splitTrail(layer, clickLatLng) {
     if (!mapVars.isSplittingEnabled)
         return;
 
@@ -201,17 +202,39 @@ function splitTrail(layer, clickLatLng) {
     mapVars.plottingLayer.removeLayer(layer);
 
     //  Add to map
+    let newLayers = [];
+
     splitResult.features.forEach((f, index) => {
         let newTrail = L.geoJSON(f, {
-            color: index === 0 ? color : color2,
-            onEachFeature: function (feature, layer) {
-                layer.on('click', function (e) {
-                    splitTrail(layer, e.latlng);
-                });
-            }
+            style: { color: index === 0 ? color : color2 }
+        });
+
+        newTrail.on('click', function (e) {
+            splitTrail(newTrail, e.latlng);
+            RemovePlottedTrail(newTrail); // Removes the new trail, along with its split parts
         });
 
         mapVars.plottingLayer.addLayer(newTrail);
+        newLayers.push(newTrail); // Storing the new layers
     });
-    console.log("splitting success");
+
+    // Storing the new layers in the original layer's reference
+    layer._splitLayers = newLayers;
+}
+
+//****************************************
+//  removes a plotted trail
+export function RemovePlottedTrail(layer) {
+    if (!mapVars.isEraseEnabled) return;
+    if (!layer) return;
+
+    // Remove all split layers if they exist
+    if (layer._splitLayers) {
+        layer._splitLayers.forEach(l => {
+            mapVars.plottingLayer.removeLayer(l);
+        });
+    }
+
+    // Remove the original layer (the duplicate or the original clicked trail)
+    mapVars.plottingLayer.removeLayer(layer);
 }
