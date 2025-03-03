@@ -22,4 +22,5 @@ export const mapVars = {
     polyline: null,
     plottingLayer: null,
     isAddLinesToPlottingEnabled: false,
+    isSplittingEnabled: false,
 };

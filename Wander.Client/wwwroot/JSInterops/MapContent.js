@@ -109,8 +109,14 @@ export function addLines(data) {
                             color: 'red',
                             //pmIgnore: true
                         });
+                        duplicate.on('click', function (e) {
+                            splitTrail(duplicate, e.latlng);
+                        })
                         mapVars.plottingLayer.addLayer(duplicate);
                     }
+                    //else if (mapVars.isSplittingEnabled) {
+                        //splitTrail(layer, e.latlng);
+                    //}
                 });
             },
         });
@@ -118,8 +124,6 @@ export function addLines(data) {
         newLayerGroup.addLayer(innerTrail);
         newLayerGroup.addLayer(outerTrail);
     });
-
-    
 
     mapVars.geojsonGroup.addLayer(newLayerGroup);
 
@@ -155,4 +159,54 @@ export function GetPlotTrails() {
     });
 
     return trailStrings;
+}
+
+//****************************************
+//  Splits a trail 
+function splitTrail(layer, clickLatLng) {
+    if (!mapVars.isSplittingEnabled)
+        return;
+
+    //  Get geoJson
+    let feature = layer.feature;
+
+    //  check for geometry errors
+    if (!feature || !feature.geometry || feature.geometry.type !== "LineString") {
+        console.error("Error with feature geometry", feature);
+        return;
+    }
+
+    // Create turf vars
+    let clickPoint = turf.point([clickLatLng.lng, clickLatLng.lat]);
+    let lineFeature = turf.feature(feature.geometry);
+
+    // Find nearest point
+    let nearest = turf.nearestPointOnLine(lineFeature, clickPoint);
+
+    // Split the line
+    let splitResult = turf.lineSplit(lineFeature, nearest);
+
+    //  Check for success
+    if (!splitResult || splitResult.features.length < 2) {
+        console.error("Split failed");
+        return;
+    }
+
+    //  old trail
+    mapVars.plottingLayer.removeLayer(layer);
+
+    //  Add to map
+    splitResult.features.forEach(f => {
+        let newTrail = L.geoJSON(f, {
+            color: 'blue',
+            onEachFeature: function (feature, layer) {
+                layer.on('click', function (e) {
+                    splitTrail(layer, e.latlng);
+                });
+            }
+        });
+
+        mapVars.plottingLayer.addLayer(newTrail);
+    });
+    console.log("splitting success");
 }

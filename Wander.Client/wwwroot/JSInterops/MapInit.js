@@ -196,6 +196,7 @@ function initializePlotting() {
 
     mapVars.map.pm.setGlobalOptions({ layerGroup: mapVars.plottingLayer });
 
+    /* ERASE ALL */
     mapVars.map.pm.Toolbar.createCustomControl({
         name: "eraseAll",
         block: "custom",
@@ -207,6 +208,7 @@ function initializePlotting() {
         },
     });
 
+    /* ADD EXISTING TRAILS */
     mapVars.map.pm.Toolbar.createCustomControl({
         name: "addExistingTrails",
         block: "custom",
@@ -214,6 +216,17 @@ function initializePlotting() {
         title: "Add Existing Trails to Plot",
         onClick: () => {
             mapVars.isAddLinesToPlottingEnabled = !mapVars.isAddLinesToPlottingEnabled;
+        },
+    });
+
+    /* TOGGLE SPLITTING */
+    mapVars.map.pm.Toolbar.createCustomControl({
+        name: "splitTrails",
+        block: "custom",
+        className: "leaflet-pm-icon-delete",
+        title: "Split a trail",
+        onClick: () => {
+            mapVars.isSplittingEnabled = !mapVars.isSplittingEnabled;
         },
     });
 
