@@ -1,4 +1,4 @@
-﻿@page "/"
+@page "/"
 @*IJSRuntime allows for running javascript methods through a module*@
 @inject IJSRuntime JSRuntime
 @implements IAsyncDisposable
@@ -39,9 +39,6 @@
                     </span>;
             }
             <SubMenu Key="PlotOptions" TitleTemplate=PlotMenu>
-@*                 <Button Ghost @onclick="@(e => CallJSFunction("toggleClickToAddMarker"))">Toggle Marker Placement</Button>
-                <Button Ghost @onclick="@(e => CallJSFunction("togglePlotState"))">Toggle Plotting</Button>
-                <Button Ghost @onclick="@(e => CallJSFunction("clearPlotting"))">Clear Plotting</Button> *@
                 <Button Ghost @onclick="GetPlottingTrails">Save Current Plot</Button>
             </SubMenu>
             @{
