@@ -219,7 +219,9 @@ namespace Wander.Client.Pages
         //******************************************************************
         async Task<List<String>> GetPlottingTrails()
         {
-            return await _module.InvokeAsync<List<string>>("GetPlotTrails");
+            List<string> trails = await _module.InvokeAsync<List<string>>("GetPlotTrails");
+            Console.WriteLine("GOT {0} TRAILS FROM PLOTTING",trails.Count);
+            return trails;
         }
     }
 }
