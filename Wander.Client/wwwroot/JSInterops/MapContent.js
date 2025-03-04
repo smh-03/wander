@@ -241,17 +241,14 @@ export function RemovePlottedTrail(layer) {
 
 //Calls the activate and deactivate function for RevealOSM
 export function toggleRevealOSM() {
-    if (!mapVars.revealControl) {
-        console.error("Reveal Control is not initialized!");
+    if (!window.RevealOSM || !RevealOSM._map) {
+        console.error("RevealOSM is not initialized!");
         return;
     }
 
-    if (L.DomUtil.hasClass(mapVars.map._container, "reveal-osm")) {
-        console.log("Deactivating RevealOSM...");
-        mapVars.revealControl.deactivate();
+    if (RevealOSM._isActive) {
+        RevealOSM.deactivate();
     } else {
-        console.log("Activating RevealOSM...");
-        mapVars.revealControl.activate();
+        RevealOSM.activate();
     }
-    return "blah";
 }

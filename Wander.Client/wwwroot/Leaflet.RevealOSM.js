@@ -1,8 +1,7 @@
-L.Control.RevealOSM = L.Control.extend({
+var RevealOSM = {
     includes: L.Evented,
 
     options: {
-        position: 'topleft',
         apiUrl: 'https://overpass-api.de/api/interpreter?data=',
         queryTemplate: '[out:json];node(around:{radius},{lat},{lng})[name];out body qt 1;',
         helpText: "Click on names to get more info",
@@ -10,42 +9,41 @@ L.Control.RevealOSM = L.Control.extend({
         translateKeys: {}
     },
 
-    onAdd: function (map) {
-        this._map = map;
-        this.popup = this.getPopup();
-        var className = 'leaflet-control-reveal-osm',
-            container = this._container = L.DomUtil.create('div', className);
-        var link = L.DomUtil.create('a', "", container);
-        link.href = '#';
-        link.title = this.getHelpText();
-        var tooltip = this._tootip = L.DomUtil.create('span', '', container);
-        tooltip.innerHTML = this.getHelpText();
-        L.DomEvent
-            .on(link, "click", this.toggle, this)
-            .on(link, "click", L.DomEvent.stop);
-        return container;
-    },
+    _map: null,
+    _latlng: null,
+    _popup: null,
+    _abortNextClick: null,
+    _isActive: false,
 
-    toggle: function () {
-        if (L.DomUtil.hasClass(this._map._container, "reveal-osm")) {
-            this.deactivate();
-        }
-        else {
-            this.activate();
-        }
+    init: function (map) {
+        this._map = map;
+        this._popup = this.getPopup();
     },
 
     activate: function () {
+        if (!this._map) {
+            console.error("RevealOSM is not initialized.")
+            return;
+        }
+
+        if (this._isActive) return; //Prevents multiple activations
+
         this._map.on('click', this._onClick, this);
         this._map.on("preclick", this._preventCallOnClickToClose, this);
         L.DomUtil.addClass(this._map._container, "reveal-osm");
+
+        this._isActive = true;
     },
 
     deactivate: function () {
+        if (!this._map) return;
+
         this._map.off('click', this._onClick, this);
         this._map.off("preclick", this._preventCallOnClickToClose, this);
         L.DomUtil.removeClass(this._map._container, "reveal-osm");
         L.DomUtil.removeClass(this._map._container, "loading");
+
+        this._isActive = false;
     },
 
     _preventCallOnClickToClose: function (e) {
@@ -219,11 +217,4 @@ L.Control.RevealOSM = L.Control.extend({
         this.openPopup(this._latlng, content);
     }
 
-});
-
-L.Map.addInitHook(function () {
-    if (this.options.revealOSMControl) {
-        var options = this.options.revealOSMControlOptions || {};
-        this.revealOSMControl = (new L.Control.RevealOSM(options)).addTo(this);
-    }
-});
+};
