@@ -18,11 +18,12 @@ namespace Wander.Server.Controllers
     {
         private readonly ApplicationDbContext _context;
         Random rand = new Random();
+        private readonly QueryService _queryService;
 
         //******************************************************************************
         public UserController(ApplicationDbContext context)
         {
-            _context = context;
+            _queryService = new QueryService(context);
         }
 
         //******************************************************************************
@@ -34,11 +35,7 @@ namespace Wander.Server.Controllers
         [HttpGet("logInUser")]
         public async Task<ActionResult<int>> LogInUser(string name, string password)
         {
-            var userByName = await _context.Users.FromSqlRaw(
-                    "SELECT * " +
-                    "FROM users AS u " +
-                    "WHERE username='" + name + "';"
-                ).ToListAsync();
+            var userByName = await _queryService.RunSelectUserByNameAsync(name);
 
             if (!userByName.Any())
                 return Ok(-1);
@@ -61,11 +58,7 @@ namespace Wander.Server.Controllers
         [HttpGet("userSignUp")]
         public async Task<ActionResult<int>> UserSignUp(string name, string password)
         {
-            var userByName = await _context.Users.FromSqlRaw(
-                    "SELECT * " +
-                    "FROM Users AS u " +
-                    "WHERE u.Username='" + name + "';"
-                ).ToListAsync();
+            var userByName = await _queryService.RunSelectUserByNameAsync(name);
 
             if (userByName.Any())
                 return Ok(-1);
@@ -91,18 +84,10 @@ namespace Wander.Server.Controllers
 
             string hashedPassword = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(password + salt)));
 
-            userByName = await _context.Users.FromSqlRaw(
-                "INSERT INTO Users (username, password, salt) " +
-                "VALUES('" + name 
-                        + "', '" 
-                        + hashedPassword 
-                        + "', '" 
-                        + salt 
-                        + "'); " +
-                "SELECT * " +
-                    "FROM users AS u " +
-                    "WHERE u.Username='" + name + "';"
-                ).ToListAsync();
+            await _queryService.RunNonSelectQueryAsync(
+                $"INSERT INTO Users (username, password, salt) VALUES ({name}, {hashedPassword}, {salt});");
+
+            userByName = await _queryService.RunSelectUserByNameAsync(name);
 
             if (!userByName.Any())
                 return Ok(-2);
