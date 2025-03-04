@@ -245,7 +245,11 @@ export function toggleRevealOSM() {
         console.error("Reveal Control is not initialized!");
         return;
     }
-    else {
+
+    if (L.DomUtil.hasClass(mapVars.map._container, "reveal-osm")) {
+        console.log("Deactivating RevealOSM...");
+        mapVars.revealControl.deactivate();
+    } else {
         console.log("Activating RevealOSM...");
         mapVars.revealControl.activate();
     }

@@ -40,7 +40,7 @@
             }
             <SubMenu Key="PlotOptions" TitleTemplate=PlotMenu>
                 <Button Ghost @onclick="GetPlottingTrails">Save Current Plot</Button>
-
+                <Button Ghost @onclick="@(e => CallJSFunction("toggleRevealOSM"))">Toggle Location Info</Button>
             </SubMenu>
             @{
                 RenderFragment PointMenu =
