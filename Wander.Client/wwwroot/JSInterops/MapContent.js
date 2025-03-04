@@ -238,3 +238,16 @@ export function RemovePlottedTrail(layer) {
     // Remove the original layer (the duplicate or the original clicked trail)
     mapVars.plottingLayer.removeLayer(layer);
 }
+
+//Calls the activate and deactivate function for RevealOSM
+export function toggleRevealOSM() {
+    if (!mapVars.revealControl) {
+        console.error("Reveal Control is not initialized!");
+        return;
+    }
+    else {
+        console.log("Activating RevealOSM...");
+        mapVars.revealControl.activate();
+    }
+    return "blah";
+}
