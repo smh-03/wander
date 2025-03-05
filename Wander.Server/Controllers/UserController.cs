@@ -118,10 +118,11 @@ namespace Wander.Server.Controllers
             var userByName = await _queryService.RunSelectUserByNameAsync(name);
             string hashedProvidedPassword = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(password + userByName[0].Salt)));
             var verify = await _queryService.RunVerification(name, hashedProvidedPassword);
-            if (verify)
+            if (userByName.Any())
             {
-
+                return true;
             }
+            return false;
         }
     }
 }

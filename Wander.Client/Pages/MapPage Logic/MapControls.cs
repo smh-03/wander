@@ -124,7 +124,9 @@ namespace Wander.Client.Pages
                 PointName = pointName,
                 Waypoint = geoJson
             };
-            if (UserService.VerifyUser(_currentuser))
+
+            
+            if (await userservice.VerifyUser(currentUser))
             {
                 await waypointservice.PostPointAsync(newPoint);
             }
