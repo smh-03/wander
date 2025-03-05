@@ -7,6 +7,7 @@
 import { mapVars } from './MapGlobalVariables.js'
 import { CustomSearchProvider } from './JSClasses.js';
 
+
 //******************************************************************
 // Initialize the search bar with both sources
 export async function setupSearchControl() {
