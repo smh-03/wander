@@ -39,10 +39,10 @@ namespace Wander.Server.Controllers
         // Retrieves a list of all ways from the database.
         [HttpGet("bounded")]
         public async Task<ActionResult<IEnumerable<TrailSegment>>> GetWaysBounded(
-            string sw_lng, 
-            string sw_lat, 
-            string ne_lng, 
-            string ne_lat)
+            double sw_lng,
+            double sw_lat,
+            double ne_lng,
+            double ne_lat)
         {
             var ways = await _queryService.GetTrailSegmentsBoundedAsync(sw_lng, sw_lat, ne_lng, ne_lat);
 
