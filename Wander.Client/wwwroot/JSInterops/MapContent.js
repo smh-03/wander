@@ -247,8 +247,10 @@ export function toggleRevealOSM() {
     }
 
     if (RevealOSM._isActive) {
+        console.writeline("Deactivating RevealOSM...");
         RevealOSM.deactivate();
     } else {
+        console.writeline("Activating RevealOSM...");
         RevealOSM.activate();
     }
 }

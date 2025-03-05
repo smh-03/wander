@@ -85,7 +85,8 @@ function mapControlIntializations() {
 
     initializePlotting();
 
-    RevealOSM.init(mapVars);
+    //Initialize RevealOSM to map
+    RevealOSM.init(mapVars.map);
 
 
     //Set up the custom search bar
