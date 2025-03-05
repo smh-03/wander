@@ -105,10 +105,20 @@ export function addLines(data) {
                 });
                 layer.on('click', function (e) {
                     if (mapVars.isAddLinesToPlottingEnabled) {
-                        const duplicate = L.polyline(e.target.getLatLngs(), {
-                            color: 'red',
-                            //pmIgnore: true
-                        });
+                        const geoJson = e.target.toGeoJSON();
+
+                        // Create a new polyline from the GeoJSON (this preserves the feature data)
+                        const duplicate = L.geoJSON(geoJson, {
+                            style: {
+                                color: 'red'
+                                //pmIgnore: true
+                            }
+                        }).getLayers()[0];
+
+                        duplicate.on('click', function (e) {
+                            splitTrail(duplicate, e.latlng);
+                            RemovePlottedTrail(duplicate);
+                        })
                         mapVars.plottingLayer.addLayer(duplicate);
                     }
                 });
@@ -118,8 +128,6 @@ export function addLines(data) {
         newLayerGroup.addLayer(innerTrail);
         newLayerGroup.addLayer(outerTrail);
     });
-
-    
 
     mapVars.geojsonGroup.addLayer(newLayerGroup);
 
@@ -138,4 +146,95 @@ export function addLines(data) {
     mapVars.map.addLayer(mapVars.plottingLayer);
 
     return "loaded data";
+}
+
+//******************************************************************
+//  Get plotting to c#
+export function GetPlotTrails() {
+    let trailStrings = [];
+    mapVars.plottingLayer.eachLayer(function (layer) {
+        if (layer.toGeoJSON) {
+            let geoJson = layer.toGeoJSON();
+            let geoJsonString = JSON.stringify(geoJson);
+
+            console.log("Adding plotted trail");
+            trailStrings.push(geoJsonString);
+        }
+    });
+
+    return trailStrings;
+}
+
+//****************************************
+//  Splits a trail 
+export function splitTrail(layer, clickLatLng) {
+    if (!mapVars.isSplittingEnabled)
+        return;
+
+    //  Get geoJson
+    let feature = layer.feature;
+    let color = layer.options.color;
+    let color2 = chroma(color).brighten(1).hex();
+
+    //  check for geometry errors
+    if (!feature || !feature.geometry || feature.geometry.type !== "LineString") {
+        console.error("Error with feature geometry", feature);
+        return;
+    }
+
+    // Create turf vars
+    let clickPoint = turf.point([clickLatLng.lng, clickLatLng.lat]);
+    let lineFeature = turf.feature(feature.geometry);
+
+    // Find nearest point
+    let nearest = turf.nearestPointOnLine(lineFeature, clickPoint);
+
+    // Split the line
+    let splitResult = turf.lineSplit(lineFeature, nearest);
+
+    //  Check for success
+    if (!splitResult || splitResult.features.length < 2) {
+        console.error("Split failed");
+        return;
+    }
+
+    //  old trail
+    mapVars.plottingLayer.removeLayer(layer);
+
+    //  Add to map
+    let newLayers = [];
+
+    splitResult.features.forEach((f, index) => {
+        let newTrail = L.geoJSON(f, {
+            style: { color: index === 0 ? color : color2 }
+        });
+
+        newTrail.on('click', function (e) {
+            splitTrail(newTrail, e.latlng);
+            RemovePlottedTrail(newTrail); // Removes the new trail, along with its split parts
+        });
+
+        mapVars.plottingLayer.addLayer(newTrail);
+        newLayers.push(newTrail); // Storing the new layers
+    });
+
+    // Storing the new layers in the original layer's reference
+    layer._splitLayers = newLayers;
+}
+
+//****************************************
+//  removes a plotted trail
+export function RemovePlottedTrail(layer) {
+    if (!mapVars.isEraseEnabled) return;
+    if (!layer) return;
+
+    // Remove all split layers if they exist
+    if (layer._splitLayers) {
+        layer._splitLayers.forEach(l => {
+            mapVars.plottingLayer.removeLayer(l);
+        });
+    }
+
+    // Remove the original layer (the duplicate or the original clicked trail)
+    mapVars.plottingLayer.removeLayer(layer);
 }

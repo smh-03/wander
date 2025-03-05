@@ -7,7 +7,7 @@
 
 import { mapVars } from './MapGlobalVariables.js';
 import { setupSearchControl } from './MapSearchAndMovement.js';
-import { loadOnStop, showLayer, hideLayer } from './MapContent.js';
+import { loadOnStop, showLayer, hideLayer, splitTrail, RemovePlottedTrail } from './MapContent.js';
 
 // All global variables are reset on page load
 
@@ -84,39 +84,7 @@ function mapControlIntializations() {
 
     new L.Control.zoomValue().addTo(mapVars.map);
 
-    mapVars.map.pm.addControls({
-        position: 'topleft',
-        drawCircleMarker: false,
-        rotateMode: false,
-        oneBlock: true,
-    });
-
-    mapVars.map.pm.setGlobalOptions({ layerGroup: mapVars.plottingLayer });
-
-    mapVars.map.pm.Toolbar.createCustomControl({
-        name: "eraseAll",
-        block: "custom",
-        className: "leaflet-pm-icon-delete",
-        title: "Erase All Drawings",
-        toggle: false,
-        onClick: () => {
-            mapVars.plottingLayer.clearLayers();
-        },
-    });
-
-    mapVars.map.pm.Toolbar.createCustomControl({
-        name: "addExistingTrails",
-        block: "custom",
-        className: "leaflet-pm-icon-delete",
-        title: "Add Existing Trails to Plot",
-        onClick: () => {
-            mapVars.isAddLinesToPlottingEnabled = !mapVars.isAddLinesToPlottingEnabled;
-        },
-    });
-
-    mapVars.map.pm.setPathOptions({
-        color: 'red'
-    })
+    initializePlotting();
 
     //RevealOSM starts here
     const revealControl = new L.Control.RevealOSM({
@@ -209,4 +177,84 @@ export function initialMapLoad(dotNetHelper) {
     mapEventIntializations(dotNetHelper);
 
     return "loaded basemap";
+}
+
+//******************************************************************
+//  Plotting stuff
+function initializePlotting() {
+    mapVars.map.pm.addControls({
+        position: 'topleft',
+        drawCircleMarker: false,
+        drawRectangle: false,
+        drawPolygon: false,
+        drawCircle: false,
+        drawText: false,
+        cutPolygon: false,
+        rotateMode: false,
+        oneBlock: true,
+        removalMode: false,
+    });
+
+    mapVars.map.pm.setGlobalOptions({ layerGroup: mapVars.plottingLayer });
+
+    /* ERASE ALL */
+    mapVars.map.pm.Toolbar.createCustomControl({
+        name: "eraseAll",
+        block: "custom",
+        className: "leaflet-pm-icon-delete",
+        title: "Erase All Drawings",
+        toggle: false,
+        onClick: () => {
+            mapVars.plottingLayer.clearLayers();
+        },
+    });
+
+    /* ADD EXISTING TRAILS */
+    mapVars.map.pm.Toolbar.createCustomControl({
+        name: "addExistingTrails",
+        block: "custom",
+        className: "leaflet-pm-icon-rotate",
+        title: "Add Existing Trails to Plot",
+        onClick: () => {
+            mapVars.isAddLinesToPlottingEnabled = !mapVars.isAddLinesToPlottingEnabled;
+        },
+    });
+
+    /* TOGGLE SPLITTING */
+    mapVars.map.pm.Toolbar.createCustomControl({
+        name: "splitTrails",
+        block: "custom",
+        className: "leaflet-pm-icon-cut",
+        title: "Split a trail",
+        onClick: () => {
+            mapVars.isSplittingEnabled = !mapVars.isSplittingEnabled;
+        },
+    });
+
+    /* TOGGLE ERASING */
+    mapVars.map.pm.Toolbar.createCustomControl({
+        name: "eraseTrails",
+        block: "custom",
+        className: "leaflet-pm-icon-delete",
+        title: "Erase trails",
+        onClick: () => {
+            mapVars.isEraseEnabled = !mapVars.isEraseEnabled;
+        },
+    });
+
+    mapVars.map.pm.setPathOptions({
+        color: 'red'
+    });
+
+    mapVars.map.on('pm:create', function (e) {
+        // Check if the created shape is a line
+        if (e.shape === 'Line' || e.shape === 'Polyline') {
+            const newLine = e.layer;
+
+            newLine.on('click', function (event) {
+                splitTrail(newLine, event.latlng);
+                RemovePlottedTrail(newLine);
+            });
+        }
+    });
 }
