@@ -61,16 +61,15 @@ namespace Wander.Client.APIs
 
         //*******************************************************************
         // Sends a POST request to add a new way to the API.
-        public async Task AddWayAsync(Trail _trail, TrailSegment _way, User _user)
+        public async Task AddWayAsync(Trail _trail, TrailSegment _way, int _user)
         {
             TrailRequest request = new TrailRequest
             {
                 trail = _trail,
                 way = _way,
-                user = _user
+                userid = _user
             };
             Console.WriteLine(JsonSerializer.Serialize(request));
-            Console.WriteLine($"User Salt: {_user.Salt}");
 
             var response = await _httpClient.PostAsJsonAsync("api/trailsegment", request);
             {

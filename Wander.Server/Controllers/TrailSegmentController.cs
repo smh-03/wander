@@ -139,30 +139,7 @@ namespace Wander.Server.Controllers
         [HttpPost]
         public async Task<ActionResult<User>> PostNewTrail([FromBody] TrailRequest request)
         {
-            // Insert trail and get its ID
-            var trailid = await _context.Trails
-                .FromSqlRaw(@"INSERT INTO Trails (TrailName, TrailLength) 
-                      VALUES ({0}, {1}) RETURNING TrailID;",
-                              request.trail.TrailName, request.way.Distance)
-                .Select(t => t.TrailID)
-                .FirstOrDefaultAsync();
-
-            if (trailid == 0) return BadRequest("Failed to create trail");
-
-            // Insert into UserTrails
-            await _context.Database.ExecuteSqlRawAsync(@"
-        INSERT INTO UserTrails (UserID, TrailID)
-        VALUES ({0}, {1});",
-                request.user.UserID, trailid
-            );
-
-            // Insert into TrailSegments
-            await _context.Database.ExecuteSqlRawAsync(@"
-        INSERT INTO TrailSegments (TrailID, Terrain, Distance, SegmentPath)
-        VALUES ({0}, '{1}', ST_Length(ST_Transform(ST_GeomFromGeoJSON({2}), 4326)), 
-        ST_SetSRID(ST_GeomFromGeoJSON({2}), 4326));",
-                trailid, request.way.Terrain, request.way.SegmentPath
-            );
+            await _queryService.PostNewTrail(request);
 
             return CreatedAtAction("GetWay", new { id = request.way.SegmentID }, request.way);
         }

@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using System.Xml.Linq;
 using Microsoft.EntityFrameworkCore;
 using Wander.Shared.Models;
+using static Wander.Client.Pages.MapPage;
 
 public class QueryService
 {
@@ -71,5 +72,21 @@ public class QueryService
         return await _context.TrailSegments.FromSqlInterpolated(
             $"SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath FROM TrailSegments AS p WHERE ST_Crosses(ST_Transform(p.SegmentPath, 4326), ST_Transform((SELECT SegmentPath FROM TrailSegments WHERE SegmentID = {wayId}), 4326));"
         ).ToListAsync();
+    }
+
+    //Executes an INSERT query to add a brand new trail
+    public async Task<int> PostNewTrail(TrailRequest request)
+    {
+        // Insert trail and get its ID
+        _context.Database.ExecuteSqlInterpolated($"INSERT INTO Trails (TrailName, TrailLength) VALUES ({request.trail.TrailName}, {request.way.Distance});");
+
+        var trailid = _context.Trails.FromSqlInterpolated($"SELECT TrailID FROM Trails WHERE TrailName = '{request.trail.TrailName}' &&  TrailLength = {request.way.Distance};");
+
+        // Insert into UserTrails
+        _context.Database.ExecuteSqlInterpolated($"INSERT INTO UserTrails (UserID, TrailID) VALUES ({request.userid}, {trailid});");
+
+        return _context.Database.ExecuteSqlInterpolated($@"INSERT INTO TrailSegments (TrailID, Terrain, Distance, SegmentPath) VALUES
+                                                      ({trailid}, '{request.way.Terrain}', ST_Length(ST_Transform(ST_GeomFromGeoJSON('{request.way.SegmentPath}')
+                                                      , ST_SetSRID(ST_GeomFromGeoJSON({request.way.SegmentPath}), 4326));");
     }
 }
