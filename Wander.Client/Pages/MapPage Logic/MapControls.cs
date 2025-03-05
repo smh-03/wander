@@ -37,6 +37,7 @@ namespace Wander.Client.Pages
         private string _loadingSetting => _loadingOnStop ? "On" : "Off";
 
         private string pointName = "";
+        private string trailName = "";
 
         // Holds the list of 'Way' objects to be displayed on the map.
         private List<TrailSegment>? _ways = new List<TrailSegment>();
@@ -126,6 +127,27 @@ namespace Wander.Client.Pages
             };
 
             await waypointservice.PostPointAsync(newPoint);
+        }
+
+        //******************************************************************
+        // Adds a new trail to the database
+        public async Task SubmitTrail()
+        {
+            var jsonTrail = await _module.InvokeAsync<string>("getSelectedTrail");
+            if (!string.IsNullOrEmpty(jsonTrail))
+            {
+                var newTrail = new Trail
+                {
+                    TrailName = trailName
+                };
+                var newTrailSegment = new TrailSegment
+                {
+                    Terrain = "",
+                    SegmentPath = jsonTrail
+                };
+
+                await trailsegmentservice.AddWayAsync(newTrail, newTrailSegment, currentUser);
+            }
         }
 
         private async Task LocateEnterKeyEvent(KeyboardEventArgs e)

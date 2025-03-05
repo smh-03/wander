@@ -102,6 +102,8 @@ function mapControlIntializations() {
     mapVars.map.almostOver.enable();
 }
 
+window.mostRecentLine = null;
+
 //******************************************************************
 //  Map and window events
 function mapEventIntializations(dotNetHelper) {
@@ -155,7 +157,44 @@ function mapEventIntializations(dotNetHelper) {
             }
         }
     };
+
+    mapVars.map.on('pm:create', function (e) {
+        const layer = e.layer;
+        console.log('pm:create event triggered', e);
+
+        // Only handle line features
+        if (e.shape === 'Line') {
+            // Store the most recently created line
+            window.mostRecentLine = layer;
+
+            const preview = layer.toGeoJSON();
+            console.log('Line GeoJSON preview:', preview);
+        }
+    });
+
 }
+
+// Get the GeoJSON of the most recent line
+export function getSelectedTrail() {
+    console.log('getSelectedTrail called');
+
+    if (window.mostRecentLine) {
+        // Convert the single feature to a FeatureCollection
+        const singleFeature = window.mostRecentLine.toGeoJSON();
+        const featureCollection = {
+            "type": "FeatureCollection",
+            "features": [singleFeature]
+        };
+
+        const jsonString = JSON.stringify(featureCollection);
+        console.log('Returning FeatureCollection:', jsonString);
+
+        return jsonString;
+    }
+
+    // Return empty string if no line exists
+    return "";
+};
 
 // Adds a function to window so it can be accessed globally.
 // Helper is an object (a MapPage instance), so it can be remembered.

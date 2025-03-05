@@ -28,7 +28,6 @@ namespace Wander.Shared.Models
 
         public string? SegmentPath { get; set; }
 
-        //IYKYK
         public Trail? Trail { get; set; }
     }
 }

@@ -231,5 +231,14 @@ namespace Wander.Client.Pages
             Console.WriteLine("GOT {0} TRAILS FROM PLOTTING",trails.Count);
             return trails;
         }
+
+        //Data Transfer Object to send data to server as one paramter for trail submission
+        public class TrailRequest
+        {
+            public Trail trail { get; set; }
+            public TrailSegment way { get; set; }
+            public User user { get; set; }
+        }
+
     }
 }
