@@ -109,5 +109,12 @@ namespace Wander.Server.Controllers
 
             return Ok(userByName[0].UserID);
         }
+
+        [HttpGet("verifyUser")]
+        public async Task<ActionResult<bool>> VerifyUser(string name, string password)
+        {
+
+            return false;
+        }
     }
 }

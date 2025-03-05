@@ -124,8 +124,11 @@ namespace Wander.Client.Pages
                 PointName = pointName,
                 Waypoint = geoJson
             };
+            if (UserService.VerifyUser(_currentuser))
+            {
+                await waypointservice.PostPointAsync(newPoint);
+            }
 
-            await waypointservice.PostPointAsync(newPoint);
         }
 
         private async Task LocateEnterKeyEvent(KeyboardEventArgs e)
