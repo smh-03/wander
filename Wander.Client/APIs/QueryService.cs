@@ -73,6 +73,7 @@ public class QueryService
         ).ToListAsync();
     }
 
+    //Executes a SELECT query to verify if the user is the right user with the right hashed password
     public async Task<List<User>> RunVerification(string name, string hashedPassword)
     {
         return await _context.Users.FromSqlInterpolated(

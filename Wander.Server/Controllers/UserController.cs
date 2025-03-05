@@ -19,12 +19,12 @@ namespace Wander.Server.Controllers
         private readonly ApplicationDbContext _context;
         private readonly QueryService _queryService;
         Random rand = new Random();
-        private readonly QueryService _queryService;
 
         //******************************************************************************
         public UserController(ApplicationDbContext context)
         {
             _context = context;
+            _queryService = new QueryService(context);
         }
 
         //******************************************************************************
