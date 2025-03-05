@@ -15,11 +15,12 @@ namespace Wander.Server.Controllers
     public class TrailSegmentController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
+        private readonly QueryService _queryService;
 
         //******************************************************************************
         public TrailSegmentController(ApplicationDbContext context)
         {
-            _context = context;
+            _queryService = new QueryService(context);
         }
 
         //******************************************************************************
@@ -28,10 +29,7 @@ namespace Wander.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<TrailSegment>>> GetWays()
         {
-            var ways = await _context.TrailSegments.FromSqlRaw(
-                "SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, ST_AsGeoJSON(ST_Transform(p.SegmentPath,4326)) as SegmentPath " +
-                "FROM planet_osm_line as p;"
-                ).ToListAsync();
+            var ways = await _queryService.GetTrailSegmentAsync();
 
             return Ok(ways);
         }
@@ -41,23 +39,12 @@ namespace Wander.Server.Controllers
         // Retrieves a list of all ways from the database.
         [HttpGet("bounded")]
         public async Task<ActionResult<IEnumerable<TrailSegment>>> GetWaysBounded(
-            string sw_lng, 
-            string sw_lat, 
-            string ne_lng, 
-            string ne_lat)
+            double sw_lng,
+            double sw_lat,
+            double ne_lng,
+            double ne_lat)
         {
-            var ways = await _context.TrailSegments.FromSqlRaw(
-                "SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath " +
-                "FROM TrailSegments AS p " +
-                "WHERE p.SegmentPath && ST_Transform(" +
-                "    ST_MakeEnvelope(" +
-                sw_lng + ", " +
-                sw_lat + ", " +
-                ne_lng + ", " +
-                ne_lat + ", " +
-                "4326), 3857" +
-                ");"
-                ).ToListAsync();
+            var ways = await _queryService.GetTrailSegmentsBoundedAsync(sw_lng, sw_lat, ne_lng, ne_lat);
 
             return Ok(ways);
         }
@@ -68,19 +55,7 @@ namespace Wander.Server.Controllers
         [HttpGet("crossing")]
         public async Task<ActionResult<IEnumerable<TrailSegment>>> GetWaysCrossing(string wayId)
         {
-            var ways = await _context.TrailSegments.FromSqlRaw(
-                "SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath " +
-                "FROM TrailSegments AS p " +
-                "WHERE ST_Crosses(" +
-                    "ST_Transform(p.SegmentPath, 4326), " +
-                    "ST_Transform(" +
-                        "(SELECT p.SegmentPath " +
-                            "FROM TrailSegments AS p " +
-                            "WHERE p.SegmentID=" + wayId + "), " +
-                        "4326" +
-                    ")" +
-                ");"
-                ).ToListAsync();
+            var ways = await _queryService.GetCrossingTrailSegmentsAsync(wayId);
 
             return Ok(ways);
         }
