@@ -15,7 +15,16 @@ export function setZoomThreshold(threshold) {
 // Removes the trails layer completly from the map
 export function hideLayer() {
     if (mapVars.geojsonGroup && mapVars.map.hasLayer(mapVars.geojsonGroup)) {
+
         mapVars.map.removeLayer(mapVars.geojsonGroup);
+    }
+
+    if (mapVars.plottingLayer && mapVars.map.hasLayer(mapVars.plottingLayer)) {
+        mapVars.map.removeLayer(mapVars.plottingLayer);
+    }
+
+    if (mapVars.markerGroup && mapVars.map.hasLayer(mapVars.markerGroup)) {
+        mapVars.map.removeLayer(mapVars.markerGroup);
     }
 }
 
@@ -24,6 +33,14 @@ export function hideLayer() {
 export function showLayer() {
     if (mapVars.geojsonGroup && !mapVars.map.hasLayer(mapVars.geojsonGroup)) {
         mapVars.map.addLayer(mapVars.geojsonGroup);
+    }
+
+    if (mapVars.plottingLayer && !mapVars.map.hasLayer(mapVars.plottingLayer)) {
+        mapVars.map.addLayer(mapVars.plottingLayer);
+    }
+
+    if (mapVars.markerGroup && !mapVars.map.hasLayer(mapVars.markerGroup)) {
+        mapVars.map.addLayer(mapVars.markerGroup);
     }
 }
 
