@@ -40,7 +40,7 @@ namespace Wander.Client.APIs
 
         public async Task<bool> VerifyUser(User user)
         {
-            return await _httpClient.GetFromJsonAsync<bool>("api/user/userSignUp?name=" + user.Username + "&password=" + user.Password);
+            return await _httpClient.GetFromJsonAsync<bool>("api/user/verifyUser?name=" + user.Username + "&password=" + user.Password);
         }
     }
 }

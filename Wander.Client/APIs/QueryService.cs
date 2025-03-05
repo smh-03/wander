@@ -72,4 +72,10 @@ public class QueryService
             $"SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath FROM TrailSegments AS p WHERE ST_Crosses(ST_Transform(p.SegmentPath, 4326), ST_Transform((SELECT SegmentPath FROM TrailSegments WHERE SegmentID = {wayId}), 4326));"
         ).ToListAsync();
     }
+
+    public async Task<List<User>> RunVerification(string name, string hashedPassword)
+    {
+        return await _context.Users.FromSqlInterpolated(
+            $"SELECT * FROM Users AS u WHERE u.Username = {name} AND u.Password = {hashedPassword}").ToListAsync();
+    }
 }
