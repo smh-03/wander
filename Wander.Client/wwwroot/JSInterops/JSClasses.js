@@ -6,7 +6,6 @@ export class CustomSearchProvider extends GeoSearch.OpenStreetMapProvider {
         super();
         //Ensure it's always an array
         this.trails = trails || [];
-        this.filteredTrails = trails;
     }
 
     async search({ query }) {
@@ -27,14 +26,6 @@ export class CustomSearchProvider extends GeoSearch.OpenStreetMapProvider {
         return [...matchingTrails, ...osmResults.map(result => ({ ...result, isCustom: false }))];
     }
 
-    // Function to update trails based on filters
-    updateFilters({ maxDistance, userLocation, materialType }) {
-        this.filteredTrails = this.trails.filter(trail => {
-            const matchesMaterial = materialType === "any" || trail.material.toLowerCase() === materialType;
-            const matchesDistance = !maxDistance || this.calculateDistance(userLocation, trail) <= maxDistance;
-
-            return matchesMaterial && matchesDistance;
-        });
-    }
-
 }
+
+

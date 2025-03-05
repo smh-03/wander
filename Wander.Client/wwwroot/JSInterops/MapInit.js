@@ -6,7 +6,7 @@
  ***********************************************/
 
 import { mapVars } from './MapGlobalVariables.js';
-import { setupSearchControl } from './MapSearchAndMovement.js';
+import { setupSearchControl, initalizeTrailFilters } from './MapSearchAndMovement.js';
 import { loadOnStop, showLayer, hideLayer } from './MapContent.js';
 
 // All global variables are reset on page load
@@ -128,6 +128,8 @@ function mapControlIntializations() {
 
     //Set up the custom search bar
     setupSearchControl();
+
+    initalizeTrailFilters();
 
     //  Initialize almostOver
     mapVars.map.almostOver = new L.Handler.AlmostOver(mapVars.map);

@@ -172,5 +172,39 @@ namespace Wander.Server.Controllers
         {
             return _context.TrailSegments.Any(e => e.SegmentID == id);
         }
+
+        //******************************************************************************
+        // GET: api/TrailSegment/filter
+        // Retrieves trails filtered by Terrain type and Distance range
+        [HttpGet("filter")]
+        public async Task<ActionResult<IEnumerable<TrailSegment>>> GetFilteredTrails(
+            [FromQuery] string? terrain,
+            [FromQuery] double? minDistance,
+            [FromQuery] double? maxDistance)
+        {
+            var query = _context.TrailSegments.AsQueryable();
+
+            // Filter by terrain if specified
+            if (!string.IsNullOrEmpty(terrain))
+            {
+                query = query.Where(s => s.Terrain == terrain);
+            }
+
+            // Filter by minimum distance
+            if (minDistance.HasValue)
+            {
+                query = query.Where(s => s.Distance >= minDistance.Value);
+            }
+
+            // Filter by maximum distance
+            if (maxDistance.HasValue)
+            {
+                query = query.Where(s => s.Distance <= maxDistance.Value);
+            }
+
+            var filteredSegments = await query.ToListAsync();
+            return Ok(filteredSegments);
+        }
+
     }
 }
