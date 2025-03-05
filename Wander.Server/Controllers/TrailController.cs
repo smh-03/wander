@@ -21,12 +21,14 @@ namespace Wander.Server.Controllers
         public TrailController(ApplicationDbContext context)
         {
             _queryService = new QueryService(context);
+            _context = context;
         }
 
         [HttpGet("names")]
         public async Task<IActionResult> GetTrailNames()
         {
-            var trailNames = await _queryService.GetTrailNamesAsync();
+            var trailNames = await _queryService.RunSelectQueryAsync<string>(
+                $"SELECT TrailName FROM Trails ORDER BY TrailID");
 
             return Ok(trailNames);
         }

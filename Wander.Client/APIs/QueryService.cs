@@ -21,10 +21,9 @@ public class QueryService
     }
 
     // Executes SELECT queries and returns a list of results
-    public async Task<List<User>> RunSelectUserByNameAsync(string name)
+    public async Task<List<T>> RunSelectQueryAsync<T>(FormattableString query) where T : class
     {
-        return await _context.Users.FromSqlInterpolated(
-            $"SELECT * FROM Users AS u WHERE u.Username = {name}").ToListAsync();
+        return await _context.Set<T>().FromSqlInterpolated(query).ToListAsync();
     }
 
     //Executes a SELECT query to get the UserPoint

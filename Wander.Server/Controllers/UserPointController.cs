@@ -25,6 +25,7 @@ namespace Wander.Server.Controllers
         public UserPointController(ApplicationDbContext context)
         {
             _queryService = new QueryService(context);
+            _context = context;
         }
 
         //******************************************************************************
@@ -33,7 +34,8 @@ namespace Wander.Server.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<UserPoint>>> GetPoints()
         {
-            var points = await _queryService.GetUserPointAsync();
+            var points = await _queryService.RunSelectQueryAsync<UserPoint>(
+                    $"SELECT p.UserID, p.PointID, ST_AsGeoJSON(ST_Transform(p.Waypoint, 4326)) as Waypoint, p.PointName FROM UserPoints as p;");
 
             return Ok(points);
         }
@@ -58,7 +60,8 @@ namespace Wander.Server.Controllers
         [HttpPost]
         public async Task<ActionResult<UserPoint>> PostPoint(UserPoint newPoint)
         {
-            await _queryService.AddUserPointAsync(newPoint);
+            await _queryService.RunNonSelectQueryAsync(
+                $"INSERT INTO UserPoints (UserID, Waypoint, PointName) VALUES ({newPoint.UserID}, ST_SetSRID(ST_GeomFromGeoJSON({newPoint.Waypoint}), 4326), {newPoint.PointName})");
             return CreatedAtAction("GetPoint", new { id = newPoint.PointID }, newPoint);
         }
     }

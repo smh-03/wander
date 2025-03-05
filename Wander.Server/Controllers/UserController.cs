@@ -24,6 +24,7 @@ namespace Wander.Server.Controllers
         public UserController(ApplicationDbContext context)
         {
             _queryService = new QueryService(context);
+            _context = context;
         }
 
         //******************************************************************************
@@ -35,7 +36,8 @@ namespace Wander.Server.Controllers
         [HttpGet("logInUser")]
         public async Task<ActionResult<int>> LogInUser(string name, string password)
         {
-            var userByName = await _queryService.RunSelectUserByNameAsync(name);
+            var userByName = await _queryService.RunSelectQueryAsync<User>(
+                    $"SELECT * FROM Users AS u WHERE Username = {name};");
 
             if (!userByName.Any())
                 return Ok(-1);
@@ -58,7 +60,8 @@ namespace Wander.Server.Controllers
         [HttpGet("userSignUp")]
         public async Task<ActionResult<int>> UserSignUp(string name, string password)
         {
-            var userByName = await _queryService.RunSelectUserByNameAsync(name);
+            var userByName = await _queryService.RunSelectQueryAsync<User>(
+                    $"SELECT * FROM Users AS u WHERE u.Username = {name};");
 
             if (userByName.Any())
                 return Ok(-1);
@@ -87,7 +90,8 @@ namespace Wander.Server.Controllers
             await _queryService.RunNonSelectQueryAsync(
                 $"INSERT INTO Users (username, password, salt) VALUES ({name}, {hashedPassword}, {salt});");
 
-            userByName = await _queryService.RunSelectUserByNameAsync(name);
+            userByName = await _queryService.RunSelectQueryAsync<User>(
+                    $"SELECT * FROM Users AS u WHERE u.Username = {name};");
 
             if (!userByName.Any())
                 return Ok(-2);

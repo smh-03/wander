@@ -87,12 +87,12 @@ function mapControlIntializations() {
     initializePlotting();
 
     //RevealOSM starts here
-    const revealControl = new L.Control.RevealOSM({
+    /*const revealControl = new L.Control.RevealOSM({
         position: "topright", // Adjust control position
         option1: "value",     // Replace with actual options if needed
     });
 
-    revealControl.addTo(mapVars.map);
+    revealControl.addTo(mapVars.map);*/
 
     //Set up the custom search bar
     setupSearchControl();
