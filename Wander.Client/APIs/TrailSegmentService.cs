@@ -69,7 +69,6 @@ namespace Wander.Client.APIs
                 way = _way,
                 userid = _user
             };
-            Console.WriteLine(JsonSerializer.Serialize(request));
 
             var response = await _httpClient.PostAsJsonAsync("api/trailsegment", request);
             {

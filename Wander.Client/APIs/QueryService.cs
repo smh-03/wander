@@ -1,8 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Text.Json;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json.Linq;
+using Wander.Client.Classes;
 using Wander.Shared.Models;
 using static Wander.Client.Pages.MapPage;
 
@@ -77,7 +80,7 @@ public class QueryService
     //Executes an INSERT query to add a brand new trail
     public async Task<int> PostNewTrail(TrailRequest request)
     {
-        // Insert trail and get its ID
+        // Insert trail
         await _context.Database.ExecuteSqlInterpolatedAsync($@"
         INSERT INTO Trails (TrailName, TrailLength) 
         VALUES ({request.trail.TrailName}, {request.way.Distance});
@@ -87,14 +90,8 @@ public class QueryService
         var trail = await _context.Trails.FromSqlInterpolated(
             $"SELECT * FROM Trails AS t WHERE t.TrailName = {request.trail.TrailName}").ToListAsync();
 
-        int trailid = 0;
-        foreach (var trailSegment in trail)
-        {
-            if (trailSegment.TrailID > trailid)
-            {
-                trailid = trailSegment.TrailID;
-            }
-        }
+        //Get the largest (newest) TrailID with this name
+        int trailid = trail.Max(ts => ts.TrailID);
 
         if (trailid == 0)
         {
@@ -107,15 +104,26 @@ public class QueryService
         VALUES ({request.userid}, {trailid});
     ");
 
-        // Insert into TrailSegments
+        string geojson = request.way.SegmentPath;
+
         return await _context.Database.ExecuteSqlInterpolatedAsync($@"
-    INSERT INTO TrailSegments (TrailID, Terrain, Distance, SegmentPath)
-    VALUES ({trailid}, {request.way.Terrain}, 
-            ST_Length(ST_Transform(ST_GeomFromGeoJSON(
-                (({request.way.SegmentPath}::json)->'features'->0->'geometry')::text
-            ), 3857)),
-            ST_SetSRID(ST_GeomFromGeoJSON(
-                (({request.way.SegmentPath}::json)->'features'->0->'geometry')::text
-            ), 4326))");
+INSERT INTO TrailSegments (TrailID, Terrain, Distance, SegmentPath)
+VALUES (
+    {trailid}, 
+    {request.way.Terrain}, 
+    ST_Length(ST_Transform(
+        CASE 
+            WHEN jsonb_typeof(({geojson}::jsonb)) = 'object' AND ({geojson}::jsonb) ? 'type' AND ({geojson}::jsonb)->>'type' = 'Feature' 
+            THEN ST_GeomFromGeoJSON(({geojson}::jsonb)->'geometry') 
+            ELSE ST_GeomFromGeoJSON({geojson})
+        END, 
+        3857
+    )) / 1000.0,
+    CASE 
+        WHEN jsonb_typeof(({geojson}::jsonb)) = 'object' AND ({geojson}::jsonb) ? 'type' AND ({geojson}::jsonb)->>'type' = 'Feature' 
+        THEN ST_GeomFromGeoJSON(({geojson}::jsonb)->'geometry') 
+        ELSE ST_GeomFromGeoJSON({geojson})
+    END
+)");
     }
 }

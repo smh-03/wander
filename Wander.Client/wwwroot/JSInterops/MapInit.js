@@ -281,6 +281,7 @@ function initializePlotting() {
         color: 'red'
     });
 
+    //Runs when you finish plotting a line
     mapVars.map.on('pm:create', function (e) {
         // Check if the created shape is a line
         if (e.shape === 'Line' || e.shape === 'Polyline') {
