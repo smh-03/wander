@@ -78,15 +78,44 @@ public class QueryService
     public async Task<int> PostNewTrail(TrailRequest request)
     {
         // Insert trail and get its ID
-        _context.Database.ExecuteSqlInterpolated($"INSERT INTO Trails (TrailName, TrailLength) VALUES ({request.trail.TrailName}, {request.way.Distance});");
+        await _context.Database.ExecuteSqlInterpolatedAsync($@"
+        INSERT INTO Trails (TrailName, TrailLength) 
+        VALUES ({request.trail.TrailName}, {request.way.Distance});
+        ");
 
-        var trailid = _context.Trails.FromSqlInterpolated($"SELECT TrailID FROM Trails WHERE TrailName = '{request.trail.TrailName}' &&  TrailLength = {request.way.Distance};");
+        // Retrieve the TrailID
+        var trail = await _context.Trails.FromSqlInterpolated(
+            $"SELECT * FROM Trails AS t WHERE t.TrailName = {request.trail.TrailName}").ToListAsync();
+
+        int trailid = 0;
+        foreach (var trailSegment in trail)
+        {
+            if (trailSegment.TrailID > trailid)
+            {
+                trailid = trailSegment.TrailID;
+            }
+        }
+
+        if (trailid == 0)
+        {
+            throw new Exception("Failed to retrieve TrailID.");
+        }
 
         // Insert into UserTrails
-        _context.Database.ExecuteSqlInterpolated($"INSERT INTO UserTrails (UserID, TrailID) VALUES ({request.userid}, {trailid});");
+        await _context.Database.ExecuteSqlInterpolatedAsync($@"
+        INSERT INTO UserTrails (UserID, TrailID) 
+        VALUES ({request.userid}, {trailid});
+    ");
 
-        return _context.Database.ExecuteSqlInterpolated($@"INSERT INTO TrailSegments (TrailID, Terrain, Distance, SegmentPath) VALUES
-                                                      ({trailid}, '{request.way.Terrain}', ST_Length(ST_Transform(ST_GeomFromGeoJSON('{request.way.SegmentPath}')
-                                                      , ST_SetSRID(ST_GeomFromGeoJSON({request.way.SegmentPath}), 4326));");
+        // Insert into TrailSegments
+        return await _context.Database.ExecuteSqlInterpolatedAsync($@"
+    INSERT INTO TrailSegments (TrailID, Terrain, Distance, SegmentPath)
+    VALUES ({trailid}, {request.way.Terrain}, 
+            ST_Length(ST_Transform(ST_GeomFromGeoJSON(
+                (({request.way.SegmentPath}::json)->'features'->0->'geometry')::text
+            ), 3857)),
+            ST_SetSRID(ST_GeomFromGeoJSON(
+                (({request.way.SegmentPath}::json)->'features'->0->'geometry')::text
+            ), 4326))");
     }
 }

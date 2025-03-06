@@ -179,15 +179,11 @@ export function getSelectedTrail() {
     console.log('getSelectedTrail called');
 
     if (window.mostRecentLine) {
-        // Convert the single feature to a FeatureCollection
+        // Convert the single feature to GeoJSON without wrapping in a FeatureCollection
         const singleFeature = window.mostRecentLine.toGeoJSON();
-        const featureCollection = {
-            "type": "FeatureCollection",
-            "features": [singleFeature]
-        };
 
-        const jsonString = JSON.stringify(featureCollection);
-        console.log('Returning FeatureCollection:', jsonString);
+        const jsonString = JSON.stringify(singleFeature);
+        console.log('Returning GeoJSON:', jsonString);
 
         return jsonString;
     }
