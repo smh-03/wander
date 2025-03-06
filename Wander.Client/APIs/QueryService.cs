@@ -111,18 +111,17 @@ INSERT INTO TrailSegments (TrailID, Terrain, Distance, SegmentPath)
 VALUES (
     {trailid}, 
     {request.way.Terrain}, 
-    ST_Length(ST_Transform(
+    ST_Length(
         CASE 
             WHEN jsonb_typeof(({geojson}::jsonb)) = 'object' AND ({geojson}::jsonb) ? 'type' AND ({geojson}::jsonb)->>'type' = 'Feature' 
-            THEN ST_GeomFromGeoJSON(({geojson}::jsonb)->'geometry') 
-            ELSE ST_GeomFromGeoJSON({geojson})
-        END, 
-        3857
-    )) / 1000.0,
+            THEN ST_SetSRID(ST_GeomFromGeoJSON(({geojson}::jsonb)->'geometry'), 4326)::geography
+            ELSE ST_SetSRID(ST_GeomFromGeoJSON({geojson}), 4326)::geography
+        END
+    ) / 1000.0,
     CASE 
         WHEN jsonb_typeof(({geojson}::jsonb)) = 'object' AND ({geojson}::jsonb) ? 'type' AND ({geojson}::jsonb)->>'type' = 'Feature' 
-        THEN ST_GeomFromGeoJSON(({geojson}::jsonb)->'geometry') 
-        ELSE ST_GeomFromGeoJSON({geojson})
+        THEN ST_SetSRID(ST_GeomFromGeoJSON(({geojson}::jsonb)->'geometry'), 4326)
+        ELSE ST_SetSRID(ST_GeomFromGeoJSON({geojson}), 4326)
     END
 )");
     }
