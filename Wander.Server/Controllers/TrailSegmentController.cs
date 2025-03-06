@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Wander.Shared.Models;
+using static Wander.Client.Pages.MapPage;
 
 namespace Wander.Server.Controllers
 {
@@ -110,19 +111,6 @@ namespace Wander.Server.Controllers
         }
 
         //******************************************************************************
-        // POST: api/Ways
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-        // Adds a new way to the database and returns the created way with its ID.
-        [HttpPost]
-        public async Task<ActionResult<User>> PostWay(TrailSegment way)
-        {
-            _context.TrailSegments.Add(way);
-            await _context.SaveChangesAsync();
-
-            return CreatedAtAction("GetWay", new { id = way.SegmentID }, way);
-        }
-
-        //******************************************************************************
         // DELETE: api/Ways/5
         // Deletes a way by its ID. Returns 404 if the way is not found.
         [HttpDelete("{id}")]
@@ -147,5 +135,14 @@ namespace Wander.Server.Controllers
         {
             return _context.TrailSegments.Any(e => e.SegmentID == id);
         }
+
+        [HttpPost]
+        public async Task<ActionResult<User>> PostNewTrail([FromBody] TrailRequest request)
+        {
+            await _queryService.PostNewTrail(request);
+
+            return CreatedAtAction("GetWay", new { id = request.way.SegmentID }, request.way);
+        }
+
     }
 }

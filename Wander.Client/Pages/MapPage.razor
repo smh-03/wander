@@ -9,6 +9,7 @@
 @inject Wander.Client.APIs.TrailSegmentService wayservice
 @inject Wander.Client.APIs.UserPointService waypointservice
 @inject Wander.Client.APIs.UserService userservice
+@inject Wander.Client.APIs.TrailSegmentService trailsegmentservice
 
 <Layout Class="overall-layout">
     <Sider Collapsible>
@@ -40,6 +41,9 @@
             }
             <SubMenu Key="PlotOptions" TitleTemplate=PlotMenu>
                 <Button Ghost @onclick="GetPlottingTrails">Save Current Plot</Button>
+                <Input @bind-Value="trailName" placeholder="Enter Trail Name"/>
+                <Button Ghost @onclick="SubmitTrail">Submit Trail</Button>
+
             </SubMenu>
             @{
                 RenderFragment PointMenu =

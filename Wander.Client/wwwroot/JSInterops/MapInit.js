@@ -102,6 +102,8 @@ function mapControlIntializations() {
     mapVars.map.almostOver.enable();
 }
 
+window.mostRecentLine = null;
+
 //******************************************************************
 //  Map and window events
 function mapEventIntializations(dotNetHelper) {
@@ -155,7 +157,40 @@ function mapEventIntializations(dotNetHelper) {
             }
         }
     };
+
+    mapVars.map.on('pm:create', function (e) {
+        const layer = e.layer;
+        console.log('pm:create event triggered', e);
+
+        // Only handle line features
+        if (e.shape === 'Line') {
+            // Store the most recently created line
+            window.mostRecentLine = layer;
+
+            const preview = layer.toGeoJSON();
+            console.log('Line GeoJSON preview:', preview);
+        }
+    });
+
 }
+
+// Get the GeoJSON of the most recent line
+export function getSelectedTrail() {
+    console.log('getSelectedTrail called');
+
+    if (window.mostRecentLine) {
+        // Convert the single feature to GeoJSON without wrapping in a FeatureCollection
+        const singleFeature = window.mostRecentLine.toGeoJSON();
+
+        const jsonString = JSON.stringify(singleFeature);
+        console.log('Returning GeoJSON:', jsonString);
+
+        return jsonString;
+    }
+
+    // Return empty string if no line exists
+    return "";
+};
 
 // Adds a function to window so it can be accessed globally.
 // Helper is an object (a MapPage instance), so it can be remembered.
@@ -246,6 +281,7 @@ function initializePlotting() {
         color: 'red'
     });
 
+    //Runs when you finish plotting a line
     mapVars.map.on('pm:create', function (e) {
         // Check if the created shape is a line
         if (e.shape === 'Line' || e.shape === 'Polyline') {
