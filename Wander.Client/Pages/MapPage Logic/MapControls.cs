@@ -149,7 +149,10 @@ namespace Wander.Client.Pages
                     SegmentPath = jsonTrail
                 };
 
-                await trailsegmentservice.AddWayAsync(newTrail, newTrailSegment, currentUser.UserID);
+                if (await userservice.VerifyUser(currentUser))
+                {
+                    await trailsegmentservice.AddWayAsync(newTrail, newTrailSegment, currentUser.UserID);
+                }
             }
         }
 
