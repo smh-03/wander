@@ -17,7 +17,10 @@ namespace Wander.Shared.Models
         public string? TrailName { get; set; }
         public double TrailLength { get; set; }
 
+        [NotMapped]
         public ICollection<UserTrail> UserTrails { get; set; } = new List<UserTrail>();
+
+        [NotMapped]
         public ICollection<TrailSegment> Segments { get; set; } = new List<TrailSegment>();
     }
 }

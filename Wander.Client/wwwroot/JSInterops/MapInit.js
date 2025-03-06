@@ -122,6 +122,7 @@ function mapEventIntializations(dotNetHelper) {
             }
         }
     });
+
     mapVars.map.on('geosearch/showlocation', async function (event) {
         if (event.location.isCustom) {
             const trailId = event.location.trailId;

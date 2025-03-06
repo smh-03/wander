@@ -7,6 +7,7 @@ export class CustomSearchProvider extends GeoSearch.OpenStreetMapProvider {
     }
 
     async search({ query }) {
+        console.log("In search");
         // Get default OSM results
         const osmResults = await super.search({ query });
 
