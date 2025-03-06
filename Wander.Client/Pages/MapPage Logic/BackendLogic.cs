@@ -1,4 +1,4 @@
-﻿using Microsoft.JSInterop;
+using Microsoft.JSInterop;
 using NetTopologySuite.IO;
 using System.Net.NetworkInformation;
 using System.Text.Json;
@@ -239,6 +239,5 @@ namespace Wander.Client.Pages
             public TrailSegment way { get; set; }
             public int userid { get; set; }
         }
-
     }
 }
