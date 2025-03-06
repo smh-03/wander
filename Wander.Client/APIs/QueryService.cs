@@ -64,9 +64,12 @@ public class QueryService
     public async Task<List<TrailSegment>> GetTrailSegmentsBoundedAsync(
         double sw_lng, double sw_lat, double ne_lng, double ne_lat)
     {
-        return await _context.TrailSegments.FromSqlInterpolated(
-            $"SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath FROM TrailSegments AS p WHERE p.SegmentPath && ST_Transform(ST_MakeEnvelope({sw_lng}, {sw_lat}, {ne_lng}, {ne_lat}, 4326), 3857);"
-        ).ToListAsync();
+        return await _context.TrailSegments.FromSqlInterpolated(@$"SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, 
+            ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath
+            FROM TrailSegments AS p
+            WHERE ST_Transform(p.SegmentPath, 3857) &&
+            ST_Transform(ST_MakeEnvelope({sw_lng}, {sw_lat}, {ne_lng}, {ne_lat}, 4326), 3857);"
+            ).ToListAsync();
     }
 
     //Executes a SELECT query to get the trail segment that crosses a given segment
