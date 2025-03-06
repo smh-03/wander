@@ -138,7 +138,7 @@
                 </Overlay>
                 <Unbound>
                     <div class="right-align">
-                          <Button RefBack=@context>Log In <Icon Type="@IconType.Outline.Down" /></Button>
+                          <Button class="login-button" RefBack=@context>Log In <Icon Type="@IconType.Outline.Down"/></Button>
                     </div>
                  </Unbound>
             </Dropdown>
@@ -146,8 +146,10 @@
             }
             @if(loggedIn)
             {
-                <text>Hello @currentUser.Username  </text>
-                <Button OnClick="OnLogOut">Log Out</Button>
+                <div class="right-align">
+                    <text>Hello @currentUser.Username</text>
+                    <Button class="login-button" OnClick="OnLogOut">Log Out </Button>
+                </div>
             }
         </Header>
         <Content  >
@@ -189,5 +191,10 @@
     display: flex;
     justify-content: flex-end;
     width: 100%;
-}
+    }
+
+    .login-button {
+        margin-right: 10px;
+        margin-top: 16px;
+    }
 </style>
