@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Wander.Shared.Models;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+using static Wander.Client.Pages.MapPage;
 
 namespace Wander.Server.Controllers
 {
@@ -21,17 +22,23 @@ namespace Wander.Server.Controllers
         public TrailController(ApplicationDbContext context)
         {
             _queryService = new QueryService(context);
+            _context = context;
         }
 
         [HttpGet("names")]
-        public async Task<IActionResult> GetTrailNames()
+        public async Task<ActionResult<List<Trail>>> GetTrailNames()
         {
-            var trails = await _context.Database.SqlQueryRaw<object>(
-                @"SELECT TrailID, TrailName, ST_X(ST_Centroid(ST_Transform(way, 4326))) AS Longitude,
-                ST_Y(ST_Centroid(ST_Transform(way, 4326))) AS Latitude
-                FROM Trails").ToListAsync();
+            var trails = await _context.Trails.FromSqlRaw("SELECT * FROM Trails;").ToListAsync();
 
             return Ok(trails);
+        }
+
+        [HttpGet("{trailId}")]
+        public async Task<ActionResult<List<TrailSegment>>> GetTrailData(int trailid)
+        {
+            var trail = await _context.TrailSegments.FromSqlInterpolated($"SELECT * FROM TrailSegments WHERE TrailID = {trailid};").ToListAsync();
+
+            return Ok(trail);
         }
     }
 }

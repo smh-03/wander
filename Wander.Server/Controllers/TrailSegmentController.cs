@@ -143,6 +143,5 @@ namespace Wander.Server.Controllers
 
             return CreatedAtAction("GetWay", new { id = request.way.SegmentID }, request.way);
         }
-
     }
 }

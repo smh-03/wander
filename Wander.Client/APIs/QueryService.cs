@@ -3,11 +3,14 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Xml.Linq;
+using AntDesign;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json.Linq;
 using Wander.Client.Classes;
 using Wander.Shared.Models;
 using static Wander.Client.Pages.MapPage;
+using Microsoft.AspNetCore;
+using Newtonsoft.Json;
 
 public class QueryService
 {
@@ -134,6 +137,7 @@ public class QueryService
             THEN ST_SetSRID(ST_GeomFromGeoJSON(({geojson}::jsonb)->'geometry'), 4326)
             ELSE ST_SetSRID(ST_GeomFromGeoJSON({geojson}), 4326)
         END
-            )");
+            )
+        ");
     }
 }

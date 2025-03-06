@@ -27,6 +27,12 @@ async function fetchTrailNames() {
     return response.ok ? await response.json() : [];
 }
 
+// Fetch trail data (map segments) by TrailID
+async function fetchTrailData(trailId) {
+    const response = await fetch(`/api/trail/${trailId}`); // Fixed URL template
+    return response.ok ? await response.json() : [];
+}
+
 //******************************************************************
 // Gets the coordinates from user input and sets map location to that area
 export function loadMapLocation(latitude, longitude) {
