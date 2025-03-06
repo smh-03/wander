@@ -22,19 +22,6 @@ export async function setupSearchControl() {
 }
 
 //******************************************************************
-// Initialize the search bar with both sources
-export async function setupSearchControl() {
-    const trails = await fetchTrailNames();
-    const provider = new CustomSearchProvider(trails);
-
-    const searchControl = new GeoSearch.GeoSearchControl({
-        provider: provider
-    });
-
-    mapVars.map.addControl(searchControl);
-}
-
-//******************************************************************
 //Gets the trail names from the database
 async function fetchTrailNames() {
     const response = await fetch("/api/trail/names");

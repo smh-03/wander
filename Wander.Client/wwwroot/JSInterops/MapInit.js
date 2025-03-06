@@ -126,6 +126,14 @@ function mapEventIntializations(dotNetHelper) {
     mapVars.map.on('geosearch/showlocation', function (event) {
         if (event.location.isCustom) {
             console.log("Selected a custom trail:", event.location.label);
+
+            const location = event.location.location;
+            const trailid = event.location.trailid;
+            const trailname = event.location.label;
+
+            console.log("Coordinates: ", location);
+
+            panToLocation(location.coordinates[1], location.coordinates[0])
         } else {
             console.log("Selected a default OSM result:", event.location.label);
         }

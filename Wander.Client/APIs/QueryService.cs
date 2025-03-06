@@ -49,10 +49,10 @@ public class QueryService
     }
 
     //Executes a SELECT query to get trail names
-    public async Task<List<string>> GetTrailNamesAsync()
+    public async Task<List<Trail>> GetTrailsAsync()
     {
-        return await _context.Database.SqlQueryRaw<string>(
-            $"SELECT TrailName FROM Trails ORDER BY TrailID").ToListAsync();
+        return await _context.Database.SqlQueryRaw<Trail>(
+            $"SELECT TrailID, TrailName, TrailLength, ST_AsGeoJSON(ST_Transform(TrailHead, 4326)) as TrailHead FROM Trails ORDER BY TrailID").ToListAsync();
     }
 
     //Executes a SELECT query to get the trail segment
@@ -96,8 +96,8 @@ public class QueryService
     {
         // Insert trail
         await _context.Database.ExecuteSqlInterpolatedAsync($@"
-        INSERT INTO Trails (TrailName, TrailLength) 
-        VALUES ({request.trail.TrailName}, {request.way.Distance});
+        INSERT INTO Trails (TrailName, TrailLength, TrailHead) 
+        VALUES ({request.trail.TrailName}, {request.way.Distance}, ST_SetSRID(ST_GeomFromGeoJSON({request.trail.TrailHead}), 4326));
         ");
 
         // Retrieve the TrailID

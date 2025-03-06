@@ -17,6 +17,7 @@ export class CustomSearchProvider extends GeoSearch.OpenStreetMapProvider {
             .map(trail => ({
                 label: `${trail.TrailName} Trail (Custom)`,
                 trailId: trail.TrailID,
+                location: trail.TrailHead,
                 isCustom: true
             }));
 
