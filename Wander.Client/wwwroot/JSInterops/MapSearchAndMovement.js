@@ -10,7 +10,7 @@ import { CustomSearchProvider } from './JSClasses.js';
 //******************************************************************
 // Initialize the search bar with both sources
 export async function setupSearchControl() {
-    console.log("In setup");
+    console.log("In setup 2");
     const trails = await fetchTrailNames();
     const provider = new CustomSearchProvider(trails);
 
@@ -24,8 +24,18 @@ export async function setupSearchControl() {
 //******************************************************************
 //Gets the trail names from the database
 async function fetchTrailNames() {
-    const response = await fetch("/api/trail/names");
-    return response.ok ? await response.json() : [];
+    console.log("In fetch");
+    try {
+        const response = await fetch("api/trail/names");
+        console.log("After fetch");
+        if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+        return await response.json();
+    } catch (error) {
+        console.error("Fetch failed:", error);
+        return [];
+    }
 }
 
 //******************************************************************

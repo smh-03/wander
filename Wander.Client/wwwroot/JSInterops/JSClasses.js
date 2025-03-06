@@ -13,6 +13,7 @@ export class CustomSearchProvider extends GeoSearch.OpenStreetMapProvider {
 
         // Find matching trails from the custom trail list
         const matchingTrails = this.trails
+            .filter(trail => trail.TrailName)
             .filter(trail => trail.TrailName.toLowerCase().startsWith(query.toLowerCase()))
             .map(trail => ({
                 label: `${trail.TrailName} Trail (Custom)`,
