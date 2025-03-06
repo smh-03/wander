@@ -16,6 +16,7 @@ export function setZoomThreshold(threshold) {
 export function hideLayer() {
     if (mapVars.geojsonGroup && mapVars.map.hasLayer(mapVars.geojsonGroup)) {
         mapVars.map.removeLayer(mapVars.geojsonGroup);
+        mapVars.hotlineLayer.clearLayers();
     }
 }
 
@@ -73,10 +74,9 @@ async function generateHotLine(feature) {
                 let max
                 L.hotline(coords, {
                     min: Math.min(...elevations),
-                    max: Math.max(...elevations)
+                    max: Math.max(...elevations),
+                    weight:11
                 }).addTo(mapVars.hotlineLayer);
-                mapVars.map.removeLayer(mapVars.hotlineLayer);
-                mapVars.map.addLayer(mapVars.hotlineLayer);
             })
         );    
 }
@@ -140,6 +140,7 @@ export function addLines(data) {
 
                 layer.on('mouseout', function () {
                     mapVars.map.closePopup();
+                    mapVars.hotlineLayer.clearLayers();
                 });
 
                 layer.on('click', function (e) {
