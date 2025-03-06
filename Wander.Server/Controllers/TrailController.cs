@@ -26,19 +26,20 @@ namespace Wander.Server.Controllers
         }
 
         [HttpGet("names")]
-        public async Task<ActionResult<List<Trail>>> GetTrailNames()
+        public async Task<IActionResult> GetTrailNames()
         {
-            var trails = await _context.Database.SqlQueryRaw<Trail>("SELECT * FROM Trails;").ToListAsync();
+            var trails = _context.Trails.FromSqlRaw("SELECT * FROM Trails;").ToListAsync();
 
             return Ok(trails);
         }
 
-        [HttpGet("{trailId}")]
-        public async Task<ActionResult<List<TrailSegment>>> GetTrailData(int trailid)
+        [HttpGet("{trailid}")]
+        public async Task<IActionResult> GetTrailLocations(int trailid)
         {
-            var trails = await _context.Database.SqlQueryRaw<TrailSegment>($"SELECT * FROM TrailSegments WHERE TrailID = {trailid}").ToListAsync();
+            var result = await _context.Database.SqlQueryRaw<(double latitude, double longitude)>(
+                        $"SELECT ST_X(SegmentPath) AS X, ST_Y(SegmentPath) AS Y FROM TrailSegments WHERE TrailID = {trailid}").ToListAsync();
 
-            return Ok(trails);
+            return Ok(result);
         }
     }
 }

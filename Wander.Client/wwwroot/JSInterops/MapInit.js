@@ -123,25 +123,11 @@ function mapEventIntializations(dotNetHelper) {
         }
     });
 
-    mapVars.map.on('geosearch/showlocation', async function (event) {
+    mapVars.map.on('geosearch/showlocation', function (event) {
         if (event.location.isCustom) {
-            const trailId = event.location.trailId;
-            const trailData = await fetchTrailData(trailId);
-
-            if (trailData.length > 0) {
-                // Get the first segment's coordinates
-                const firstPoint = trailData[0]; // Assuming trailData contains X, Y coordinates for each point
-                const latLng = L.latLng(firstPoint.Y, firstPoint.X); // Switch X and Y if necessary
-
-                // Move camera to the trail's location and zoom in
-                mapVars.map.setView(latLng, 12); // You can adjust zoom level as needed
-            } else {
-                console.log("No trail data found for this trail.");
-            }
-
             console.log("Selected a custom trail:", event.location.label);
         } else {
-            console.log("Selected an OSM location:", event.location.label);
+            console.log("Selected a default OSM result:", event.location.label);
         }
     });
 

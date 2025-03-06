@@ -22,17 +22,22 @@ export async function setupSearchControl() {
 }
 
 //******************************************************************
-//Gets the trail names from the database
-async function fetchTrailNames() {
-    console.log("before fetching");
-    const response = await fetch("/api/trail/names");
-    console.log("after fetching");
-    return response.ok ? await response.json() : [];
+// Initialize the search bar with both sources
+export async function setupSearchControl() {
+    const trails = await fetchTrailNames();
+    const provider = new CustomSearchProvider(trails);
+
+    const searchControl = new GeoSearch.GeoSearchControl({
+        provider: provider
+    });
+
+    mapVars.map.addControl(searchControl);
 }
 
-// Fetch trail data (map segments) by TrailID
-async function fetchTrailData(trailId) {
-    const response = await fetch(`/api/trail/${trailId}`); // Fixed URL template
+//******************************************************************
+//Gets the trail names from the database
+async function fetchTrailNames() {
+    const response = await fetch("/api/trail/names");
     return response.ok ? await response.json() : [];
 }
 
