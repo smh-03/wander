@@ -17,12 +17,13 @@ namespace Wander.Server.Controllers
     public class UserController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
-        Random rand = new Random();
         private readonly QueryService _queryService;
+        Random rand = new Random();
 
         //******************************************************************************
         public UserController(ApplicationDbContext context)
         {
+            _context = context;
             _queryService = new QueryService(context);
         }
 
@@ -93,6 +94,19 @@ namespace Wander.Server.Controllers
                 return Ok(-2);
 
             return Ok(userByName[0].UserID);
+        }
+
+        [HttpGet("verifyUser")]
+        public async Task<ActionResult<bool>> VerifyUser(string name, string password)
+        {
+            var userByName = await _queryService.RunSelectUserByNameAsync(name);
+            string hashedProvidedPassword = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(password + userByName[0].Salt)));
+            var verify = await _queryService.RunVerification(name, hashedProvidedPassword);
+            if (userByName.Any())
+            {
+                return true;
+            }
+            return false;
         }
     }
 }

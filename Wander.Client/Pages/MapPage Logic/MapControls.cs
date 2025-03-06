@@ -1,4 +1,4 @@
-﻿using Microsoft.JSInterop;
+using Microsoft.JSInterop;
 using NetTopologySuite.IO;
 using System.Net.NetworkInformation;
 using System.Text.Json;
@@ -126,7 +126,10 @@ namespace Wander.Client.Pages
                 Waypoint = geoJson
             };
 
-            await waypointservice.PostPointAsync(newPoint);
+            if (await userservice.VerifyUser(currentUser))
+            {
+                await waypointservice.PostPointAsync(newPoint);
+            }
         }
 
         //******************************************************************
