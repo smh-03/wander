@@ -39,11 +39,5 @@ namespace Wander.Client.Pages
                 await UploadWays();
             }
         }
-
-        [JSInvokable]
-        public async Task<string> GetElevations(string elevations)
-        {
-            await fetch("https://www.elevation-api.eu/v1/elevation?pts=" + elevations);
-        }
     }
 }

@@ -24,6 +24,7 @@ function mapAndLayerIntializations() {
     mapVars.geojsonGroupBuffer = L.layerGroup();
     mapVars.markerGroup = L.layerGroup();
     mapVars.plottingLayer = L.layerGroup();
+    mapVars.hotlineLayer = L.layerGroup();
 
     const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19
@@ -37,7 +38,7 @@ function mapAndLayerIntializations() {
     mapVars.map = L.map('map', {
         center: [42.9446, -122.1090],
         zoom: 12,
-        layers: [osm, mapVars.geojsonGroup, mapVars.geojsonGroupBuffer, mapVars.markerGroup, mapVars.plottingLayer],
+        layers: [osm, mapVars.geojsonGroup, mapVars.geojsonGroupBuffer, mapVars.markerGroup, mapVars.plottingLayer, mapVars.hotlineLayer],
         pmIgnore: false
     });
 

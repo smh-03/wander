@@ -33,7 +33,7 @@ function generateTrailPopup(feature) {
     if (!feature.properties) {
         return "no data available";
     }
-    console.log(feature.properties); // Add this to check the properties
+    //console.log(feature.properties); // Add this to check the properties
 
     let terrain = feature.properties.terrain || "Unknown Terrain";
     let distance = feature.properties.distance || "Unknown Distance";
@@ -56,19 +56,29 @@ async function generateHotLine(feature) {
     //format string for api call
     let coordString = "[[" + coords.join('],[') + "]]";
     //call api on all coords
-    const response = await fetch("https://www.elevation-api.eu/v1/elevation?pts=" + coordString);
-    //parse into array
-    const elevationsJSON = JSON.parse(response);
-    const elevations = elevationsJSON.elevations;
+    //then convert the reponse to json, then take the content
+    //thank CORS for this garbage
+    const response = await fetch(
+        "https://corsproxy.io/?url=https://www.elevation-api.eu/v1/elevation?pts=" + coordString)
+        .then(response => response.json()
+            .then(content => {
+                const elevations = content.elevations;
 
-    //add the z-axis to the array
-    for (let i = 0; i < elevations.length; i++)
-    {
-        coords[i].push(elevations[i]);
-    }
-        
-    //generate a hotline
-    L.hotline(coords).addTo(mapVars.map);
+                //add the z-axis to the array
+                for (let i = 0; i < elevations.length; i++) {
+                    coords[i].push(elevations[i]);
+                }
+                console.log(Math.max(elevations));
+                //generate a hotline with arguments
+                let max
+                L.hotline(coords, {
+                    min: Math.min(...elevations),
+                    max: Math.max(...elevations)
+                }).addTo(mapVars.hotlineLayer);
+                mapVars.map.removeLayer(mapVars.hotlineLayer);
+                mapVars.map.addLayer(mapVars.hotlineLayer);
+            })
+        );    
 }
 
 //******************************************************************
@@ -131,6 +141,7 @@ export function addLines(data) {
                 layer.on('mouseout', function () {
                     mapVars.map.closePopup();
                 });
+
                 layer.on('click', function (e) {
                     if (mapVars.isAddLinesToPlottingEnabled) {
                         const geoJson = e.target.toGeoJSON();
