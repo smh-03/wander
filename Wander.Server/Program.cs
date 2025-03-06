@@ -38,7 +38,6 @@ namespace Wander.Server
                 options.SerializerOptions.WriteIndented = true;
             });
 
-
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
@@ -65,7 +64,6 @@ namespace Wander.Server
             app.MapFallbackToFile("index.html");
 
             app.Run();
-
         }
     }
 }

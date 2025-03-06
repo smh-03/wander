@@ -42,6 +42,35 @@ function generateTrailPopup(feature) {
             <b>Path Distance:</b> ${distance}<br>`;
 }
 
+//****************************************
+// generates elevation profile
+async function generateHotLine(feature) {
+    if (!feature.geometry) {
+        return "no data available";
+    }
+    let coords = [];
+    //swap lat and lon
+    for (let i = 0; i < feature.geometry.coordinates.length; i++) {
+        coords.push([feature.geometry.coordinates[i][1], feature.geometry.coordinates[i][0]]);
+    }
+    //format string for api call
+    let coordString = "[[" + coords.join('],[') + "]]";
+    //call api on all coords
+    const response = await fetch("https://www.elevation-api.eu/v1/elevation?pts=" + coordString);
+    //parse into array
+    const elevationsJSON = JSON.parse(response);
+    const elevations = elevationsJSON.elevations;
+
+    //add the z-axis to the array
+    for (let i = 0; i < elevations.length; i++)
+    {
+        coords[i].push(elevations[i]);
+    }
+        
+    //generate a hotline
+    L.hotline(coords).addTo(mapVars.map);
+}
+
 //******************************************************************
 // Invokes UploadDataBounded() in blazor c# code
 export function loadOnStop() {
@@ -67,11 +96,9 @@ export function addLines(data) {
     }
 
     let newLayerGroup = L.layerGroup();
-
     //  go through data
     data.forEach(trail => {
         let geojson_data = JSON.parse(String(trail));
-
         //  Set trail
         let outerTrail = L.geoJSON(geojson_data, {
             pmIgnore: true,
@@ -98,6 +125,7 @@ export function addLines(data) {
                         .setLatLng(e.latlng)
                         .setContent(popupContent)
                         .openOn(mapVars.map);
+                    generateHotLine(feature);
                 });
 
                 layer.on('mouseout', function () {
