@@ -8,6 +8,7 @@
 import { mapVars } from './MapGlobalVariables.js';
 import { setupSearchControl } from './MapSearchAndMovement.js';
 import { loadOnStop, showLayer, hideLayer, splitTrail, RemovePlottedTrail } from './MapContent.js';
+import { getDistance } from './MapUtil.js';
 
 // All global variables are reset on page load
 
@@ -127,7 +128,6 @@ function mapEventIntializations(dotNetHelper) {
         if (event.location.isCustom) {
             console.log("Selected a custom trail:", event.location.label);
             // Use x and y properties
-            panToLocation(event.location.y, event.location.x);
         } else {
             console.log("Selected a default result:", event.location.label);
         }
