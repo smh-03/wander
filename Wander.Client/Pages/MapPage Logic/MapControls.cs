@@ -139,10 +139,16 @@ namespace Wander.Client.Pages
             var jsonTrail = await _module.InvokeAsync<string>("getSelectedTrail");
             if (!string.IsNullOrEmpty(jsonTrail))
             {
+                (double[] start, double[] end) = GetLineEndpoints(jsonTrail);
+
+                string head = $"{{ \"type\": \"Point\", \"coordinates\": [{start[1]}, {start[0]}] }}";
+
                 var newTrail = new Trail
                 {
-                    TrailName = trailName
+                    TrailName = trailName,
+                    TrailHead = head
                 };
+
                 var newTrailSegment = new TrailSegment
                 {
                     Terrain = "",

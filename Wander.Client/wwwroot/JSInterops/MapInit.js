@@ -8,6 +8,7 @@
 import { mapVars } from './MapGlobalVariables.js';
 import { setupSearchControl } from './MapSearchAndMovement.js';
 import { loadOnStop, showLayer, hideLayer, splitTrail, RemovePlottedTrail } from './MapContent.js';
+import { getDistance } from './MapUtil.js';
 
 // All global variables are reset on page load
 
@@ -122,11 +123,13 @@ function mapEventIntializations(dotNetHelper) {
             }
         }
     });
+
     mapVars.map.on('geosearch/showlocation', function (event) {
         if (event.location.isCustom) {
             console.log("Selected a custom trail:", event.location.label);
+            // Use x and y properties
         } else {
-            console.log("Selected a default OSM result:", event.location.label);
+            console.log("Selected a default result:", event.location.label);
         }
     });
 
