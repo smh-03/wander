@@ -17,6 +17,7 @@ export class CustomSearchProvider extends GeoSearch.OpenStreetMapProvider {
         // Find matching trails from the custom trail list
         const matchingTrails = this.trails
             .filter(trail => trail.trailName && trail.trailHead)
+            .filter(trail => !(trail.trailName.startsWith("Unnamed")))
             .map(trail => {
                 let parsed;
                 try {
