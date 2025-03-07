@@ -239,10 +239,5 @@ namespace Wander.Client.Pages
             public TrailSegment way { get; set; }
             public int userid { get; set; }
         }
-        public class TrailLocationDto
-        {
-            public double X { get; set; }  // Longitude
-            public double Y { get; set; }  // Latitude
-        }
     }
 }
