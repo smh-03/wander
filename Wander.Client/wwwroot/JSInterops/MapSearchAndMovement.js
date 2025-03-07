@@ -19,6 +19,8 @@ export async function setupSearchControl() {
     });
 
     mapVars.map.addControl(searchControl);
+
+    console.log("Added control. Trails: ", trails);
 }
 
 //******************************************************************
@@ -28,10 +30,15 @@ async function fetchTrailNames() {
     try {
         const response = await fetch("api/trail/names");
         console.log("After fetch");
+
         if (!response.ok) {
             throw new Error(`HTTP error! Status: ${response.status}`);
         }
-        return await response.json();
+
+        const data = await response.json();
+        console.log("API Response Data:", data);
+
+        return data;
     } catch (error) {
         console.error("Fetch failed:", error);
         return [];

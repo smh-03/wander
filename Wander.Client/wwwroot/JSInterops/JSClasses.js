@@ -1,5 +1,8 @@
 ﻿//******************************************************************
 // Custom search provider that merges OSM search with trail names
+
+import { mapVars } from './MapGlobalVariables.js';
+
 export class CustomSearchProvider extends GeoSearch.OpenStreetMapProvider {
     constructor(trails) {
         super();
@@ -13,14 +16,30 @@ export class CustomSearchProvider extends GeoSearch.OpenStreetMapProvider {
 
         // Find matching trails from the custom trail list
         const matchingTrails = this.trails
-            .filter(trail => trail.TrailName)
-            .filter(trail => trail.TrailName.toLowerCase().startsWith(query.toLowerCase()))
-            .map(trail => ({
-                label: `${trail.TrailName} Trail (Custom)`,
-                trailId: trail.TrailID,
-                location: trail.TrailHead,
-                isCustom: true
-            }));
+            .filter(trail => trail.trailName && trail.trailHead)
+            .map(trail => {
+                let parsed;
+                try {
+                    parsed = JSON.parse(trail.trailHead);
+                } catch (error) {
+                    console.error("Error parsing trailHead:", trail.trailHead);
+                    return null;
+                }
+                if (!parsed.coordinates || parsed.coordinates.length < 2) {
+                    console.error("Invalid coordinates for trail:", trail);
+                    return null;
+                }
+                return {
+                    label: `${trail.trailName} Trail (Custom)`,
+                    x: parsed.coordinates[0], // Longitude
+                    y: parsed.coordinates[1], // Latitude
+                    trailId: trail.trailID,
+                    isCustom: true
+                };
+            })
+            .filter(result => result !== null);
+
+
 
         // Return custom trails and OSM results combined
         return [...matchingTrails, ...osmResults.map(result => ({ ...result, isCustom: false }))];
