@@ -106,6 +106,13 @@ function mapControlIntializations() {
     //  Initialize almostOver
     mapVars.map.almostOver = new L.Handler.AlmostOver(mapVars.map);
     mapVars.map.almostOver.enable();
+
+    //Initialize ruler
+    const mapScale = new L.Control.scale({
+        position: "bottomright",
+        option1: "value",
+    });
+    mapScale.addTo(mapVars.map);
 }
 
 window.mostRecentLine = null;
