@@ -34,6 +34,10 @@ function mapAndLayerIntializations() {
         maxZoom: 19
     });
 
+    var satelliteMap = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+    });
+
     // Initialize map with layers
     mapVars.map = L.map('map', {
         center: [42.9446, -122.1090],
@@ -45,7 +49,8 @@ function mapAndLayerIntializations() {
     // Setup layer controls
     mapVars.baseMaps = {
         "OpenStreetMap": osm,
-        "OpenTopoMap": openTopoMap
+        "OpenTopoMap": openTopoMap,
+        "SatelliteMap": satelliteMap
     };
 
     mapVars.overlayMaps = {
