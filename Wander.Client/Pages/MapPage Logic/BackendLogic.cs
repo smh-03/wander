@@ -224,14 +224,6 @@ namespace Wander.Client.Pages
             _loadingOnStop = !_loadingOnStop;
         }
 
-        //******************************************************************
-        async Task<List<String>> GetPlottingTrails()
-        {
-            List<string> trails = await _module.InvokeAsync<List<string>>("GetPlotTrails");
-            Console.WriteLine("GOT {0} TRAILS FROM PLOTTING",trails.Count);
-            return trails;
-        }
-
         //Data Transfer Object to send data to server as one paramter for trail submission
         public class TrailRequest
         {

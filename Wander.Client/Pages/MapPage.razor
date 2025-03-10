@@ -40,9 +40,8 @@
                     </span>;
             }
             <SubMenu Key="PlotOptions" TitleTemplate=PlotMenu>
-                <Button Ghost @onclick="GetPlottingTrails">Save Current Plot</Button>
+                <Button Ghost @onclick="SubmitTrail">Save Current Plot</Button>
                 <Input @bind-Value="trailName" placeholder="Enter Trail Name"/>
-                <Button Ghost @onclick="SubmitTrail">Submit Trail</Button>
 
             </SubMenu>
             @{

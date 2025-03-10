@@ -136,8 +136,9 @@ namespace Wander.Client.Pages
         // Adds a new trail to the database
         public async Task SubmitTrail()
         {
-            var jsonTrail = await _module.InvokeAsync<string>("getSelectedTrail");
-            if (!string.IsNullOrEmpty(jsonTrail))
+            List<string> alltrails = await _module.InvokeAsync<List<string>>("GetPlotTrails");
+
+            if (!string.IsNullOrEmpty(alltrails[0]))
             {
                 (double[] start, double[] end) = GetLineEndpoints(jsonTrail);
 
