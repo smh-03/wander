@@ -97,12 +97,11 @@ public class QueryService
         // Insert trail
         await _context.Database.ExecuteSqlInterpolatedAsync($@"
         INSERT INTO Trails (TrailName, TrailLength, TrailHead) 
-        VALUES ({request.trail.TrailName}, {request.way.Distance}, ST_SetSRID(ST_GeomFromGeoJSON({request.trail.TrailHead}), 4326));
-        ");
+        VALUES ({request.trail.TrailName}, {request.way.Distance}, ST_SetSRID(ST_GeomFromGeoJSON({request.trail.TrailHead}), 4326));");
 
         // Retrieve the TrailID
         var trail = await _context.Trails.FromSqlInterpolated(
-            $"SELECT * FROM Trails AS t WHERE t.TrailName = {request.trail.TrailName}").ToListAsync();
+            $"SELECT t.TrailID, t.TrailName, t.TrailLength, ST_AsGeoJSON(ST_Transform(t.TrailHead, 4326)) as TrailHead FROM Trails as t WHERE t.TrailName = {request.trail.TrailName}").ToListAsync();
 
         //Get the largest (newest) TrailID with this name
         int trailid = trail.Max(ts => ts.TrailID);
