@@ -228,7 +228,7 @@ namespace Wander.Client.Pages
         public class TrailRequest
         {
             public Trail trail { get; set; }
-            public TrailSegment way { get; set; }
+            public List<TrailSegment> way { get; set; }
             public int userid { get; set; }
         }
     }
