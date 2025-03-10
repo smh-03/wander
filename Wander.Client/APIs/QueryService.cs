@@ -97,7 +97,7 @@ public class QueryService
         // Insert trail
         await _context.Database.ExecuteSqlInterpolatedAsync($@"
         INSERT INTO Trails (TrailName, TrailLength, TrailHead) 
-        VALUES ({request.trail.TrailName}, {0}, ST_SetSRID(ST_GeomFromGeoJSON({request.trail.TrailHead}), 4326));");
+        VALUES ({request.trail.TrailName}, 0, ST_SetSRID(ST_GeomFromGeoJSON({request.trail.TrailHead}), 4326));");
 
         // Retrieve the TrailID
         var trail = await _context.Trails.FromSqlInterpolated(
@@ -143,7 +143,7 @@ public class QueryService
         }
 
         List<TrailSegment> newSegments = await _context.TrailSegments.FromSqlInterpolated(@$"
-                        SELECT * FROM TrailSegments WHERE TrailID = {trailid};").ToListAsync();
+                        SELECT TrailID, SegmentID, Terrain, Distance, ST_AsGeoJSON(ST_Transform(SegmentPath, 4326)) AS SegmentPath FROM TrailSegments WHERE TrailID = {trailid};").ToListAsync();
 
         var totallength = newSegments.Sum(ln => ln.Distance);
 
