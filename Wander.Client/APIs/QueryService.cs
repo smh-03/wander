@@ -52,7 +52,7 @@ public class QueryService
     public async Task<List<Trail>> GetTrailsAsync()
     {
         return await _context.Database.SqlQueryRaw<Trail>(
-            $"SELECT TrailID, TrailName, TrailLength, ST_AsGeoJSON(ST_Transform(TrailHead, 4326)) as TrailHead FROM Trails ORDER BY TrailID").ToListAsync();
+            $"SELECT TrailID, TrailName, TrailLength, ST_AsGeoJSON(ST_Transform(TrailHead, 4326)) as TrailHead FROM Trails WHERE TrailID > 228715 ORDER BY TrailID").ToListAsync();
     }
 
     //Executes a SELECT query to get the trail segment

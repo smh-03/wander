@@ -10,14 +10,19 @@ export class CustomSearchProvider extends GeoSearch.OpenStreetMapProvider {
     }
 
     async search({ query }) {
-        console.log("In search");
+        console.log("Search function called with query:", query);
+        console.log("Current trails data:", this.trails);
+
         // Get default OSM results
         const osmResults = await super.search({ query });
 
-        // Find matching trails from the custom trail list
+        // Find matching trails from the custom trail list based on the query
         const matchingTrails = this.trails
             .filter(trail => trail.trailName && trail.trailHead)
-            .filter(trail => !(trail.trailName.startsWith("Unnamed")))
+            .filter(trail =>
+                !(trail.trailName.startsWith("Unnamed")) &&
+                trail.trailName.toLowerCase().includes(query.toLowerCase()) // Filter by query
+            )
             .map(trail => {
                 let parsed;
                 try {
@@ -40,9 +45,9 @@ export class CustomSearchProvider extends GeoSearch.OpenStreetMapProvider {
             })
             .filter(result => result !== null);
 
+        console.log("Matching Trails:", matchingTrails);
 
-
-        // Return custom trails and OSM results combined
+        // Return combined results
         return [...matchingTrails, ...osmResults.map(result => ({ ...result, isCustom: false }))];
     }
 }
