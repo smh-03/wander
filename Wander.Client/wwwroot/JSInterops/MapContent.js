@@ -17,7 +17,7 @@ export function hideLayer() {
     if (mapVars.geojsonGroup && mapVars.map.hasLayer(mapVars.geojsonGroup)) {
         mapVars.map.removeLayer(mapVars.geojsonGroup);
     }
-    console.log("got here");
+
     if (mapVars.plotGroup && mapVars.map.hasLayer(mapVars.plotGroup)) {
         mapVars.map.removeLayer(mapVars.plotGroup);
     }
@@ -33,7 +33,7 @@ export function showLayer() {
     if (mapVars.geojsonGroup && !mapVars.map.hasLayer(mapVars.geojsonGroup)) {
         mapVars.map.addLayer(mapVars.geojsonGroup);
     }
-    console.log("got here");
+    
     if (mapVars.plotGroup && !mapVars.map.hasLayer(mapVars.plotGroup)) {
         mapVars.map.addLayer(mapVars.plotGroup);
     }
