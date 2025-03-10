@@ -108,5 +108,12 @@ namespace Wander.Server.Controllers
             }
             return false;
         }
+
+        [HttpGet("arbitraryTask")]
+        public async Task<ActionResult<int>> ArbitraryTask(string name)
+        {
+            await _queryService.RunSelectUserByNameAsync(name);
+            return 0;
+        }
     }
 }
