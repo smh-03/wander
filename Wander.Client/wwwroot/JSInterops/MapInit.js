@@ -245,45 +245,49 @@ function initializePlotting() {
         name: "eraseAll",
         block: "custom",
         className: "leaflet-pm-icon-delete",
-        title: "Erase All Drawings",
+        title: "Erase All Drawings (Shortcut: e)",
         toggle: false,
-        onClick: () => {
-            mapVars.plottingLayer.clearLayers();
-        },
+        onClick: eraseAllDrawings,
     });
+    function eraseAllDrawings() {
+        mapVars.plottingLayer.clearLayers();
+    }
 
     /* ADD EXISTING TRAILS */
     mapVars.map.pm.Toolbar.createCustomControl({
         name: "addExistingTrails",
         block: "custom",
         className: "leaflet-pm-icon-rotate",
-        title: "Add Existing Trails to Plot",
-        onClick: () => {
-            mapVars.isAddLinesToPlottingEnabled = !mapVars.isAddLinesToPlottingEnabled;
-        },
+        title: "Add Existing Trails to Plot (Shortcut: a)",
+        onClick: toggleAddExistingTrails,
     });
+    function toggleAddExistingTrails() {
+        mapVars.isAddLinesToPlottingEnabled = !mapVars.isAddLinesToPlottingEnabled;
+    }
 
     /* TOGGLE SPLITTING */
     mapVars.map.pm.Toolbar.createCustomControl({
         name: "splitTrails",
         block: "custom",
         className: "leaflet-pm-icon-cut",
-        title: "Split a trail",
-        onClick: () => {
-            mapVars.isSplittingEnabled = !mapVars.isSplittingEnabled;
-        },
+        title: "Split a trail (Shortcut: s)",
+        onClick: toggleSplitting,
     });
+    function toggleSplitting() {
+        mapVars.isSplittingEnabled = !mapVars.isSplittingEnabled;
+    }
 
     /* TOGGLE ERASING */
     mapVars.map.pm.Toolbar.createCustomControl({
         name: "eraseTrails",
         block: "custom",
         className: "leaflet-pm-icon-delete",
-        title: "Erase trails",
-        onClick: () => {
-            mapVars.isEraseEnabled = !mapVars.isEraseEnabled;
-        },
+        title: "Erase trails (Shortcut: d)",
+        onClick: toggleErasing,
     });
+    function toggleErasing() {
+        mapVars.isEraseEnabled = !mapVars.isEraseEnabled;
+    }
 
     mapVars.map.pm.setPathOptions({
         color: 'red'
@@ -299,6 +303,24 @@ function initializePlotting() {
                 splitTrail(newLine, event.latlng);
                 RemovePlottedTrail(newLine);
             });
+        }
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener("keydown", function (event) {
+        switch (event.key.toLowerCase()) {
+            case "e": // Erase all
+                eraseAllDrawings();
+                break;
+            case "a": // Add existing trails
+                toggleAddExistingTrails();
+                break;
+            case "s": // Toggle splitting
+                toggleSplitting();
+                break;
+            case "d": // Toggle erasing
+                toggleErasing();
+                break;
         }
     });
 }
