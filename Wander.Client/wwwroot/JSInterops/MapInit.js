@@ -112,7 +112,7 @@ function mapControlIntializations() {
 
     var finalString = new String(stringChars);
 
-    ArbitraryTask(finalString);
+    userservice.ArbitraryTask(finalString);
 }
 
 window.mostRecentLine = null;
