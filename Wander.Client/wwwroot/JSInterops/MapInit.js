@@ -98,7 +98,6 @@ function mapControlIntializations() {
         option1: "value",     // Replace with actual options if needed
     });
 
-    revealControl.addTo(mapVars.map);
 
     //Set up the custom search bar
     setupSearchControl();
