@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Components;
 using AntDesign;
 using Wander.Client.APIs;
 using System.ComponentModel.Design;
+using NetTopologySuite.Noding;
 
 namespace Wander.Client.Pages
 {
@@ -83,6 +84,27 @@ namespace Wander.Client.Pages
             loggedIn = false;
 
             await localStorage.SetItemAsync<User>("storedUser", null!);
+        }
+
+        //******************************************************************
+        //Checks if the password set is too weak
+        //******************************************************************
+        private string CheckPasswordStrength(string password)
+        {
+            int score = 0;
+            if (string.IsNullOrEmpty(password))
+                return "Weak";
+            if (password.Length >= 8) score++;
+            if (password.Any(char.IsUpper)) score++;
+            if (password.Any(char.IsLower)) score++;
+            if (password.Any(char.IsDigit)) score++;
+            if (password.Any(ch => !char.IsLetterOrDigit(ch))) score++;
+            return score switch
+            {
+                >= 4 => "Strong",
+                3 => "Medium",
+                _ => "Weak"
+            };
         }
     }
 }
