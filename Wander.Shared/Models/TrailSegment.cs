@@ -28,6 +28,8 @@ namespace Wander.Shared.Models
 
         public string? SegmentPath { get; set; }
 
+        public List<double>? ElevationPath { get; set; }
+
         [NotMapped]
         public Trail? Trail { get; set; }
     }

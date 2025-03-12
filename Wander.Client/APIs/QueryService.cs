@@ -59,7 +59,7 @@ public class QueryService
     public async Task<List<TrailSegment>> GetTrailSegmentAsync()
     {
         return await _context.TrailSegments.FromSqlInterpolated(
-            $"SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, ST_AsGeoJSON(ST_Transform(p.SegmentPath,4326)) as SegmentPath FROM planet_osm_line as p;"
+            $"SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, ST_AsGeoJSON(ST_Transform(p.SegmentPath,4326)) as SegmentPath, p.ElevationPath FROM planet_osm_line as p;"
         ).ToListAsync();
     }
 
@@ -68,7 +68,7 @@ public class QueryService
         double sw_lng, double sw_lat, double ne_lng, double ne_lat)
     {
         return await _context.TrailSegments.FromSqlInterpolated(@$"SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, 
-            ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath
+            ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath, p.ElevationPath
             FROM TrailSegments AS p
             WHERE ST_Transform(p.SegmentPath, 3857) &&
             ST_Transform(ST_MakeEnvelope({sw_lng}, {sw_lat}, {ne_lng}, {ne_lat}, 4326), 3857);"
@@ -80,7 +80,7 @@ public class QueryService
     public async Task<List<TrailSegment>> GetCrossingTrailSegmentsAsync(string wayId)
     {
         return await _context.TrailSegments.FromSqlInterpolated(
-            $"SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath FROM TrailSegments AS p WHERE ST_Crosses(ST_Transform(p.SegmentPath, 4326), ST_Transform((SELECT SegmentPath FROM TrailSegments WHERE SegmentID = {wayId}), 4326));"
+            $"SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath, p.ElevationPath FROM TrailSegments AS p WHERE ST_Crosses(ST_Transform(p.SegmentPath, 4326), ST_Transform((SELECT SegmentPath FROM TrailSegments WHERE SegmentID = {wayId}), 4326));"
         ).ToListAsync();
     }
 
@@ -120,7 +120,7 @@ public class QueryService
         string geojson = request.way.SegmentPath;
 
         return await _context.Database.ExecuteSqlInterpolatedAsync($@"
-            INSERT INTO TrailSegments (TrailID, Terrain, Distance, SegmentPath)
+            INSERT INTO TrailSegments (TrailID, Terrain, Distance, SegmentPath, ElevationPath)
             VALUES (
             {trailid}, 
             {request.way.Terrain}, 
@@ -135,7 +135,8 @@ public class QueryService
             WHEN jsonb_typeof(({geojson}::jsonb)) = 'object' AND ({geojson}::jsonb) ? 'type' AND ({geojson}::jsonb)->>'type' = 'Feature' 
             THEN ST_SetSRID(ST_GeomFromGeoJSON(({geojson}::jsonb)->'geometry'), 4326)
             ELSE ST_SetSRID(ST_GeomFromGeoJSON({geojson}), 4326)
-        END
+        END,
+            {request.way.ElevationPath}
             )
         ");
     }
