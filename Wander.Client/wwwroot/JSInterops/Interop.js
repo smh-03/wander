@@ -16,8 +16,7 @@ export {
     setZoomThreshold,
     getMapBounds,
     loadMapLocation,
-    
-    toggleRevealOSM
+    toggleRevealOSM,
     GetPlotTrails,
     getSelectedTrail
 }
