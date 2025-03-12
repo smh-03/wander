@@ -125,13 +125,18 @@ function mapEventIntializations(dotNetHelper) {
     });
 
     mapVars.map.on('geosearch/showlocation', function (event) {
+        console.log("GeoSearch Event:", event.location);
+
         if (event.location.isCustom) {
             console.log("Selected a custom trail:", event.location.label);
-            // Use x and y properties
+
+            // Manually set map view to the selected trail
+            mapVars.map.setView([event.location.y, event.location.x], 15); // Adjust zoom level as needed
         } else {
             console.log("Selected a default result:", event.location.label);
         }
     });
+
 
     // The click event. Take a wild guess
     mapVars.map.on('click', function (e) {

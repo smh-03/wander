@@ -20,8 +20,45 @@ export async function setupSearchControl() {
 
     mapVars.map.addControl(searchControl);
 
-    console.log("Added control. Trails: ", trails);
+    // Debugging: Check if search control was added successfully
+    console.log("Search control added successfully");
+
+    document.addEventListener('click', function (event) {
+        const searchResults = document.querySelectorAll('.leaflet-control-geosearch .results > *');
+
+        searchResults.forEach((result) => {
+            result.addEventListener('click', function () {
+                const selectedLabel = result.innerText.trim();
+                console.log("Clicked search result:", selectedLabel);
+
+                // Find the corresponding custom trail
+                const selectedTrail = provider.trails.find(trail =>
+                    trail.trailName && selectedLabel.includes(trail.trailName)
+                );
+
+                if (selectedTrail) {
+                    console.log("Moving to custom trail:", selectedTrail.trailName);
+
+                    let parsed;
+                    try {
+                        parsed = JSON.parse(selectedTrail.trailHead);
+                    } catch (error) {
+                        console.error("Error parsing trailHead:", selectedTrail.trailHead);
+                        return;
+                    }
+
+                    if (parsed.coordinates && parsed.coordinates.length >= 2) {
+                        mapVars.map.setView([parsed.coordinates[1], parsed.coordinates[0]], 15);
+                    } else {
+                        console.error("Invalid coordinates:", parsed.coordinates);
+                    }
+                }
+            });
+        });
+    });
+
 }
+
 
 //******************************************************************
 //Gets the trail names from the database
