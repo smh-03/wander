@@ -108,7 +108,7 @@ namespace Wander.Client.Pages
             if (password.Any(ch => !char.IsLetterOrDigit(ch))) score++;
             return score switch
             {
-                >= 4 => "Strong",
+                >= 5 => "Strong",
                 _ => "Weak"
             };
         }
