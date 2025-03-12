@@ -137,7 +137,7 @@ namespace Wander.Client.Pages
         // Adds a new trail to the database
         public async Task SubmitTrail()
         {
-            if (await userservice.VerifyUser(currentUser))
+            if (!(await userservice.VerifyUser(currentUser)))
             {
                 OnLogOut();
                 return;
