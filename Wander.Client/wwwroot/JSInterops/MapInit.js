@@ -8,6 +8,7 @@
 import { mapVars } from './MapGlobalVariables.js';
 import { setupSearchControl } from './MapSearchAndMovement.js';
 import { loadOnStop, showLayer, hideLayer, splitTrail, RemovePlottedTrail } from './MapContent.js';
+import { getDistance } from './MapUtil.js';
 
 // All global variables are reset on page load
 
@@ -33,6 +34,10 @@ function mapAndLayerIntializations() {
         maxZoom: 19
     });
 
+    var satelliteMap = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+    });
+
     // Initialize map with layers
     mapVars.map = L.map('map', {
         center: [42.9446, -122.1090],
@@ -44,7 +49,8 @@ function mapAndLayerIntializations() {
     // Setup layer controls
     mapVars.baseMaps = {
         "OpenStreetMap": osm,
-        "OpenTopoMap": openTopoMap
+        "OpenTopoMap": openTopoMap,
+        "SatelliteMap": satelliteMap
     };
 
     mapVars.overlayMaps = {
@@ -97,6 +103,8 @@ function mapControlIntializations() {
     mapVars.map.almostOver.enable();
 }
 
+window.mostRecentLine = null;
+
 //******************************************************************
 //  Map and window events
 function mapEventIntializations(dotNetHelper) {
@@ -115,11 +123,13 @@ function mapEventIntializations(dotNetHelper) {
             }
         }
     });
+
     mapVars.map.on('geosearch/showlocation', function (event) {
         if (event.location.isCustom) {
             console.log("Selected a custom trail:", event.location.label);
+            // Use x and y properties
         } else {
-            console.log("Selected a default OSM result:", event.location.label);
+            console.log("Selected a default result:", event.location.label);
         }
     });
 
@@ -150,7 +160,40 @@ function mapEventIntializations(dotNetHelper) {
             }
         }
     };
+
+    mapVars.map.on('pm:create', function (e) {
+        const layer = e.layer;
+        console.log('pm:create event triggered', e);
+
+        // Only handle line features
+        if (e.shape === 'Line') {
+            // Store the most recently created line
+            window.mostRecentLine = layer;
+
+            const preview = layer.toGeoJSON();
+            console.log('Line GeoJSON preview:', preview);
+        }
+    });
+
 }
+
+// Get the GeoJSON of the most recent line
+export function getSelectedTrail() {
+    console.log('getSelectedTrail called');
+
+    if (window.mostRecentLine) {
+        // Convert the single feature to GeoJSON without wrapping in a FeatureCollection
+        const singleFeature = window.mostRecentLine.toGeoJSON();
+
+        const jsonString = JSON.stringify(singleFeature);
+        console.log('Returning GeoJSON:', jsonString);
+
+        return jsonString;
+    }
+
+    // Return empty string if no line exists
+    return "";
+};
 
 // Adds a function to window so it can be accessed globally.
 // Helper is an object (a MapPage instance), so it can be remembered.
@@ -241,6 +284,7 @@ function initializePlotting() {
         color: 'red'
     });
 
+    //Runs when you finish plotting a line
     mapVars.map.on('pm:create', function (e) {
         // Check if the created shape is a line
         if (e.shape === 'Line' || e.shape === 'Polyline') {

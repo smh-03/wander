@@ -36,7 +36,9 @@ function generateTrailPopup(feature) {
     console.log(feature.properties); // Add this to check the properties
 
     let terrain = feature.properties.terrain || "Unknown Terrain";
-    let distance = feature.properties.distance || "Unknown Distance";
+    let distance = feature.properties.distance
+        ? (Math.round(feature.properties.distance * 100) / 100).toFixed(2)
+        : "Unknown Distance";       
 
     return `<b>Path Type:</b> ${terrain}<br>
             <b>Path Distance:</b> ${distance}<br>`;
@@ -110,7 +112,7 @@ export function addLines(data) {
                         // Create a new polyline from the GeoJSON (this preserves the feature data)
                         const duplicate = L.geoJSON(geoJson, {
                             style: {
-                                color: 'red'
+                                color: '#ff5533'
                                 //pmIgnore: true
                             }
                         }).getLayers()[0];
@@ -170,12 +172,17 @@ export function GetPlotTrails() {
 export function splitTrail(layer, clickLatLng) {
     if (!mapVars.isSplittingEnabled)
         return;
-
+    console.log("splitting started");
     //  Get geoJson
     let feature = layer.feature;
-    let color = layer.options.color;
+    let color = layer._color || layer.options.color;
+    //let color = layer.getLayers()[0].options.color;
+    console.log(color);
+    console.log(layer);
+    console.log("A");
     let color2 = chroma(color).brighten(1).hex();
-
+    console.log(color2);
+    console.log("B");
     //  check for geometry errors
     if (!feature || !feature.geometry || feature.geometry.type !== "LineString") {
         console.error("Error with feature geometry", feature);
@@ -205,9 +212,13 @@ export function splitTrail(layer, clickLatLng) {
     let newLayers = [];
 
     splitResult.features.forEach((f, index) => {
+        const trailColor = index === 0 ? color : color2;
+
         let newTrail = L.geoJSON(f, {
-            style: { color: index === 0 ? color : color2 }
+            style: { color: trailColor }
         });
+        newTrail._color = trailColor;
+        newTrail.feature = f;
 
         newTrail.on('click', function (e) {
             splitTrail(newTrail, e.latlng);
@@ -220,6 +231,7 @@ export function splitTrail(layer, clickLatLng) {
 
     // Storing the new layers in the original layer's reference
     layer._splitLayers = newLayers;
+    console.log("splitting finised");
 }
 
 //****************************************

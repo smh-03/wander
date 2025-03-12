@@ -9,6 +9,7 @@
 @inject Wander.Client.APIs.TrailSegmentService wayservice
 @inject Wander.Client.APIs.UserPointService waypointservice
 @inject Wander.Client.APIs.UserService userservice
+@inject Wander.Client.APIs.TrailSegmentService trailsegmentservice
 
 <Layout Class="overall-layout">
     <Sider Collapsible>
@@ -40,6 +41,9 @@
             }
             <SubMenu Key="PlotOptions" TitleTemplate=PlotMenu>
                 <Button Ghost @onclick="GetPlottingTrails">Save Current Plot</Button>
+                <Input @bind-Value="trailName" placeholder="Enter Trail Name"/>
+                <Button Ghost @onclick="SubmitTrail">Submit Trail</Button>
+
                 <Button Ghost @onclick="@(e => CallJSFunction("toggleRevealOSM"))">Toggle Location Info</Button>
             </SubMenu>
             @{
@@ -77,7 +81,7 @@
                               @ref="logInForm"
                               OnFinish="OnFinishLogIn"
                               OnFinishFailed="OnFinishFailedLogIn"
-                              LabelColSpan="8"
+                              LabelColSpan="12"
                               WrapperColSpan="16">
                             <FormItem Label="User Name">
                                 <Input @bind-Value="@context.Username" />
@@ -109,7 +113,7 @@
                             Model="@currentUser"
                             OnFinish="OnFinishRegister"
                             OnFinishFailed="OnFinishFailedRegister"
-                            LabelColSpan="8"
+                            LabelColSpan="12"
                             WrapperColSpan="16">
                             <FormItem Label="User Name">
                                 <Input @bind-Value="@context.Username" />
@@ -135,7 +139,7 @@
                 </Overlay>
                 <Unbound>
                     <div class="right-align">
-                          <Button RefBack=@context>Log In <Icon Type="@IconType.Outline.Down" /></Button>
+                          <Button class="login-button" RefBack=@context>Log In <Icon Type="@IconType.Outline.Down"/></Button>
                     </div>
                  </Unbound>
             </Dropdown>
@@ -143,8 +147,10 @@
             }
             @if(loggedIn)
             {
-                <text>Hello @currentUser.Username  </text>
-                <Button OnClick="OnLogOut">Log Out</Button>
+                <div class="right-align">
+                    <text>Hello @currentUser.Username</text>
+                    <Button class="login-button" OnClick="OnLogOut">Log Out </Button>
+                </div>
             }
         </Header>
         <Content  >
@@ -186,5 +192,10 @@
     display: flex;
     justify-content: flex-end;
     width: 100%;
-}
+    }
+
+    .login-button {
+        margin-right: 10px;
+        margin-top: 16px;
+    }
 </style>

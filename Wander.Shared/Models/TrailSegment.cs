@@ -28,7 +28,7 @@ namespace Wander.Shared.Models
 
         public string? SegmentPath { get; set; }
 
-        //IYKYK
+        [NotMapped]
         public Trail? Trail { get; set; }
     }
 }

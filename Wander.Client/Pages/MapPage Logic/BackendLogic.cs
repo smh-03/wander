@@ -1,4 +1,4 @@
-﻿using Microsoft.JSInterop;
+using Microsoft.JSInterop;
 using NetTopologySuite.IO;
 using System.Net.NetworkInformation;
 using System.Text.Json;
@@ -230,6 +230,14 @@ namespace Wander.Client.Pages
             List<string> trails = await _module.InvokeAsync<List<string>>("GetPlotTrails");
             Console.WriteLine("GOT {0} TRAILS FROM PLOTTING",trails.Count);
             return trails;
+        }
+
+        //Data Transfer Object to send data to server as one paramter for trail submission
+        public class TrailRequest
+        {
+            public Trail trail { get; set; }
+            public TrailSegment way { get; set; }
+            public int userid { get; set; }
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using Microsoft.JSInterop;
+using Microsoft.JSInterop;
 using NetTopologySuite.IO;
 using System.Net.NetworkInformation;
 using System.Text.Json;
@@ -11,6 +11,7 @@ using System.Windows.Input;
 using Wander.Client.Layout;
 using System.Xml.Linq;
 using System.Reflection;
+using Newtonsoft.Json.Linq;
 
 namespace Wander.Client.Pages
 {
@@ -37,6 +38,7 @@ namespace Wander.Client.Pages
         private string _loadingSetting => _loadingOnStop ? "On" : "Off";
 
         private string pointName = "";
+        private string trailName = "";
 
         // Holds the list of 'Way' objects to be displayed on the map.
         private List<TrailSegment>? _ways = new List<TrailSegment>();
@@ -125,7 +127,56 @@ namespace Wander.Client.Pages
                 Waypoint = geoJson
             };
 
-            await waypointservice.PostPointAsync(newPoint);
+            if (await userservice.VerifyUser(currentUser))
+            {
+                await waypointservice.PostPointAsync(newPoint);
+            }
+        }
+
+        //******************************************************************
+        // Adds a new trail to the database
+        public async Task SubmitTrail()
+        {
+            var jsonTrail = await _module.InvokeAsync<string>("getSelectedTrail");
+            if (!string.IsNullOrEmpty(jsonTrail))
+            {
+                JObject geoJson = JObject.Parse(jsonTrail);
+
+                // Check if it's a LineString
+                if (geoJson["type"]?.ToString() == "Feature")
+                {
+                    // If it's a Feature, get the geometry
+                    geoJson = (JObject)geoJson["geometry"];
+                }
+
+                // Get the coordinates array
+                JArray coordinates = (JArray)geoJson["coordinates"];
+
+                // The first element is the starting point
+                JArray startPoint = (JArray)coordinates[0];
+
+                // Convert to double array - typically [longitude, latitude]
+                double[] coords = startPoint.Select(p => (double)p).ToArray();
+
+                string head = $"{{ \"type\": \"Point\", \"coordinates\": [{coords[1]}, {coords[0]}] }}";
+
+                var newTrail = new Trail
+                {
+                    TrailName = trailName,
+                    TrailHead = head
+                };
+
+                var newTrailSegment = new TrailSegment
+                {
+                    Terrain = "",
+                    SegmentPath = jsonTrail
+                };
+
+                if (await userservice.VerifyUser(currentUser))
+                {
+                    await trailsegmentservice.AddWayAsync(newTrail, newTrailSegment, currentUser.UserID);
+                }
+            }
         }
 
         private async Task LocateEnterKeyEvent(KeyboardEventArgs e)
