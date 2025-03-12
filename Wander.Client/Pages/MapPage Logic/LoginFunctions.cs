@@ -18,6 +18,7 @@ namespace Wander.Client.Pages
         private bool registering = false;
         Form<User>? logInForm;
         Form<User>? registerForm;
+        private string passwordStrengthMessage;
 
         //******************************************************************
         // Triggers when login form is submitted
@@ -56,6 +57,13 @@ namespace Wander.Client.Pages
                 return;
             }
 
+            string strength = CheckPasswordStrength(currentUser.Password);
+            if (strength == "Weak")
+            {
+                registerForm?.SetValidationMessages("Password", ["Password is too weak."]);
+                return;
+            }
+
             currentUser.UserID = await userservice.RegisterUser(currentUser);
 
             if (currentUser.UserID == -1)
@@ -88,7 +96,6 @@ namespace Wander.Client.Pages
 
         //******************************************************************
         //Checks if the password set is too weak
-        //******************************************************************
         private string CheckPasswordStrength(string password)
         {
             int score = 0;
@@ -102,9 +109,16 @@ namespace Wander.Client.Pages
             return score switch
             {
                 >= 4 => "Strong",
-                3 => "Medium",
                 _ => "Weak"
             };
+        }
+
+        //******************************************************************
+        //Updates password strength
+        private void UpdatePasswordStrength(ChangeEventArgs e)
+        {
+            currentUser.Password = e.Value.ToString();
+            passwordStrengthMessage = CheckPasswordStrength(currentUser.Password);
         }
     }
 }

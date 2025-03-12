@@ -121,8 +121,9 @@
                                 <Input @bind-Value="@context.Username" />
                             </FormItem>
                             <FormItem Label="Password">
-                                <InputPassword @bind-Value="@context.Password" />
+                                <InputPassword @bind-Value="@currentUser.Password" @oninput="UpdatePasswordStrength"/>
                             </FormItem>
+                            <p>@passwordStrengthMessage</p>
                             <FormItem Label="Retype Password">
                                 <InputPassword @bind-Value="@confirmPassword" />
                             </FormItem>
