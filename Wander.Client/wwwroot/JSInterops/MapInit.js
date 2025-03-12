@@ -270,7 +270,7 @@ function initializePlotting() {
         name: "splitTrails",
         block: "custom",
         className: "leaflet-pm-icon-cut",
-        title: "Split a trail (Shortcut: s)",
+        title: "Split a trail (Shortcut: s)",//changes showing s
         onClick: toggleSplitting,
     });
     function toggleSplitting() {
@@ -282,7 +282,7 @@ function initializePlotting() {
         name: "eraseTrails",
         block: "custom",
         className: "leaflet-pm-icon-delete",
-        title: "Erase trails (Shortcut: d)",
+        title: "Erase trails (Shortcut: d)",//changes showing d
         onClick: toggleErasing,
     });
     function toggleErasing() {
