@@ -245,7 +245,7 @@ function initializePlotting() {
         name: "eraseAll",
         block: "custom",
         className: "leaflet-pm-icon-delete",
-        title: "Erase All Drawings (Shortcut: e)",
+        title: "Erase All Drawings (Shortcut: e)",//change showing e
         toggle: false,
         onClick: eraseAllDrawings,
     });
@@ -258,7 +258,7 @@ function initializePlotting() {
         name: "addExistingTrails",
         block: "custom",
         className: "leaflet-pm-icon-rotate",
-        title: "Add Existing Trails to Plot (Shortcut: a)",
+        title: "Add Existing Trails to Plot (Shortcut: a)",//change showing a
         onClick: toggleAddExistingTrails,
     });
     function toggleAddExistingTrails() {
