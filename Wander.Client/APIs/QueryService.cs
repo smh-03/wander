@@ -3,11 +3,14 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Xml.Linq;
+using AntDesign;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json.Linq;
 using Wander.Client.Classes;
 using Wander.Shared.Models;
 using static Wander.Client.Pages.MapPage;
+using Microsoft.AspNetCore;
+using Newtonsoft.Json;
 
 public class QueryService
 {
@@ -46,10 +49,10 @@ public class QueryService
     }
 
     //Executes a SELECT query to get trail names
-    public async Task<List<string>> GetTrailNamesAsync()
+    public async Task<List<Trail>> GetTrailsAsync()
     {
-        return await _context.Database.SqlQueryRaw<string>(
-            $"SELECT TrailName FROM Trails ORDER BY TrailID").ToListAsync();
+        return await _context.Database.SqlQueryRaw<Trail>(
+            $"SELECT TrailID, TrailName, TrailLength, ST_AsGeoJSON(ST_Transform(TrailHead, 4326)) as TrailHead FROM Trails ORDER BY TrailID").ToListAsync();
     }
 
     //Executes a SELECT query to get the trail segment
@@ -93,13 +96,12 @@ public class QueryService
     {
         // Insert trail
         await _context.Database.ExecuteSqlInterpolatedAsync($@"
-        INSERT INTO Trails (TrailName, TrailLength) 
-        VALUES ({request.trail.TrailName}, {request.way.Distance});
-        ");
+        INSERT INTO Trails (TrailName, TrailLength, TrailHead) 
+        VALUES ({request.trail.TrailName}, {request.way.Distance}, ST_SetSRID(ST_GeomFromGeoJSON({request.trail.TrailHead}), 4326));");
 
         // Retrieve the TrailID
         var trail = await _context.Trails.FromSqlInterpolated(
-            $"SELECT * FROM Trails AS t WHERE t.TrailName = {request.trail.TrailName}").ToListAsync();
+            $"SELECT t.TrailID, t.TrailName, t.TrailLength, ST_AsGeoJSON(ST_Transform(t.TrailHead, 4326)) as TrailHead FROM Trails as t WHERE t.TrailName = {request.trail.TrailName}").ToListAsync();
 
         //Get the largest (newest) TrailID with this name
         int trailid = trail.Max(ts => ts.TrailID);
@@ -134,6 +136,7 @@ public class QueryService
             THEN ST_SetSRID(ST_GeomFromGeoJSON(({geojson}::jsonb)->'geometry'), 4326)
             ELSE ST_SetSRID(ST_GeomFromGeoJSON({geojson}), 4326)
         END
-            )");
+            )
+        ");
     }
 }

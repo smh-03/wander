@@ -11,6 +11,7 @@ using System.Windows.Input;
 using Wander.Client.Layout;
 using System.Xml.Linq;
 using System.Reflection;
+using Newtonsoft.Json.Linq;
 
 namespace Wander.Client.Pages
 {
@@ -139,10 +140,32 @@ namespace Wander.Client.Pages
             var jsonTrail = await _module.InvokeAsync<string>("getSelectedTrail");
             if (!string.IsNullOrEmpty(jsonTrail))
             {
+                JObject geoJson = JObject.Parse(jsonTrail);
+
+                // Check if it's a LineString
+                if (geoJson["type"]?.ToString() == "Feature")
+                {
+                    // If it's a Feature, get the geometry
+                    geoJson = (JObject)geoJson["geometry"];
+                }
+
+                // Get the coordinates array
+                JArray coordinates = (JArray)geoJson["coordinates"];
+
+                // The first element is the starting point
+                JArray startPoint = (JArray)coordinates[0];
+
+                // Convert to double array - typically [longitude, latitude]
+                double[] coords = startPoint.Select(p => (double)p).ToArray();
+
+                string head = $"{{ \"type\": \"Point\", \"coordinates\": [{coords[1]}, {coords[0]}] }}";
+
                 var newTrail = new Trail
                 {
-                    TrailName = trailName
+                    TrailName = trailName,
+                    TrailHead = head
                 };
+
                 var newTrailSegment = new TrailSegment
                 {
                     Terrain = "",

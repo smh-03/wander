@@ -8,6 +8,7 @@
 import { mapVars } from './MapGlobalVariables.js';
 import { setupSearchControl } from './MapSearchAndMovement.js';
 import { loadOnStop, showLayer, hideLayer, splitTrail, RemovePlottedTrail } from './MapContent.js';
+import { getDistance } from './MapUtil.js';
 
 // All global variables are reset on page load
 
@@ -34,6 +35,10 @@ function mapAndLayerIntializations() {
         maxZoom: 19
     });
 
+    var satelliteMap = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+    });
+
     // Initialize map with layers
     mapVars.map = L.map('map', {
         center: [42.9446, -122.1090],
@@ -45,7 +50,8 @@ function mapAndLayerIntializations() {
     // Setup layer controls
     mapVars.baseMaps = {
         "OpenStreetMap": osm,
-        "OpenTopoMap": openTopoMap
+        "OpenTopoMap": openTopoMap,
+        "SatelliteMap": satelliteMap
     };
 
     mapVars.overlayMaps = {
@@ -123,11 +129,13 @@ function mapEventIntializations(dotNetHelper) {
             }
         }
     });
+
     mapVars.map.on('geosearch/showlocation', function (event) {
         if (event.location.isCustom) {
             console.log("Selected a custom trail:", event.location.label);
+            // Use x and y properties
         } else {
-            console.log("Selected a default OSM result:", event.location.label);
+            console.log("Selected a default result:", event.location.label);
         }
     });
 
