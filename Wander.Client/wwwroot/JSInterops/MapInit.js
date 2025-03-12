@@ -108,11 +108,13 @@ function mapControlIntializations() {
     mapVars.map.almostOver.enable();
 
     //Initialize ruler
-    const mapScale = new L.Control.scale({
+    /*const mapScale = new L.Control.scale({
         position: "bottomright",
         option1: "value",
     });
-    mapScale.addTo(mapVars.map);
+    mapScale.addTo(mapVars.map);*/
+
+    L.control.scale().addTo(map);
 }
 
 window.mostRecentLine = null;
