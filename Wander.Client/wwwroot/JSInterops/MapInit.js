@@ -114,7 +114,7 @@ function mapControlIntializations() {
     });
     mapScale.addTo(mapVars.map);*/
 
-    L.control.scale().addTo(map);
+    L.control.scale().addTo(mapVars.map);
 }
 
 window.mostRecentLine = null;
