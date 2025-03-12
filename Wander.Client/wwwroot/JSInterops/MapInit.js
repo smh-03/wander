@@ -306,7 +306,7 @@ function initializePlotting() {
         }
     });
 
-    // Keyboard shortcuts
+    // Keyboard shortcuts actual key events
     document.addEventListener("keydown", function (event) {
         switch (event.key.toLowerCase()) {
             case "e": // Erase all
