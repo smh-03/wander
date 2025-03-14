@@ -38,7 +38,7 @@ namespace Wander.Client.Pages
         private string _loadingSetting => _loadingOnStop ? "On" : "Off";
 
         private string pointName = "";
-        private string trailName = "";
+        private string trailName = "Custom Trail";
 
         // Holds the list of 'Way' objects to be displayed on the map.
         private List<TrailSegment>? _ways = new List<TrailSegment>();
