@@ -70,7 +70,11 @@ namespace Wander.Client.APIs
                 userid = _user
             };
 
-            await _httpClient.PostAsJsonAsync("api/trailsegment", request);
+            var response = await _httpClient.PostAsJsonAsync("api/trailsegment", request);
+            {
+                var errorMessage = await response.Content.ReadAsStringAsync();
+                Console.WriteLine($"Error: {errorMessage}");
+            }
         }
 
         //*******************************************************************
