@@ -46,7 +46,7 @@ namespace Wander.Client.Pages
         // Initializes the map if it has been invalidated.
         async Task InitMapIfNull()
         {
-            //if map is null, intialize it
+            // If map is null, intialize it
             if (_module == null)
                 _module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./JSInterops/Interop.js?v=1.0");
         }
@@ -55,7 +55,7 @@ namespace Wander.Client.Pages
         // Adds trails to map
         public async Task UploadWays()
         {
-            //Ensure that the map is initialized before we try to add to it.
+            // Ensure that the map is initialized before we try to add to it.
             await InitMapIfNull();
 
             List<string> ways = new List<string>();
@@ -83,56 +83,11 @@ namespace Wander.Client.Pages
                 return;
             foreach (var trail in _points)
             {
-                points.Add(BuildGeoJsonForUserPoint(trail));
+                //points.Add(trail);
             }
 
             if (_module != null)
                 await _module.InvokeAsync<string>("addLines", points);
-        }
-
-        //*******************************************************************
-        // Gets the endpoints of a given geojson line.
-        public static (double[] start, double[] end) GetLineEndpoints(string geoJson)
-        {
-            try
-            {
-                // Parse the GeoJSON
-                var geoJsonObject = JsonSerializer.Deserialize<JsonDocument>(geoJson);
-
-                if(geoJsonObject == null)
-                    throw new InvalidDataException("Failed to generate geoJsonObject.");
-
-                // Ensure the "features" array exists
-                if (!geoJsonObject.RootElement.TryGetProperty("features", out var featuresArray) 
-                    || !featuresArray.EnumerateArray().Any())
-                    throw new KeyNotFoundException("The GeoJSON does not contain a 'features' array or it is empty.");
-
-                // Access the first feature
-                var firstFeature = featuresArray.EnumerateArray().First();
-
-                // Validate the "geometry" property in the feature
-                if (!firstFeature.TryGetProperty("geometry", out var geometry))
-                    throw new KeyNotFoundException("The 'geometry' object is missing in the first feature.");
-
-                // Ensure the geometry is a LineString
-                if (geometry.GetProperty("type").GetString() != "LineString")
-                    throw new InvalidOperationException("The 'geometry.type' must be 'LineString' in the first feature.");
-
-                // Validate the "coordinates" property
-                if (!geometry.TryGetProperty("coordinates", out var coordinatesArray))
-                    throw new KeyNotFoundException("The 'coordinates' array is missing in the geometry object.");
-
-                // Extract the first and last coordinates
-                var coordinates = coordinatesArray.EnumerateArray();
-                var start = coordinates.First().EnumerateArray().Select(c => c.GetDouble()).ToArray();
-                var end = coordinates.Last().EnumerateArray().Select(c => c.GetDouble()).ToArray();
-
-                return (start, end);
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Failed to extract endpoints from GeoJSON: {ex.Message}", ex);
-            }
         }
 
         //*******************************************************************
@@ -146,12 +101,12 @@ namespace Wander.Client.Pages
             {
                 Geometry = JsonDocument.Parse(segment.SegmentPath).RootElement,
                 Properties = new Dictionary<string, object>
-        {
-            { "trailid", segment.TrailID },
-            { "segmentid", segment.SegmentID },
-            { "terrain", segment.Terrain ?? "" },
-            { "distance", segment.Distance }
-        }
+                {
+                    { "trailid", segment.TrailID },
+                    { "segmentid", segment.SegmentID },
+                    { "terrain", segment.Terrain ?? "" },
+                    { "distance", segment.Distance }
+                }
             };
 
             var featureCollection = new GeoJsonFeatureCollection
@@ -166,38 +121,6 @@ namespace Wander.Client.Pages
             });
 
             return serialized;
-        }
-
-        //*******************************************************************
-        // Constructs a Feature Collection so that each point may be added to the map
-        public string BuildGeoJsonForUserPoint(UserPoint point)
-        {
-            if (point.PointName == null)
-                throw new InvalidDataException("Point must contain a name");
-
-            var feature = new GeoJsonFeature
-            {
-                Geometry = JsonDocument.Parse(point.Waypoint).RootElement,
-                Properties = new Dictionary<string, object>
-                {
-                    { "pointid", point.PointID },
-                    { "waypoint", point.Waypoint },
-                    { "pointname", point.PointName }
-                }
-            };
-
-            var featureCollection = new GeoJsonFeatureCollection
-            {
-                Features = new List<GeoJsonFeature> { feature }
-            };
-
-            // Serialize the FeatureCollection to GeoJSON
-            var a = JsonSerializer.Serialize(featureCollection, new JsonSerializerOptions
-            {
-                WriteIndented = false // Optionally set true for pretty-print
-            });
-
-            return a;
         }
 
         //******************************************************************
@@ -232,7 +155,7 @@ namespace Wander.Client.Pages
             return trails;
         }
 
-        //Data Transfer Object to send data to server as one paramter for trail submission
+        // Data Transfer Object to send data to server as one paramter for trail submission
         public class TrailRequest
         {
             public Trail trail { get; set; }
