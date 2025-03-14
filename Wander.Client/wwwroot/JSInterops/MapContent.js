@@ -36,6 +36,7 @@ function generateTrailPopup(feature) {
     console.log(feature.properties); // Add this to check the properties
 
     let terrain = feature.properties.terrain || "Unknown Terrain";
+    //rounds the trail lengths to a more digestable number
     let distance = feature.properties.distance
         ? (Math.round(feature.properties.distance * 100) / 100).toFixed(2)
         : "Unknown Distance";       
