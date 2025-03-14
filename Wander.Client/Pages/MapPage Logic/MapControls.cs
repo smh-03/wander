@@ -143,8 +143,7 @@ namespace Wander.Client.Pages
                 StateHasChanged();
                 return;
             }
-            var jsonTrail = await _module.InvokeAsync<string>("getSelectedTrail");
-            if (!string.IsNullOrEmpty(jsonTrail))
+           
             List<string> alltrails = await _module.InvokeAsync<List<string>>("GetPlotTrails");
 
             string head = "";
