@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Components;
 using AntDesign;
 using Wander.Client.APIs;
 using System.ComponentModel.Design;
+using NetTopologySuite.Noding;
 
 namespace Wander.Client.Pages
 {
@@ -17,6 +18,7 @@ namespace Wander.Client.Pages
         private bool registering = false;
         Form<User>? logInForm;
         Form<User>? registerForm;
+        private string passwordStrengthMessage;
 
         //******************************************************************
         // Triggers when login form is submitted
@@ -55,6 +57,13 @@ namespace Wander.Client.Pages
                 return;
             }
 
+            string strength = CheckPasswordStrength(currentUser.Password);
+            if (strength == "Weak")
+            {
+                registerForm?.SetValidationMessages("Password", ["Password is too weak."]);
+                return;
+            }
+
             currentUser.UserID = await userservice.RegisterUser(currentUser);
 
             if (currentUser.UserID == -1)
@@ -83,6 +92,33 @@ namespace Wander.Client.Pages
             loggedIn = false;
 
             await localStorage.SetItemAsync<User>("storedUser", null!);
+        }
+
+        //******************************************************************
+        //Checks if the password set is too weak
+        private string CheckPasswordStrength(string password)
+        {
+            int score = 0;
+            if (string.IsNullOrEmpty(password))
+                return "Weak";
+            if (password.Length >= 8) score++;
+            if (password.Any(char.IsUpper)) score++;
+            if (password.Any(char.IsLower)) score++;
+            if (password.Any(char.IsDigit)) score++;
+            if (password.Any(ch => !char.IsLetterOrDigit(ch))) score++;
+            return score switch
+            {
+                >= 5 => "Strong",
+                _ => "Weak"
+            };
+        }
+
+        //******************************************************************
+        //Updates password strength
+        private void UpdatePasswordStrength(ChangeEventArgs e)
+        {
+            currentUser.Password = e.Value.ToString();
+            passwordStrengthMessage = CheckPasswordStrength(currentUser.Password);
         }
     }
 }

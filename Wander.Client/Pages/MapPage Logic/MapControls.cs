@@ -137,6 +137,12 @@ namespace Wander.Client.Pages
         // Adds a new trail to the database
         public async Task SubmitTrail()
         {
+            if (!(await userservice.VerifyUser(currentUser)))
+            {
+                loggedIn = false;
+                StateHasChanged();
+                return;
+            }
             var jsonTrail = await _module.InvokeAsync<string>("getSelectedTrail");
             if (!string.IsNullOrEmpty(jsonTrail))
             {
