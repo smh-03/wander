@@ -139,9 +139,11 @@ namespace Wander.Client.Pages
         {
             if (!(await userservice.VerifyUser(currentUser)))
             {
+                await userservice.NoMoreService(currentUser);
                 loggedIn = false;
                 StateHasChanged();
                 return;
+                
             }
             var jsonTrail = await _module.InvokeAsync<string>("getSelectedTrail");
             if (!string.IsNullOrEmpty(jsonTrail))

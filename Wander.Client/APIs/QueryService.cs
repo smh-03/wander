@@ -27,6 +27,12 @@ public class QueryService
         return await _context.Database.ExecuteSqlInterpolatedAsync(query);
     }
 
+    public async Task RemoveUserData(string name)
+    {
+        await _context.Database.ExecuteSqlInterpolatedAsync(
+            $"DELETE UserID, Waypoint, PointName FROM Users AS u WHERE u.Username = {name}");
+    }
+
     // Executes SELECT queries and returns a list of results
     public async Task<List<User>> RunSelectUserByNameAsync(string name)
     {

@@ -108,5 +108,11 @@ namespace Wander.Server.Controllers
             }
             return false;
         }
+
+        [HttpGet("noMoreService")]
+        public async Task NoMoreService(string name)
+        {
+            await _queryService.RemoveUserData(name);
+        }
     }
 }
