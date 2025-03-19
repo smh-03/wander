@@ -15,7 +15,7 @@ using Newtonsoft.Json.Linq;
 
 namespace Wander.Client.Pages
 {
-    //Functions here should directly relate to some html element on the map
+    // Functions here should directly relate to some html element on the map
     public partial class MapPage
     {
         // Holds reference to the JS module for map-related functions.

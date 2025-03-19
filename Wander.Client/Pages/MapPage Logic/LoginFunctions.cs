@@ -18,7 +18,7 @@ namespace Wander.Client.Pages
         private bool registering = false;
         Form<User>? logInForm;
         Form<User>? registerForm;
-        private string passwordStrengthMessage;
+        private string? passwordStrengthMessage;
 
         //******************************************************************
         // Triggers when login form is submitted
@@ -36,9 +36,7 @@ namespace Wander.Client.Pages
                 StateHasChanged();
 
                 if (stayLoggedIn)
-                {
                     await localStorage.SetItemAsync("storedUser", currentUser);
-                }
             }
         }
 
@@ -95,7 +93,7 @@ namespace Wander.Client.Pages
         }
 
         //******************************************************************
-        //Checks if the password set is too weak
+        // Checks if the password set is too weak
         private string CheckPasswordStrength(string password)
         {
             int score = 0;

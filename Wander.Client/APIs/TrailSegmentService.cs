@@ -36,7 +36,7 @@ namespace Wander.Client.APIs
         }
 
         //*******************************************************************
-        //  Returns all ways within paramaterized bounds
+        // Returns all ways within paramaterized bounds
         public async Task<List<TrailSegment>> GetWaysBoundedAsync(Bounds bounds)
         {                                                                
             return await _httpClient.GetFromJsonAsync<List<TrailSegment>>(
@@ -45,7 +45,7 @@ namespace Wander.Client.APIs
         }
 
         //*******************************************************************
-        //  Returns all ways crossing given geometry id
+        // Returns all ways crossing given geometry id
         public async Task<List<TrailSegment>> GetWaysCrossingAsync(int wayId)
         {
             return await _httpClient.GetFromJsonAsync<List<TrailSegment>>(
@@ -75,20 +75,6 @@ namespace Wander.Client.APIs
                 var errorMessage = await response.Content.ReadAsStringAsync();
                 Console.WriteLine($"Error: {errorMessage}");
             }
-        }
-
-        //*******************************************************************
-        // Sends a PUT request to update an existing way by ID.
-        public async Task UpdateWayAsync(int id, TrailSegment way)
-        {
-            await _httpClient.PutAsJsonAsync($"api/trailsegment/{id}", way);
-        }
-
-        //*******************************************************************
-        // Sends a DELETE request to remove a way by ID.
-        public async Task DeleteWayAsync(int id)
-        {
-            await _httpClient.DeleteAsync($"api/trailsegment/{id}");
         }
     }
 }
