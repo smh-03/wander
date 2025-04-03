@@ -51,7 +51,7 @@ namespace Wander.Client.Pages
         private async Task CallJSFunction(string jsFunction)
         {
             await InitMapIfNull();
-            if(_module != null)
+            if (_module != null)
                 await _module.InvokeAsync<string>(jsFunction);
         }
 
@@ -92,7 +92,7 @@ namespace Wander.Client.Pages
         public async Task LoadMapLocation()
         {
             await InitMapIfNull();
-            if(_module != null)
+            if (_module != null)
                 await _module.InvokeVoidAsync("loadMapLocation", _latitude, _longitude);
         }
 
@@ -143,10 +143,16 @@ namespace Wander.Client.Pages
                 StateHasChanged();
                 return;
             }
-            var jsonTrail = await _module.InvokeAsync<string>("getSelectedTrail");
-            if (!string.IsNullOrEmpty(jsonTrail))
+           
+            List<string> alltrails = await _module.InvokeAsync<List<string>>("GetPlotTrails");
+
+            string head = "";
+
+            List<TrailSegment> trailsegs = new List<TrailSegment>();
+
+            if (!string.IsNullOrEmpty(alltrails[0]))
             {
-                JObject geoJson = JObject.Parse(jsonTrail);
+                JObject geoJson = JObject.Parse(alltrails[0]);
 
                 // Check if it's a LineString
                 if (geoJson["type"]?.ToString() == "Feature")
@@ -164,7 +170,8 @@ namespace Wander.Client.Pages
                 // Convert to double array - typically [longitude, latitude]
                 double[] coords = startPoint.Select(p => (double)p).ToArray();
 
-                string head = $"{{ \"type\": \"Point\", \"coordinates\": [{coords[1]}, {coords[0]}] }}";
+                head = $"{{ \"type\": \"Point\", \"coordinates\": [{coords[1]}, {coords[0]}] }}";
+
 
                 var newTrail = new Trail
                 {
@@ -172,18 +179,28 @@ namespace Wander.Client.Pages
                     TrailHead = head
                 };
 
-                var newTrailSegment = new TrailSegment
+                for (int i = 0; i < alltrails.Count; i++)
                 {
-                    Terrain = "",
-                    SegmentPath = jsonTrail
-                };
+                    if (!string.IsNullOrEmpty(alltrails[i]))
+                    {
+                        var newTrailSegment = new TrailSegment
+                        {
+                            Terrain = "",
+                            SegmentPath = alltrails[i]
+                        };
+
+                        trailsegs.Add(newTrailSegment);
+                    }
+                }
 
                 if (await userservice.VerifyUser(currentUser))
                 {
-                    await trailsegmentservice.AddWayAsync(newTrail, newTrailSegment, currentUser.UserID);
+                    await trailsegmentservice.AddWayAsync(newTrail, trailsegs, currentUser.UserID);
                 }
             }
         }
+
+
 
         private async Task LocateEnterKeyEvent(KeyboardEventArgs e)
         {

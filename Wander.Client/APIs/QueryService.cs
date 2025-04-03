@@ -91,13 +91,13 @@ public class QueryService
             $"SELECT * FROM Users AS u WHERE u.Username = {name} AND u.Password = {hashedPassword}").ToListAsync();
     }
 
-    // Executes an INSERT query to add a brand new trail
-    public async Task<int> PostNewTrail(TrailRequest request)
+    //Executes an INSERT query to add a brand new trail
+    public async Task<int> PostNewPlot(TrailRequest request)
     {
         // Insert trail
         await _context.Database.ExecuteSqlInterpolatedAsync($@"
         INSERT INTO Trails (TrailName, TrailLength, TrailHead) 
-        VALUES ({request.trail.TrailName}, {request.way.Distance}, ST_SetSRID(ST_GeomFromGeoJSON({request.trail.TrailHead}), 4326));");
+        VALUES ({request.trail.TrailName}, 0, ST_SetSRID(ST_GeomFromGeoJSON({request.trail.TrailHead}), 4326));");
 
         // Retrieve the TrailID
         var trail = await _context.Trails.FromSqlInterpolated(
@@ -114,16 +114,18 @@ public class QueryService
         // Insert into UserTrails
         await _context.Database.ExecuteSqlInterpolatedAsync($@"
         INSERT INTO UserTrails (UserID, TrailID) 
-        VALUES ({request.userid}, {trailid});
-    ");
+        VALUES ({request.userid}, {trailid});");
 
-        string geojson = request.way.SegmentPath;
 
-        return await _context.Database.ExecuteSqlInterpolatedAsync($@"
+        for (int i = 0; i < request.way.Count; ++i)
+        {
+            string geojson = request.way[i].SegmentPath;
+
+            await _context.Database.ExecuteSqlInterpolatedAsync($@"
             INSERT INTO TrailSegments (TrailID, Terrain, Distance, SegmentPath)
             VALUES (
             {trailid}, 
-            {request.way.Terrain}, 
+            {request.way[i].Terrain}, 
             ST_Length(
         CASE 
             WHEN jsonb_typeof(({geojson}::jsonb)) = 'object' AND ({geojson}::jsonb) ? 'type' AND ({geojson}::jsonb)->>'type' = 'Feature' 
@@ -138,5 +140,13 @@ public class QueryService
         END
             )
         ");
+        }
+
+        List<TrailSegment> newSegments = await _context.TrailSegments.FromSqlInterpolated(@$"
+                        SELECT TrailID, SegmentID, Terrain, Distance, ST_AsGeoJSON(ST_Transform(SegmentPath, 4326)) AS SegmentPath FROM TrailSegments WHERE TrailID = {trailid};").ToListAsync();
+
+        var totallength = newSegments.Sum(ln => ln.Distance);
+
+        return await _context.Database.ExecuteSqlInterpolatedAsync($"UPDATE Trails SET TrailLength = {totallength} WHERE TrailID = {trailid};");
     }
 }

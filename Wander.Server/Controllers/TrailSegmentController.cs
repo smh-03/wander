@@ -139,9 +139,9 @@ namespace Wander.Server.Controllers
         [HttpPost]
         public async Task<ActionResult<User>> PostNewTrail([FromBody] TrailRequest request)
         {
-            await _queryService.PostNewTrail(request);
+            await _queryService.PostNewPlot(request);
 
-            return CreatedAtAction("GetWay", new { id = request.way.SegmentID }, request.way);
+            return CreatedAtAction("GetWay", new { id = request.way[0].SegmentID }, request.way);
         }
     }
 }
