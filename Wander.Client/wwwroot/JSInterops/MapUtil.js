@@ -23,17 +23,17 @@ export function getMapBounds() {
 // The data we have is three dimensional
 // We use the Haversine formula for sphere distances
 export function getDistance(lat1, lon1, lat2, lon2) {
-    //Arrow function to convert to radians
+    // Arrow function to convert to radians
     const toRad = (value) => (value * Math.PI) / 180;
 
     // Radius of Earth in kilometers
     const earthRadius = 6371;
 
-    //Difference in longitudes and latitudes
+    // Difference in longitudes and latitudes
     const dLat = toRad(lat2 - lat1);
     const dLon = toRad(lon2 - lon1);
 
-    //Get the distance between two points using the Haversine formula
+    // Get the distance between two points using the Haversine formula
     const haversineComponent =
         Math.sin(dLat / 2) * Math.sin(dLat / 2) +
         Math.cos(toRad(lat1)) *

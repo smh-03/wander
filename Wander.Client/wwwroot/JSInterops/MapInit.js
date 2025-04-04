@@ -64,8 +64,8 @@ function mapAndLayerIntializations() {
 }
 
 //*********************************************************
-//  Leaflet Control: a map control that stays still 
-//  relative to the whole page, not the map.
+// Leaflet Control: a map control that stays still 
+// relative to the whole page, not the map.
 function mapControlIntializations() {
 
     if (!mapVars.map) return;
@@ -99,31 +99,28 @@ function mapControlIntializations() {
         option1: "value",     // Replace with actual options if needed
     });
 
-    revealControl.addTo(mapVars.map);
 
     //Set up the custom search bar
     setupSearchControl();
 
-    //  Initialize almostOver
+    // Initialize almostOver
     mapVars.map.almostOver = new L.Handler.AlmostOver(mapVars.map);
     mapVars.map.almostOver.enable();
 }
 
-window.mostRecentLine = null;
-
 //******************************************************************
-//  Map and window events
+// Map and window events
 function mapEventIntializations(dotNetHelper) {
 
-    //zoom event triggers any time the zoom is changed at all
+    // zoom event triggers any time the zoom is changed at all
     mapVars.map.on('zoom', function () {
-        //Only if we have displayed lines on the map
+        // Only if we have displayed lines on the map
         if (mapVars.has_data) {
-            //If we zoom out too far hide the trail lines
+            // If we zoom out too far hide the trail lines
             if (mapVars.map.getZoom() < mapVars.zoomThresh) {
                 hideLayer();
             }
-            //If we are not zoomed out enough or we zoomed back in display the lines
+            // If we are not zoomed out enough or we zoomed back in display the lines
             else {
                 showLayer();
             }
@@ -166,40 +163,7 @@ function mapEventIntializations(dotNetHelper) {
             }
         }
     };
-
-    mapVars.map.on('pm:create', function (e) {
-        const layer = e.layer;
-        console.log('pm:create event triggered', e);
-
-        // Only handle line features
-        if (e.shape === 'Line') {
-            // Store the most recently created line
-            window.mostRecentLine = layer;
-
-            const preview = layer.toGeoJSON();
-            console.log('Line GeoJSON preview:', preview);
-        }
-    });
-
 }
-
-// Get the GeoJSON of the most recent line
-export function getSelectedTrail() {
-    console.log('getSelectedTrail called');
-
-    if (window.mostRecentLine) {
-        // Convert the single feature to GeoJSON without wrapping in a FeatureCollection
-        const singleFeature = window.mostRecentLine.toGeoJSON();
-
-        const jsonString = JSON.stringify(singleFeature);
-        console.log('Returning GeoJSON:', jsonString);
-
-        return jsonString;
-    }
-
-    // Return empty string if no line exists
-    return "";
-};
 
 // Adds a function to window so it can be accessed globally.
 // Helper is an object (a MapPage instance), so it can be remembered.
@@ -224,7 +188,7 @@ export function initialMapLoad(dotNetHelper) {
 }
 
 //******************************************************************
-//  Plotting stuff
+// Plotting stuff
 function initializePlotting() {
     mapVars.map.pm.addControls({
         position: 'topleft',
@@ -246,45 +210,49 @@ function initializePlotting() {
         name: "eraseAll",
         block: "custom",
         className: "leaflet-pm-icon-delete",
-        title: "Erase All Drawings",
+        title: "Erase All Drawings (Shortcut: e)", // change showing e
         toggle: false,
-        onClick: () => {
-            mapVars.plottingLayer.clearLayers();
-        },
+        onClick: eraseAllDrawings,
     });
+    function eraseAllDrawings() {
+        mapVars.plottingLayer.clearLayers();
+    }
 
     /* ADD EXISTING TRAILS */
     mapVars.map.pm.Toolbar.createCustomControl({
         name: "addExistingTrails",
         block: "custom",
         className: "leaflet-pm-icon-rotate",
-        title: "Add Existing Trails to Plot",
-        onClick: () => {
-            mapVars.isAddLinesToPlottingEnabled = !mapVars.isAddLinesToPlottingEnabled;
-        },
+        title: "Add Existing Trails to Plot (Shortcut: a)", // change showing a
+        onClick: toggleAddExistingTrails,
     });
+    function toggleAddExistingTrails() {
+        mapVars.isAddLinesToPlottingEnabled = !mapVars.isAddLinesToPlottingEnabled;
+    }
 
     /* TOGGLE SPLITTING */
     mapVars.map.pm.Toolbar.createCustomControl({
         name: "splitTrails",
         block: "custom",
         className: "leaflet-pm-icon-cut",
-        title: "Split a trail",
-        onClick: () => {
-            mapVars.isSplittingEnabled = !mapVars.isSplittingEnabled;
-        },
+        title: "Split a trail (Shortcut: s)", // changes showing s
+        onClick: toggleSplitting,
     });
+    function toggleSplitting() {
+        mapVars.isSplittingEnabled = !mapVars.isSplittingEnabled;
+    }
 
     /* TOGGLE ERASING */
     mapVars.map.pm.Toolbar.createCustomControl({
         name: "eraseTrails",
         block: "custom",
         className: "leaflet-pm-icon-delete",
-        title: "Erase trails",
-        onClick: () => {
-            mapVars.isEraseEnabled = !mapVars.isEraseEnabled;
-        },
+        title: "Erase trails (Shortcut: d)",//changes showing d
+        onClick: toggleErasing,
     });
+    function toggleErasing() {
+        mapVars.isEraseEnabled = !mapVars.isEraseEnabled;
+    }
 
     mapVars.map.pm.setPathOptions({
         color: 'red'
@@ -300,6 +268,24 @@ function initializePlotting() {
                 splitTrail(newLine, event.latlng);
                 RemovePlottedTrail(newLine);
             });
+        }
+    });
+
+    // Keyboard shortcuts actual key events
+    document.addEventListener("keydown", function (event) {
+        switch (event.key.toLowerCase()) {
+            case "e": // Erase all
+                eraseAllDrawings();
+                break;
+            case "a": // Add existing trails
+                toggleAddExistingTrails();
+                break;
+            case "s": // Toggle splitting
+                toggleSplitting();
+                break;
+            case "d": // Toggle erasing
+                toggleErasing();
+                break;
         }
     });
 }
