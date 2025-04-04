@@ -70,6 +70,7 @@
     </Sider>
     <Layout Class="content-layout">
         <Header Class="header-layout">
+            <div class="header-background"></div>
             @if (!loggedIn)
             {
                 <Dropdown Trigger="@(new Trigger[] { Trigger.Click })">
@@ -174,7 +175,8 @@
 
     .header-layout {
         padding: 0;
-        background: #fff;
+        background: #88e381;
+        position: relative;
     }
 
     .login-form {
