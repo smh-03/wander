@@ -12,11 +12,11 @@ using static Wander.Client.Pages.MapPage;
 using Microsoft.AspNetCore;
 using Newtonsoft.Json;
 
-public class QueryService
+public class QueryController
 {
     private readonly ApplicationDbContext _context;
 
-    public QueryService(ApplicationDbContext context)
+    public QueryController(ApplicationDbContext context)
     {
         _context = context;
     }
