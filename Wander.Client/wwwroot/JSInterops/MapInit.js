@@ -72,6 +72,16 @@ function mapControlIntializations() {
     // Add layer control
     let layerControl = new L.control.layers(mapVars.baseMaps, mapVars.overlayMaps, { position: 'bottomleft', collapsed: false }).addTo(mapVars.map);
 
+    // Have it open and close on click
+    let layerContainer = layerControl.getContainer();
+    layerContainer.addEventListener("click", () => {
+        console.log("click");
+        //if (layerControl.collapsed) {
+        //    layerControl.expand();
+        //} else {
+        //    layerControl.collapse();
+        //}
+    });
     // Add zoom display control
     L.Control.zoomValue = L.Control.extend({
         onAdd: function (map) {
