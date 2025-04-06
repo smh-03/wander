@@ -138,7 +138,7 @@ public class QueryController
             THEN ST_SetSRID(ST_GeomFromGeoJSON(({geojson}::jsonb)->'geometry'), 4326)
             ELSE ST_SetSRID(ST_GeomFromGeoJSON({geojson}), 4326)
         END,
-            {request.way.ElevationPath}
+            {request.way[i].ElevationPath}
             )
         ");
         }

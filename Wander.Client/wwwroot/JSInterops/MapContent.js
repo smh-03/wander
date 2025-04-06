@@ -81,7 +81,7 @@ async function generateHotLine(feature) {
                     weight:11
                 }).addTo(mapVars.hotlineLayer);
             })
-        );    
+        );
 }
 
 //******************************************************************
@@ -207,7 +207,7 @@ export function GetPlotTrails() {
 }
 
 //****************************************
-// Splits a trail 
+// Splits a trail
 export function splitTrail(layer, clickLatLng) {
     if (!mapVars.isSplittingEnabled)
         return;
