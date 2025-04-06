@@ -149,4 +149,19 @@ public class QueryController
 
         return await _context.Database.ExecuteSqlInterpolatedAsync($"UPDATE Trails SET TrailLength = {totallength} WHERE TrailID = {trailid};");
     }
+
+    public async Task<List<Trail>> GetUserTrails(int userid)
+    {
+        var usertrail = await _context.UserTrails.FromSqlInterpolated($"SELECT * FROM UserTrails WHERE UserID = {userid};").ToListAsync();
+
+        List<Trail> trails = new List<Trail>();
+
+        for(int i = 0; i < usertrail.Count(); ++i)
+        {
+            var trail = await _context.Trails.FromSqlInterpolated($"SELECT * FROM Trails WHERE TrailID = {usertrail[i].TrailID}").ToListAsync();
+            trails.Add(trail[0]);
+        }
+
+        return trails;
+    }
 }

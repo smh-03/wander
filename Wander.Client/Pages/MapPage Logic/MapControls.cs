@@ -46,9 +46,12 @@ namespace Wander.Client.Pages
         // Holds the list of 'Waypoint' objects to be displayed on the map.
         private List<UserPoint>? _points = new List<UserPoint>();
 
-        //******************************************************************
-        // Directly calls any JSInterop functions that require no arguments
-        private async Task CallJSFunction(string jsFunction)
+        private List<Trail> usersTrails = new List<Trail>();
+		private bool showTrails = false;
+
+		//******************************************************************
+		// Directly calls any JSInterop functions that require no arguments
+		private async Task CallJSFunction(string jsFunction)
         {
             await InitMapIfNull();
             if (_module != null)
@@ -200,8 +203,6 @@ namespace Wander.Client.Pages
             }
         }
 
-
-
         private async Task LocateEnterKeyEvent(KeyboardEventArgs e)
         {
             if (e.Key == "Enter")
@@ -209,5 +210,13 @@ namespace Wander.Client.Pages
                 await LoadMapLocation();
             }
         }
-    }
+		private async Task LoadUserTrails()
+		{
+			showTrails = !showTrails;
+			if (showTrails && usersTrails.Count == 0)
+			{
+				usersTrails = await trailsegmentservice.GetTrailsAsync(currentUser.UserID);
+			}
+		}
+	}
 }

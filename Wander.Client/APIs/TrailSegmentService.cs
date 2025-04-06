@@ -72,5 +72,11 @@ namespace Wander.Client.APIs
 
             await _httpClient.PostAsJsonAsync("api/trailsegment", request);
         }
+
+        public async Task<List<Trail>> GetTrailsAsync(int userid)
+        {
+            Console.WriteLine("Before controller");
+            return await _httpClient.GetFromJsonAsync<List<Trail>>($"api/trailsegment/user?userid={userid}");
+        }
     }
 }
