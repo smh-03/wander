@@ -17,6 +17,5 @@ export {
     getMapBounds,
     loadMapLocation,
     toggleRevealOSM,
-    GetPlotTrails,
-    getSelectedTrail
+    GetPlotTrails
 }
