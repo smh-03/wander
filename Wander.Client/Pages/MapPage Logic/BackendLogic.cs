@@ -154,5 +154,13 @@ namespace Wander.Client.Pages
             public List<TrailSegment> way { get; set; }
             public int userid { get; set; }
         }
+
+        //DTO because mapping between usertrails causes infinite loops
+        public class TrailDto
+        {
+            public int TrailID { get; set; }
+            public string? TrailName { get; set; }
+            public double TrailLength { get; set; }
+        }
     }
 }

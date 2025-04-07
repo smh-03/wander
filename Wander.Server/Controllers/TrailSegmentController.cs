@@ -147,9 +147,7 @@ namespace Wander.Server.Controllers
         [HttpGet("user")]
         public async Task<IActionResult> GetUserTrails([FromQuery] int userid)
         {
-            Console.WriteLine("Before query");
             var trails = await _queryService.GetUserTrails(userid);
-            Console.WriteLine($"Found {trails.Count} trails");
 
             return Ok(trails);
         }

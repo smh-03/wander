@@ -74,22 +74,22 @@
             </span>;
     }
     <SubMenu Key="UserTrailDataOptions" TitleTemplate=UserTrailsMenu>
-    <Button Ghost @onclick="LoadUserTrails">@(showTrails ? "Hide Trails" : "Load My Trails")</Button>
+        <Button Ghost @onclick="LoadUserTrails">@(showTrails ? "Hide Trails" : "Load My Trails")</Button>
 
-    @if (showTrails)
-    {
-        <div class="trail-list">
-            @foreach (var trail in usersTrails)
-            {
-                <div class="trail-card">
-                    <p><strong>ID:</strong> @trail.TrailID</p>
-                    <p><strong>Name:</strong> @trail.TrailName</p>
-                    <p><strong>Length:</strong> @trail.TrailLength</p>
-                </div>
-            }
-        </div>
-    }
-</SubMenu>
+        @if (showTrails)
+        {
+            <div class="trail-list">
+                @foreach (var trail in usersTrails)
+                {
+                    <div class="trail-card">
+                        <p><strong>ID:</strong> @trail.TrailID</p>
+                        <p><strong>Name:</strong> @trail.TrailName</p>
+                        <p><strong>Length:</strong> @trail.TrailLength</p>
+                    </div>
+                }
+            </div>
+        }
+    </SubMenu>
         </Menu>
     </Sider>
 

@@ -46,7 +46,7 @@ namespace Wander.Client.Pages
         // Holds the list of 'Waypoint' objects to be displayed on the map.
         private List<UserPoint>? _points = new List<UserPoint>();
 
-        private List<Trail> usersTrails = new List<Trail>();
+        private List<TrailDto> usersTrails = new List<TrailDto>();
 		private bool showTrails = false;
 
 		//******************************************************************

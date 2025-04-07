@@ -150,16 +150,24 @@ public class QueryController
         return await _context.Database.ExecuteSqlInterpolatedAsync($"UPDATE Trails SET TrailLength = {totallength} WHERE TrailID = {trailid};");
     }
 
-    public async Task<List<Trail>> GetUserTrails(int userid)
+    public async Task<List<TrailDto>> GetUserTrails(int userid)
     {
-        var usertrail = await _context.UserTrails.FromSqlInterpolated($"SELECT * FROM UserTrails WHERE UserID = {userid};").ToListAsync();
+        var usertrail = await _context.UserTrails.FromSqlInterpolated($"SELECT UserID, TrailID FROM UserTrails WHERE UserID = {userid};").ToListAsync();
 
-        List<Trail> trails = new List<Trail>();
+        List<TrailDto> trails = new List<TrailDto>();
 
         for(int i = 0; i < usertrail.Count(); ++i)
         {
-            var trail = await _context.Trails.FromSqlInterpolated($"SELECT * FROM Trails WHERE TrailID = {usertrail[i].TrailID}").ToListAsync();
-            trails.Add(trail[0]);
+            var trail = await _context.Trails.FromSqlInterpolated($@"
+                SELECT TrailID, TrailName, TrailLength, ST_AsGeoJSON(ST_Transform(TrailHead, 4326)) as TrailHead 
+                FROM Trails WHERE TrailID = {usertrail[i].TrailID};").ToListAsync();
+
+            trails.Add(new TrailDto
+            {
+                TrailID = trail[0].TrailID,
+                TrailName = trail[0].TrailName,
+                TrailLength = trail[0].TrailLength,
+            });
         }
 
         return trails;
