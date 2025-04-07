@@ -41,7 +41,6 @@ export class CustomSearchProvider extends GeoSearch.OpenStreetMapProvider {
             .filter(result => result !== null);
 
 
-
         // Return custom trails and OSM results combined
         return [...matchingTrails, ...osmResults.map(result => ({ ...result, isCustom: false }))];
     }
