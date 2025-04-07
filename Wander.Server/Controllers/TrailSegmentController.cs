@@ -16,12 +16,12 @@ namespace Wander.Server.Controllers
     public class TrailSegmentController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
-        private readonly QueryService _queryService;
+        private readonly QueryController _queryService;
 
         //******************************************************************************
         public TrailSegmentController(ApplicationDbContext context)
         {
-            _queryService = new QueryService(context);
+            _queryService = new QueryController(context);
         }
 
         //******************************************************************************
@@ -139,9 +139,9 @@ namespace Wander.Server.Controllers
         [HttpPost]
         public async Task<ActionResult<User>> PostNewTrail([FromBody] TrailRequest request)
         {
-            await _queryService.PostNewTrail(request);
+            await _queryService.PostNewPlot(request);
 
-            return CreatedAtAction("GetWay", new { id = request.way.SegmentID }, request.way);
+            return CreatedAtAction("GetWay", new { id = request.way[0].SegmentID }, request.way);
         }
     }
 }

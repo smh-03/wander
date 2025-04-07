@@ -24,7 +24,7 @@ export async function setupSearchControl() {
 }
 
 //******************************************************************
-//Gets the trail names from the database
+// Gets the trail names from the database
 async function fetchTrailNames() {
     console.log("In fetch");
     try {

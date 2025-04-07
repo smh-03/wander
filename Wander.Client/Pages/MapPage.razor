@@ -17,18 +17,18 @@
             @{
                 RenderFragment LoadMenu =
                     @<span>
-                        <Icon Type="@IconType.Outline.Stock" />
+                        <Icon Type="@IconType.Outline.Stock"/>
                         <span>Trail Loading</span>
                     </span>;
             }
             <SubMenu Key="LoadOptions" TitleTemplate=LoadMenu>
                 <Slider 
-                    TValue="double" 
-                    DefaultValue="12" 
-                    TooltipPlacement="Placement.Top" 
-                    OnAfterChange="SetZoomThreshold" 
-                    @bind-Value="_zoomThreshold" 
-                    Min="1" Max="20"
+                TValue="double" 
+                DefaultValue="12" 
+                TooltipPlacement="Placement.Top" 
+                OnAfterChange="SetZoomThreshold" 
+                @bind-Value="_zoomThreshold" 
+                Min="1" Max="20"
                 />
                 <Button Ghost @onclick="ToggleLoadingTrails">Dynamic trail loading: @_loadingSetting</Button>
             </SubMenu>
@@ -40,9 +40,11 @@
                     </span>;
             }
             <SubMenu Key="PlotOptions" TitleTemplate=PlotMenu>
-                <Button Ghost @onclick="GetPlottingTrails">Save Current Plot</Button>
-                <Input @bind-Value="trailName" placeholder="Enter Trail Name"/>
-                <Button Ghost @onclick="SubmitTrail">Submit Trail</Button>
+                @if (loggedIn)
+                {
+                    <Button Ghost @onclick="SubmitTrail">Save Current Plot</Button>
+                    <Input @bind-Value="trailName" placeholder="Enter Trail Name"/>
+                }
 
                 <Button Ghost @onclick="@(e => CallJSFunction("toggleRevealOSM"))">Toggle Location Info</Button>
             </SubMenu>
@@ -119,8 +121,9 @@
                                 <Input @bind-Value="@context.Username" />
                             </FormItem>
                             <FormItem Label="Password">
-                                <InputPassword @bind-Value="@context.Password" />
+                                <InputPassword @bind-Value="@currentUser.Password" @oninput="UpdatePasswordStrength"/>
                             </FormItem>
+                            <p>@passwordStrengthMessage </p>
                             <FormItem Label="Retype Password">
                                 <InputPassword @bind-Value="@confirmPassword" />
                             </FormItem>

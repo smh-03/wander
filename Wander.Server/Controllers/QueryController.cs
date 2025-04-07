@@ -1,0 +1,152 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text.Json;
+using System.Threading.Tasks;
+using System.Xml.Linq;
+using AntDesign;
+using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json.Linq;
+using Wander.Client.Classes;
+using Wander.Shared.Models;
+using static Wander.Client.Pages.MapPage;
+using Microsoft.AspNetCore;
+using Newtonsoft.Json;
+
+public class QueryController
+{
+    private readonly ApplicationDbContext _context;
+
+    public QueryController(ApplicationDbContext context)
+    {
+        _context = context;
+    }
+
+    // Executes INSERT, UPDATE, DELETE queries (returns rows affected)
+    public async Task<int> RunNonSelectQueryAsync(FormattableString query)
+    {
+        return await _context.Database.ExecuteSqlInterpolatedAsync(query);
+    }
+
+    // Executes SELECT queries and returns a list of results
+    public async Task<List<User>> RunSelectUserByNameAsync(string name)
+    {
+        return await _context.Users.FromSqlInterpolated(
+            $"SELECT * FROM Users AS u WHERE u.Username = {name}").ToListAsync();
+    }
+
+    // Executes a SELECT query to get the UserPoint
+    public async Task<List<UserPoint>> GetUserPointAsync()
+    {
+        return await _context.UserPoints.FromSqlInterpolated(
+            $"SELECT p.UserID, p.PointID, ST_AsGeoJSON(ST_Transform(p.Waypoint, 4326)) as Waypoint, p.PointName FROM UserPoints as p;").ToListAsync();
+    }
+
+    // Executes an INSERT query to add a new UserPoint
+    public async Task<int> AddUserPointAsync(UserPoint newPoint)
+    {
+        return await _context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO UserPoints (UserID, Waypoint, PointName) VALUES ({newPoint.UserID}, ST_SetSRID(ST_GeomFromGeoJSON({newPoint.Waypoint}), 4326), {newPoint.PointName})");
+    }
+
+    // Executes a SELECT query to get trail names
+    public async Task<List<Trail>> GetTrailsAsync()
+    {
+        return await _context.Database.SqlQueryRaw<Trail>(
+            $"SELECT TrailID, TrailName, TrailLength, ST_AsGeoJSON(ST_Transform(TrailHead, 4326)) as TrailHead FROM Trails ORDER BY TrailID").ToListAsync();
+    }
+
+    // Executes a SELECT query to get the trail segment
+    public async Task<List<TrailSegment>> GetTrailSegmentAsync()
+    {
+        return await _context.TrailSegments.FromSqlInterpolated(
+            $"SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, ST_AsGeoJSON(ST_Transform(p.SegmentPath,4326)) as SegmentPath FROM planet_osm_line as p;"
+        ).ToListAsync();
+    }
+
+    // Executes a SELECT query to get the trail segment within the bounding box
+    public async Task<List<TrailSegment>> GetTrailSegmentsBoundedAsync(
+        double sw_lng, double sw_lat, double ne_lng, double ne_lat)
+    {
+        return await _context.TrailSegments.FromSqlInterpolated(@$"SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, 
+            ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath
+            FROM TrailSegments AS p
+            WHERE ST_Transform(p.SegmentPath, 3857) &&
+            ST_Transform(ST_MakeEnvelope({sw_lng}, {sw_lat}, {ne_lng}, {ne_lat}, 4326), 3857);"
+            ).ToListAsync();
+
+    }
+
+    // Executes a SELECT query to get the trail segment that crosses a given segment
+    public async Task<List<TrailSegment>> GetCrossingTrailSegmentsAsync(string wayId)
+    {
+        return await _context.TrailSegments.FromSqlInterpolated(
+            $"SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath FROM TrailSegments AS p WHERE ST_Crosses(ST_Transform(p.SegmentPath, 4326), ST_Transform((SELECT SegmentPath FROM TrailSegments WHERE SegmentID = {wayId}), 4326));"
+        ).ToListAsync();
+    }
+
+    // Executes a SELECT query to verify if the user is the right user with the right hashed password
+    public async Task<List<User>> RunVerification(string name, string hashedPassword)
+    {
+        return await _context.Users.FromSqlInterpolated(
+            $"SELECT * FROM Users AS u WHERE u.Username = {name} AND u.Password = {hashedPassword}").ToListAsync();
+    }
+
+    //Executes an INSERT query to add a brand new trail
+    public async Task<int> PostNewPlot(TrailRequest request)
+    {
+        // Insert trail
+        await _context.Database.ExecuteSqlInterpolatedAsync($@"
+        INSERT INTO Trails (TrailName, TrailLength, TrailHead) 
+        VALUES ({request.trail.TrailName}, 0, ST_SetSRID(ST_GeomFromGeoJSON({request.trail.TrailHead}), 4326));");
+
+        // Retrieve the TrailID
+        var trail = await _context.Trails.FromSqlInterpolated(
+            $"SELECT t.TrailID, t.TrailName, t.TrailLength, ST_AsGeoJSON(ST_Transform(t.TrailHead, 4326)) as TrailHead FROM Trails as t WHERE t.TrailName = {request.trail.TrailName}").ToListAsync();
+
+        // Get the largest (newest) TrailID with this name
+        int trailid = trail.Max(ts => ts.TrailID);
+
+        if (trailid == 0)
+        {
+            throw new Exception("Failed to retrieve TrailID.");
+        }
+
+        // Insert into UserTrails
+        await _context.Database.ExecuteSqlInterpolatedAsync($@"
+        INSERT INTO UserTrails (UserID, TrailID) 
+        VALUES ({request.userid}, {trailid});");
+
+
+        for (int i = 0; i < request.way.Count; ++i)
+        {
+            string geojson = request.way[i].SegmentPath;
+
+            await _context.Database.ExecuteSqlInterpolatedAsync($@"
+            INSERT INTO TrailSegments (TrailID, Terrain, Distance, SegmentPath)
+            VALUES (
+            {trailid}, 
+            {request.way[i].Terrain}, 
+            ST_Length(
+        CASE 
+            WHEN jsonb_typeof(({geojson}::jsonb)) = 'object' AND ({geojson}::jsonb) ? 'type' AND ({geojson}::jsonb)->>'type' = 'Feature' 
+            THEN ST_SetSRID(ST_GeomFromGeoJSON(({geojson}::jsonb)->'geometry'), 4326)::geography
+            ELSE ST_SetSRID(ST_GeomFromGeoJSON({geojson}), 4326)::geography
+        END
+            ),
+        CASE 
+            WHEN jsonb_typeof(({geojson}::jsonb)) = 'object' AND ({geojson}::jsonb) ? 'type' AND ({geojson}::jsonb)->>'type' = 'Feature' 
+            THEN ST_SetSRID(ST_GeomFromGeoJSON(({geojson}::jsonb)->'geometry'), 4326)
+            ELSE ST_SetSRID(ST_GeomFromGeoJSON({geojson}), 4326)
+        END
+            )
+        ");
+        }
+
+        List<TrailSegment> newSegments = await _context.TrailSegments.FromSqlInterpolated(@$"
+                        SELECT TrailID, SegmentID, Terrain, Distance, ST_AsGeoJSON(ST_Transform(SegmentPath, 4326)) AS SegmentPath FROM TrailSegments WHERE TrailID = {trailid};").ToListAsync();
+
+        var totallength = newSegments.Sum(ln => ln.Distance);
+
+        return await _context.Database.ExecuteSqlInterpolatedAsync($"UPDATE Trails SET TrailLength = {totallength} WHERE TrailID = {trailid};");
+    }
+}
