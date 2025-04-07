@@ -102,6 +102,9 @@ function mapControlIntializations() {
     //Set up the custom search bar
     setupSearchControl();
 
+    //Load the trails around the starting location
+    mapVars.map.dotNetHelper.invokeMethodAsync('AddInitialTrails');
+
     //  Initialize almostOver
     mapVars.map.almostOver = new L.Handler.AlmostOver(mapVars.map);
     mapVars.map.almostOver.enable();
