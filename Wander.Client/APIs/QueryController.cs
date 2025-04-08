@@ -12,11 +12,11 @@ using static Wander.Client.Pages.MapPage;
 using Microsoft.AspNetCore;
 using Newtonsoft.Json;
 
-public class QueryService
+public class QueryController
 {
     private readonly ApplicationDbContext _context;
 
-    public QueryService(ApplicationDbContext context)
+    public QueryController(ApplicationDbContext context)
     {
         _context = context;
     }
@@ -34,7 +34,7 @@ public class QueryService
             $"SELECT * FROM Users AS u WHERE u.Username = {name}").ToListAsync();
     }
 
-    //Executes a SELECT query to get the UserPoint
+    // Executes a SELECT query to get the UserPoint
     public async Task<List<UserPoint>> GetUserPointAsync()
     {
         return await _context.UserPoints.FromSqlInterpolated(
@@ -48,14 +48,14 @@ public class QueryService
             $"INSERT INTO UserPoints (UserID, Waypoint, PointName) VALUES ({newPoint.UserID}, ST_SetSRID(ST_GeomFromGeoJSON({newPoint.Waypoint}), 4326), {newPoint.PointName})");
     }
 
-    //Executes a SELECT query to get trail names
+    // Executes a SELECT query to get trail names
     public async Task<List<Trail>> GetTrailsAsync()
     {
         return await _context.Database.SqlQueryRaw<Trail>(
             $"SELECT TrailID, TrailName, TrailLength, ST_AsGeoJSON(ST_Transform(TrailHead, 4326)) as TrailHead FROM Trails ORDER BY TrailID").ToListAsync();
     }
 
-    //Executes a SELECT query to get the trail segment
+    // Executes a SELECT query to get the trail segment
     public async Task<List<TrailSegment>> GetTrailSegmentAsync()
     {
         return await _context.TrailSegments.FromSqlInterpolated(
@@ -63,7 +63,7 @@ public class QueryService
         ).ToListAsync();
     }
 
-    //Executes a SELECT query to get the trail segment within the bounding box
+    // Executes a SELECT query to get the trail segment within the bounding box
     public async Task<List<TrailSegment>> GetTrailSegmentsBoundedAsync(
         double sw_lng, double sw_lat, double ne_lng, double ne_lat)
     {
@@ -76,7 +76,7 @@ public class QueryService
 
     }
 
-    //Executes a SELECT query to get the trail segment that crosses a given segment
+    // Executes a SELECT query to get the trail segment that crosses a given segment
     public async Task<List<TrailSegment>> GetCrossingTrailSegmentsAsync(string wayId)
     {
         return await _context.TrailSegments.FromSqlInterpolated(
@@ -84,7 +84,7 @@ public class QueryService
         ).ToListAsync();
     }
 
-    //Executes a SELECT query to verify if the user is the right user with the right hashed password
+    // Executes a SELECT query to verify if the user is the right user with the right hashed password
     public async Task<List<User>> RunVerification(string name, string hashedPassword)
     {
         return await _context.Users.FromSqlInterpolated(
@@ -103,7 +103,7 @@ public class QueryService
         var trail = await _context.Trails.FromSqlInterpolated(
             $"SELECT t.TrailID, t.TrailName, t.TrailLength, ST_AsGeoJSON(ST_Transform(t.TrailHead, 4326)) as TrailHead FROM Trails as t WHERE t.TrailName = {request.trail.TrailName}").ToListAsync();
 
-        //Get the largest (newest) TrailID with this name
+        // Get the largest (newest) TrailID with this name
         int trailid = trail.Max(ts => ts.TrailID);
 
         if (trailid == 0)

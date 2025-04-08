@@ -38,8 +38,8 @@ function generateTrailPopup(feature) {
     let terrain = feature.properties.terrain || "Unknown Terrain";
     //rounds the trail lengths to a more digestable number
     let distance = feature.properties.distance
-        ? (Math.round(feature.properties.distance * 100) / 100).toFixed(2)
-        : "Unknown Distance";       
+        ? feature.properties.distance.toFixed(2)
+        : "Unknown Distance";
 
     return `<b>Path Type:</b> ${terrain}<br>
             <b>Path Distance:</b> ${distance}<br>`;
@@ -58,12 +58,11 @@ export function loadOnStop() {
 }
 
 //******************************************************************
-//  Adds lines contained in 'data' to the map
+// Adds lines contained in 'data' to the map
 export function addLines(data) {
+    console.log("Adding lines");
 
-    console.log("in add lines");
-
-    //  Initialization check
+    // Initialization check
     if (!mapVars.map || !mapVars.geojsonGroup) {
         console.error("Map or geojsonGroup is not initialized. Call intialMapLoad() first.");
         return "Map not initialized";
@@ -71,17 +70,16 @@ export function addLines(data) {
 
     let newLayerGroup = L.layerGroup();
 
-    //  go through data
+    // go through data
     data.forEach(trail => {
         let geojson_data = JSON.parse(String(trail));
 
-        //  Set trail
+        // Set trail
         let outerTrail = L.geoJSON(geojson_data, {
             pmIgnore: true,
             style: {
-                color: "#1E3A8A",  // Dark blue border
-                weight: 6,
-                opacity: 1
+                color: "#1E3A8A", // Dark blue border
+                weight: 6
             }
         });
 
@@ -89,7 +87,7 @@ export function addLines(data) {
         let innerTrail = L.geoJSON(geojson_data, {
             pmIgnore: true,
             style: {
-                color: "#60A5FA",  //    Light blue center
+                color: "#60A5FA", // Light blue center
                 weight: 4,
                 opacity: 1
             },
@@ -114,7 +112,6 @@ export function addLines(data) {
                         const duplicate = L.geoJSON(geoJson, {
                             style: {
                                 color: '#ff5533'
-                                //pmIgnore: true
                             }
                         }).getLayers()[0];
 
@@ -140,7 +137,6 @@ export function addLines(data) {
             mapVars.geojsonGroup.removeLayer(mapVars.previousLayerGroup);
         }
         mapVars.previousLayerGroup = newLayerGroup;
-        console.log("removed old stuff");
     }, 100);
 
     mapVars.has_data = true;
@@ -152,7 +148,7 @@ export function addLines(data) {
 }
 
 //******************************************************************
-//  Get plotting to c#
+// Get plotting to c#
 export function GetPlotTrails() {
     let trailStrings = [];
     mapVars.plottingLayer.eachLayer(function (layer) {
@@ -169,22 +165,16 @@ export function GetPlotTrails() {
 }
 
 //****************************************
-//  Splits a trail 
+// Splits a trail 
 export function splitTrail(layer, clickLatLng) {
     if (!mapVars.isSplittingEnabled)
         return;
     console.log("splitting started");
-    //  Get geoJson
+    // Get geoJson
     let feature = layer.feature;
     let color = layer._color || layer.options.color;
-    //let color = layer.getLayers()[0].options.color;
-    console.log(color);
-    console.log(layer);
-    console.log("A");
     let color2 = chroma(color).brighten(1).hex();
-    console.log(color2);
-    console.log("B");
-    //  check for geometry errors
+    // check for geometry errors
     if (!feature || !feature.geometry || feature.geometry.type !== "LineString") {
         console.error("Error with feature geometry", feature);
         return;
@@ -200,16 +190,16 @@ export function splitTrail(layer, clickLatLng) {
     // Split the line
     let splitResult = turf.lineSplit(lineFeature, nearest);
 
-    //  Check for success
+    // Check for success
     if (!splitResult || splitResult.features.length < 2) {
         console.error("Split failed");
         return;
     }
 
-    //  old trail
+    // Old trail
     mapVars.plottingLayer.removeLayer(layer);
 
-    //  Add to map
+    // Add to map
     let newLayers = [];
 
     splitResult.features.forEach((f, index) => {
@@ -232,11 +222,11 @@ export function splitTrail(layer, clickLatLng) {
 
     // Storing the new layers in the original layer's reference
     layer._splitLayers = newLayers;
-    console.log("splitting finised");
+    console.log("splitting finished");
 }
 
 //****************************************
-//  removes a plotted trail
+// removes a plotted trail
 export function RemovePlottedTrail(layer) {
     if (!mapVars.isEraseEnabled) return;
     if (!layer) return;

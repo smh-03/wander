@@ -19,12 +19,12 @@ namespace Wander.Server.Controllers
     public class UserPointController : Controller
     {
         private readonly ApplicationDbContext _context;
-        private readonly QueryService _queryService;
+        private readonly QueryController _queryService;
 
         //******************************************************************************
         public UserPointController(ApplicationDbContext context)
         {
-            _queryService = new QueryService(context);
+            _queryService = new QueryController(context);
         }
 
         //******************************************************************************
