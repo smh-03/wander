@@ -78,7 +78,7 @@
 
         @if (showTrails)
         {
-            <div class="trail-list">
+            <div class="trail-list" style="max-height: 300px; overflow-y: auto;">
                 @foreach (var trail in usersTrails)
                 {
                     <div class="trail-card">
