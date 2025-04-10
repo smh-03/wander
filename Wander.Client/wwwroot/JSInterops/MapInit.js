@@ -287,14 +287,35 @@ function initializePlotting() {
             case "e": // Erase all
                 eraseAllDrawings();
                 break;
-            case "a": // Add existing trails
+            case "r": // Add existing trails
                 toggleAddExistingTrails();
                 break;
-            case "s": // Toggle splitting
+            case "t": // Toggle splitting   
                 toggleSplitting();
                 break;
-            case "d": // Toggle erasing
+            case "y": // Toggle erasing
                 toggleErasing();
+                break;
+        }
+    });
+
+    // pan distance in pixels
+    const panAmount = 200;
+
+    //  WASD map movement
+    document.addEventListener('keydown', function (e) {
+        switch (e.key.toLowerCase()) {
+            case 'w':
+                mapVars.map.panBy([0, -panAmount]);
+                break;
+            case 'a':
+                mapVars.map.panBy([-panAmount, 0]);
+                break;
+            case 's':
+                mapVars.map.panBy([0, panAmount]);
+                break;
+            case 'd':
+                mapVars.map.panBy([panAmount, 0]);
                 break;
         }
     });
