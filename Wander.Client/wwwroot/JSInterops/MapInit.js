@@ -268,11 +268,27 @@ function initializePlotting() {
         color: 'red'
     });
 
-    //Runs when you finish plotting a line
+    // Runs when you finish plotting a line
     mapVars.map.on('pm:create', function (e) {
-        // Check if the created shape is a line
         if (e.shape === 'Line' || e.shape === 'Polyline') {
             const newLine = e.layer;
+
+            // add geojson feature so splitting is possible
+            const coordinates = newLine.getLatLngs().map(latlng => [latlng.lng, latlng.lat]);
+            newLine.feature = {
+                type: "Feature",
+                geometry: {
+                    type: "LineString",
+                    coordinates: coordinates
+                },
+                properties: {}
+            };
+
+            // prevent nested coords
+            if (!(coordinates.length > 0 && Array.isArray(coordinates[0]) && coordinates[0].length > 0 && !isNaN(coordinates[0][0]))) {
+                const flatCoordinates = coordinates[0].map(latlng => [latlng.lng, latlng.lat]);
+                newLine.feature.geometry.coordinates = flatCoordinates;
+            }
 
             newLine.on('click', function (event) {
                 splitTrail(newLine, event.latlng);
