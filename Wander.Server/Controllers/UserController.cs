@@ -112,8 +112,12 @@ namespace Wander.Server.Controllers
         [HttpGet("arbitraryTask")]
         public async Task<ActionResult<int>> ArbitraryTask(string name)
         {
-            await _queryService.RunSelectUserByNameAsync(name);
-            return 0;
+            var user = await _queryService.RunSelectUserByNameAsync(name);
+            if (user.Any())
+            {
+                return 0;
+            }
+            return -2;
         }
     }
 }
