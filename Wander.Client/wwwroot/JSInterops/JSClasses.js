@@ -1,7 +1,15 @@
 ﻿//******************************************************************
 // Custom search provider that merges OSM search with trail names
 
-import { mapVars } from './MapGlobalVariables.js';
+import { mapVars, loggingStates } from './MapGlobalVariables.js';
+
+//******************************************************************
+// Sets/disables logging from this file
+function consoleLog(msg) {
+    if (loggingStates.jsClassesLogs) {
+        console.log(msg);
+    }
+}
 
 export class CustomSearchProvider extends GeoSearch.OpenStreetMapProvider {
     constructor(trails) {
@@ -10,7 +18,7 @@ export class CustomSearchProvider extends GeoSearch.OpenStreetMapProvider {
     }
 
     async search({ query }) {
-        console.log("In search");
+        consoleLog("In search");
         // Get default OSM results
         const osmResults = await super.search({ query });
 

@@ -3,7 +3,15 @@
  * 
  ******************************************************************/
 
-import { mapVars } from './MapGlobalVariables.js';
+import { mapVars, loggingStates } from './MapGlobalVariables.js';
+
+//******************************************************************
+// Sets/disables logging from this file
+function consoleLog(msg) {
+    if (loggingStates.mapUtilsLogs) {
+        console.log(msg);
+    }
+}
 
 //******************************************************************
 // Returns the current bounds of the map as a pair of coords

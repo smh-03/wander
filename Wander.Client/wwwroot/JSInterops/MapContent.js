@@ -3,7 +3,15 @@
  * 
  *******************************************************/
 
-import { mapVars } from './MapGlobalVariables.js';
+import { mapVars, loggingStates } from './MapGlobalVariables.js';
+
+//******************************************************************
+// Sets/disables logging from this file
+function consoleLog(msg) {
+    if (loggingStates.mapCOntentLogs) {
+        consoleLog(msg);
+    }
+}
 
 //******************************************************************
 // Sets the current zoom level threshold for the map
@@ -33,7 +41,7 @@ function generateTrailPopup(feature) {
     if (!feature.properties) {
         return "no data available";
     }
-    console.log(feature.properties); // Add this to check the properties
+    consoleLog(feature.properties); // Add this to check the properties
 
     let terrain = feature.properties.terrain || "Unknown Terrain";
     //rounds the trail lengths to a more digestable number
@@ -60,7 +68,7 @@ export function loadOnStop() {
 //******************************************************************
 // Adds lines contained in 'data' to the map
 export function addLines(data) {
-    console.log("Adding lines");
+    consoleLog("Adding lines");
 
     // Initialization check
     if (!mapVars.map || !mapVars.geojsonGroup) {
@@ -156,7 +164,7 @@ export function GetPlotTrails() {
             let geoJson = layer.toGeoJSON();
             let geoJsonString = JSON.stringify(geoJson);
 
-            console.log("Adding plotted trail");
+            consoleLog("Adding plotted trail");
             trailStrings.push(geoJsonString);
         }
     });
@@ -169,7 +177,7 @@ export function GetPlotTrails() {
 export function splitTrail(layer, clickLatLng) {
     if (!mapVars.isSplittingEnabled)
         return;
-    console.log("splitting started");
+    consoleLog("splitting started");
     // Get geoJson
     let feature = layer.feature;
     let color = layer._color || layer.options.color;
@@ -222,7 +230,7 @@ export function splitTrail(layer, clickLatLng) {
 
     // Storing the new layers in the original layer's reference
     layer._splitLayers = newLayers;
-    console.log("splitting finished");
+    consoleLog("splitting finished");
 }
 
 //****************************************

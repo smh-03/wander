@@ -4,13 +4,21 @@
  * 
  */
 
-import { mapVars } from './MapGlobalVariables.js'
+import { mapVars, loggingStates } from './MapGlobalVariables.js'
 import { CustomSearchProvider } from './JSClasses.js';
+
+//******************************************************************
+// Sets/disables logging from this file
+function consoleLog(msg) {
+    if (loggingStates.mapSearchAndMovementLogs) {
+        console.log(msg);
+    }
+}
 
 //******************************************************************
 // Initialize the search bar with both sources
 export async function setupSearchControl() {
-    console.log("In setup 2");
+    consoleLog("In setup 2");
     const trails = await fetchTrailNames();
     const provider = new CustomSearchProvider(trails);
 
@@ -20,23 +28,23 @@ export async function setupSearchControl() {
 
     mapVars.map.addControl(searchControl);
 
-    console.log("Added control. Trails: ", trails);
+    consolLog("Added control. Trails: ", trails);
 }
 
 //******************************************************************
 // Gets the trail names from the database
 async function fetchTrailNames() {
-    console.log("In fetch");
+    consoleLog("In fetch");
     try {
         const response = await fetch("api/trail/names");
-        console.log("After fetch");
+        consoleLog("After fetch");
 
         if (!response.ok) {
             throw new Error(`HTTP error! Status: ${response.status}`);
         }
 
         const data = await response.json();
-        console.log("API Response Data:", data);
+        consoleLog("API Response Data:", data);
 
         return data;
     } catch (error) {

@@ -21,3 +21,11 @@ export const mapVars = {
     isSplittingEnabled: false,
     isEraseEnabled: false,
 };
+
+export const loggingStates = {
+    jsClassesLogs: false,
+    mapCOntentLogs: false,
+    mapInitLogs: false,
+    mapSearchAndMovementLogs: false,
+    mapUtilsLogs: false,
+};

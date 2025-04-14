@@ -5,10 +5,18 @@
  * 
  ***********************************************/
 
-import { mapVars } from './MapGlobalVariables.js';
+import { mapVars, loggingStates } from './MapGlobalVariables.js';
 import { setupSearchControl } from './MapSearchAndMovement.js';
 import { loadOnStop, showLayer, hideLayer, splitTrail, RemovePlottedTrail } from './MapContent.js';
 import { getDistance } from './MapUtil.js';
+
+//******************************************************************
+// Sets/disables logging from this file
+function consoleLog(msg) {
+    if (loggingStates.mapInitLogs) {
+        console.log(msg);
+    }
+}
 
 // All global variables are reset on page load
 
@@ -128,10 +136,10 @@ function mapEventIntializations(dotNetHelper) {
 
     mapVars.map.on('geosearch/showlocation', function (event) {
         if (event.location.isCustom) {
-            console.log("Selected a custom trail:", event.location.label);
+            consoleLog("Selected a custom trail:", event.location.label);
             // Use x and y properties
         } else {
-            console.log("Selected a default result:", event.location.label);
+            consoleLog("Selected a default result:", event.location.label);
         }
     });
 
