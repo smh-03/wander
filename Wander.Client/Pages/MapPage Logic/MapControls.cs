@@ -40,6 +40,9 @@ namespace Wander.Client.Pages
         private string pointName = "";
         private string trailName = "Custom Trail";
 
+        private string saveTrailButtonText = "Save Current Plot";
+        private string savePointButtonText = "Submit Point";
+
         // Holds the list of 'Way' objects to be displayed on the map.
         private List<TrailSegment>? _ways = new List<TrailSegment>();
 
@@ -112,6 +115,9 @@ namespace Wander.Client.Pages
         // Adds a new point to database
         public async Task SubmitPoint()
         {
+            savePointButtonText = "Saving...";
+            StateHasChanged();
+
             // Create a Point using NetTopologySuite
             var geomPoint = new Point(_longitude, _latitude)
             {
@@ -134,6 +140,8 @@ namespace Wander.Client.Pages
             {
                 await waypointservice.PostPointAsync(newPoint);
             }
+
+            savePointButtonText = "Submit Point";
         }
 
         //******************************************************************
@@ -146,7 +154,10 @@ namespace Wander.Client.Pages
                 StateHasChanged();
                 return;
             }
-           
+
+            saveTrailButtonText = "Saving...";
+            StateHasChanged();
+
             List<string> alltrails = await _module.InvokeAsync<List<string>>("GetPlotTrails");
 
             string head = "";
@@ -201,6 +212,8 @@ namespace Wander.Client.Pages
                     await trailsegmentservice.AddWayAsync(newTrail, trailsegs, currentUser.UserID);
                 }
             }
+
+            saveTrailButtonText = "Save Current Plot";
         }
 
         private async Task LocateEnterKeyEvent(KeyboardEventArgs e)

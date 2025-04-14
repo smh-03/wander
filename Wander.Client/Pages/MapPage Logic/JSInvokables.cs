@@ -1,5 +1,6 @@
 ﻿using Microsoft.JSInterop;
 using Wander.Client.Classes;
+using Wander.Shared.Models;
 
 #nullable disable
 
@@ -38,6 +39,24 @@ namespace Wander.Client.Pages
                 Console.WriteLine("Loading in {0} trails", _ways.Count);
                 await UploadWays();
             }
+        }
+
+        //******************************************************************
+        // Loads trails at your starting location. This function relies on 
+        // having access to the starting position. 
+        [JSInvokable]
+        public async Task AddInitialTrails()
+        {
+            await InitMapIfNull();
+
+            var bounds = await _module.InvokeAsync<Bounds>("getMapBounds");
+
+            if (bounds != null)
+            {
+                _ways = await wayservice.GetWaysBoundedAsync(bounds);
+            }
+
+            await UploadWays();
         }
     }
 }
