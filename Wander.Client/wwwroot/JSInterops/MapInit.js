@@ -27,7 +27,7 @@ function mapAndLayerIntializations() {
     mapVars.plottingLayer = L.layerGroup();
 
     const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19
+        maxZoom: 15
     });
 
     const openTopoMap = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
