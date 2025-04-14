@@ -31,7 +31,9 @@ function mapAndLayerIntializations() {
     });
 
     const openTopoMap = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-        maxZoom: 15
+        maxZoom: 15,
+        reuseTiles: true,
+        keepBuffer: 2
     });
 
     var satelliteMap = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
