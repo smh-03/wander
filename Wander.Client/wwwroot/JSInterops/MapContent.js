@@ -46,7 +46,7 @@ function generateTrailPopup(feature) {
     }
 
     if (distance !== undefined) {
-        popupContent += `<b>Path Distance:</b> ${distance.toFixed(2)}<br>`;
+        popupContent += `<b>Path Distance:</b> ${distance.toFixed(2)} km<br> `;
     }
 
     return popupContent || null; // Return null if no data to show
