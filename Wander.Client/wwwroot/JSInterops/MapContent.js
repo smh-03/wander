@@ -34,7 +34,7 @@ function generateTrailPopup(feature) {
         return null;
     }
 
-    console.log(feature.properties); // For debugging
+    //console.log(feature.properties); 
 
     let terrain = feature.properties.terrain;
     let distance = feature.properties.distance;
