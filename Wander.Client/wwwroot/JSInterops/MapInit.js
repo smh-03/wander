@@ -26,16 +26,22 @@ function mapAndLayerIntializations() {
     mapVars.markerGroup = L.layerGroup();
     mapVars.plottingLayer = L.layerGroup();
 
+    // Set max bounds to entire Earth
+    const planetBounds = [[-90, -180], [90, 180]];
+
     const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19
+        maxZoom: 19,
+        noWrap: true
     });
 
     const openTopoMap = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19
+        maxZoom: 19,
+        noWrap: true
     });
 
     var satelliteMap = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
+        noWrap: true
     });
 
     // Initialize map with layers
@@ -43,7 +49,9 @@ function mapAndLayerIntializations() {
         center: [42.9446, -122.1090],
         zoom: 12,
         layers: [osm, mapVars.geojsonGroup, mapVars.geojsonGroupBuffer, mapVars.markerGroup, mapVars.plottingLayer],
-        pmIgnore: false
+        pmIgnore: false,
+        maxBounds: planetBounds,
+        maxBoundsViscosity: 1.0
     });
 
     // Setup layer controls
