@@ -143,5 +143,13 @@ namespace Wander.Server.Controllers
 
             return CreatedAtAction("GetWay", new { id = request.way[0].SegmentID }, request.way);
         }
+
+        [HttpGet("user")]
+        public async Task<IActionResult> GetUserTrails([FromQuery] int userid)
+        {
+            var trails = await _queryService.GetUserTrails(userid);
+
+            return Ok(trails);
+        }
     }
 }

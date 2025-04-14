@@ -24,7 +24,7 @@ namespace Wander.Client
             builder.Services.AddScoped<TrailSegmentService>();
             builder.Services.AddScoped<UserPointService>();
             builder.Services.AddBlazoredLocalStorage();
-
+            
             // Build and run the app
             await builder.Build().RunAsync();
         }
