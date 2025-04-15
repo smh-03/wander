@@ -16,8 +16,8 @@ cursor.execute("SELECT MAX(trailid) FROM public.trailsegments;")
 maxTrail = cursor.fetchone()[0] + 1
 querycount = 0
 
-for trail in range(51) :
-    cursor.execute("SELECT St_AsText(St_FlipCoordinates(St_Transform(segmentpath, 4326))) FROM public.trailsegments WHERE trailid=" + str(trail) + ";")
+for trail in range(maxTrail) :
+    cursor.execute("SELECT St_AsText(St_Transform(segmentpath, 4326)) FROM public.trailsegments WHERE trailid=" + str(trail) + ";")
     segmentList = cursor.fetchall()
     print("Cycle: " + str(trail))
     
