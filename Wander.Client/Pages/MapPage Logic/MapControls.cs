@@ -53,26 +53,13 @@ namespace Wander.Client.Pages
 		private bool showTrails = false;
 
         // For the list of custom trails
-        private HashSet<int> _selectedTrails = new HashSet<int>();
         private List<TrailSegment> _plotTrails = new List<TrailSegment>();
 
         //******************************************************************
-        private async void ToggleSelectedTrails(int id)
+        private async void LoadSelectedPlot(int id)
         {
-            if (_selectedTrails.Contains(id))
-            {
-                _selectedTrails.Remove(id);
-                Console.WriteLine("removing trail {0}", id);
-            }
-            else
-            {
-                _selectedTrails.Add(id);
-                Console.WriteLine("adding trail {0}", id);
-                _plotTrails = await wayservice.GetPlotTrailsAsync(id);
-                Console.WriteLine("got {0} trails", _plotTrails.Count);
-                await UploadWaysPlot(_plotTrails);
-            }
-            StateHasChanged();
+            _plotTrails = await wayservice.GetPlotTrailsAsync(id);
+            await UploadWaysPlot(_plotTrails);
         }
 
         //******************************************************************
