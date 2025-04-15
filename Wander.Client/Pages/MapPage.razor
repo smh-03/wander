@@ -77,11 +77,14 @@
         <div class="trail-list" style="max-height: 300px; overflow-y: auto;">
             @foreach (var trail in usersTrails)
             {
-                <Button @onclick="() => LoadCustomTrail(trail.TrailID)">
-                    <p><strong>ID:</strong> @trail.TrailID</p>
+                bool isSelected = _selectedTrails.Contains(trail.TrailID);
+                
+                <button 
+                    @onclick="() => ToggleSelectedTrails(trail.TrailID)" 
+                    class="custom-trail-button @(isSelected ? "selected" : "")"
+                    type="button">
                     <p><strong>Name:</strong> @trail.TrailName</p>
-                    <p><strong>Length:</strong> @trail.TrailLength</p>
-                </Button>
+                </button>
             }
         </div>
     </SubMenu>
@@ -222,5 +225,35 @@
     .login-button {
         margin-right: 10px;
         margin-top: 16px;
+    }
+
+    .custom-trail-button {
+        display: inline-block;
+        white-space: nowrap;
+        text-align: left;
+        padding: 12px;
+        margin: 4px 0;
+        background-color: transparent;
+        border: 1px solid white;
+        border-radius: 6px;
+        color: white;
+        cursor: pointer;
+        transition: none;
+    }
+
+    .custom-trail-button:hover {
+        background-color: transparent;
+        border-color: white;
+        color: white;
+    }
+
+    .custom-trail-button.selected {
+        background-color: #ff4d4f; /* red tint */
+        border-color: #ff7875;
+        color: white;
+    }
+
+    .custom-trail-button p {
+        margin: 0;
     }
 </style>
