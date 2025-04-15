@@ -53,6 +53,14 @@ namespace Wander.Client.APIs
         }
 
         //*******************************************************************
+        // Returns trails in plot id
+        public async Task<List<TrailSegment>> GetPlotTrailsAsync(int plotId)
+        {
+            return await _httpClient.GetFromJsonAsync<List<TrailSegment>>(
+                $"api/trailsegment/customPlot?plotId={plotId}");
+        }
+
+        //*******************************************************************
         // Fetches a specific way by ID from the API.
         public async Task<TrailSegment> GetWayAsync(int id)
         {

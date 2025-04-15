@@ -52,9 +52,19 @@ namespace Wander.Client.Pages
         private List<TrailDto> usersTrails = new List<TrailDto>();
 		private bool showTrails = false;
 
-		//******************************************************************
-		// Directly calls any JSInterop functions that require no arguments
-		private async Task CallJSFunction(string jsFunction)
+        // For the list of custom trails
+        private List<TrailSegment> _plotTrails = new List<TrailSegment>();
+
+        //******************************************************************
+        private async void LoadSelectedPlot(int id)
+        {
+            _plotTrails = await wayservice.GetPlotTrailsAsync(id);
+            await UploadWaysPlot(_plotTrails);
+        }
+
+        //******************************************************************
+        // Directly calls any JSInterop functions that require no arguments
+        private async Task CallJSFunction(string jsFunction)
         {
             await InitMapIfNull();
             if (_module != null)
@@ -126,7 +136,6 @@ namespace Wander.Client.Pages
             StateHasChanged();
 
             List<string> alltrails = await _module.InvokeAsync<List<string>>("GetPlotTrails");
-
             string head = "";
 
             List<TrailSegment> trailsegs = new List<TrailSegment>();
@@ -197,5 +206,5 @@ namespace Wander.Client.Pages
 				usersTrails = await trailsegmentservice.GetTrailsAsync(currentUser.UserID);
 			}
 		}
-	}
+    }
 }
