@@ -78,5 +78,23 @@ namespace Wander.Client.Pages
                 await waypointservice.PostPointAsync(newPoint);
             }
         }
+
+        //******************************************************************
+        // Loads trails at your starting location. This function relies on 
+        // having access to the starting position. 
+        [JSInvokable]
+        public async Task AddInitialTrails()
+        {
+            await InitMapIfNull();
+
+            var bounds = await _module.InvokeAsync<Bounds>("getMapBounds");
+
+            if (bounds != null)
+            {
+                _ways = await wayservice.GetWaysBoundedAsync(bounds);
+            }
+
+            await UploadWays();
+        }
     }
 }

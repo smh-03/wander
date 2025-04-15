@@ -42,7 +42,7 @@
             <SubMenu Key="PlotOptions" TitleTemplate=PlotMenu>
                 @if (loggedIn)
                 {
-                    <Button Ghost @onclick="SubmitTrail">Save Current Plot</Button>
+                    <Button Ghost @onclick="SubmitTrail">@saveTrailButtonText</Button>
                     <Input @bind-Value="trailName" placeholder="Enter Trail Name"/>
                 }
 
@@ -94,6 +94,7 @@
 
     <Layout Class="content-layout">
         <Header Class="header-layout">
+            <div class="header-background"></div>
             @if (!loggedIn)
             {
                 <Dropdown Trigger="@(new Trigger[] { Trigger.Click })">
@@ -175,7 +176,7 @@
             {
                 <div class="right-align">
                     <text>Hello @currentUser.Username</text>
-                    <Button class="login-button" OnClick="OnLogOut">Log Out </Button>
+                    <Button class="login-button" OnClick="OnLogOut" Style="margin-left: 15px;">Log Out </Button>
                 </div>
             }
         </Header>
@@ -198,7 +199,8 @@
 
     .header-layout {
         padding: 0;
-        background: #fff;
+        background: #377347;
+        position: relative;
     }
 
     .login-form {
