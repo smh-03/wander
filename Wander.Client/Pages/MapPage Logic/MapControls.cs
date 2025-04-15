@@ -34,7 +34,7 @@ namespace Wander.Client.Pages
         private double _longitude = 0;
 
         // Toggles dynamic loading. Also toggles dynamic loading button.
-        private bool _loadingOnStop = false;
+        private bool _loadingOnStop = true;
         private string _loadingSetting => _loadingOnStop ? "On" : "Off";
 
         private string pointName = "";
@@ -152,7 +152,6 @@ namespace Wander.Client.Pages
                 double[] coords = startPoint.Select(p => (double)p).ToArray();
 
                 head = $"{{ \"type\": \"Point\", \"coordinates\": [{coords[1]}, {coords[0]}] }}";
-
 
                 var newTrail = new Trail
                 {
