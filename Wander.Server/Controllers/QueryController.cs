@@ -70,7 +70,7 @@ public class QueryController
         return await _context.TrailSegments.FromSqlInterpolated(@$"SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, 
             ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath
             FROM TrailSegments AS p
-            WHERE ST_Transform(p.SegmentPath, 3857) &&
+            WHERE trailid < 228715 AND ST_Transform(p.SegmentPath, 3857) &&
             ST_Transform(ST_MakeEnvelope({sw_lng}, {sw_lat}, {ne_lng}, {ne_lat}, 4326), 3857);"
             ).ToListAsync();
 
@@ -148,5 +148,28 @@ public class QueryController
         var totallength = newSegments.Sum(ln => ln.Distance);
 
         return await _context.Database.ExecuteSqlInterpolatedAsync($"UPDATE Trails SET TrailLength = {totallength} WHERE TrailID = {trailid};");
+    }
+
+    public async Task<List<TrailDto>> GetUserTrails(int userid)
+    {
+        var usertrail = await _context.UserTrails.FromSqlInterpolated($"SELECT UserID, TrailID FROM UserTrails WHERE UserID = {userid};").ToListAsync();
+
+        List<TrailDto> trails = new List<TrailDto>();
+
+        for(int i = 0; i < usertrail.Count(); ++i)
+        {
+            var trail = await _context.Trails.FromSqlInterpolated($@"
+                SELECT TrailID, TrailName, TrailLength, ST_AsGeoJSON(ST_Transform(TrailHead, 4326)) as TrailHead 
+                FROM Trails WHERE TrailID = {usertrail[i].TrailID};").ToListAsync();
+
+            trails.Add(new TrailDto
+            {
+                TrailID = trail[0].TrailID,
+                TrailName = trail[0].TrailName,
+                TrailLength = trail[0].TrailLength,
+            });
+        }
+
+        return trails;
     }
 }
