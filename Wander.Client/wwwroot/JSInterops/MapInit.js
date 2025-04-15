@@ -302,6 +302,8 @@ function initializePlotting() {
 
     // Keyboard shortcuts actual key events
     document.addEventListener("keydown", function (event) {
+        if (isTypingInInput()) return;
+
         switch (event.key.toLowerCase()) {
             case "e": // Erase all
                 eraseAllDrawings();
@@ -381,13 +383,13 @@ function initializePlotting() {
         }
     });
 
-
-
     // pan distance in pixels
     const panAmount = 200;
 
     //  WASD map movement
     document.addEventListener('keydown', function (e) {
+        if (isTypingInInput()) return;
+
         switch (e.key.toLowerCase()) {
             case 'w':
                 mapVars.map.panBy([0, -panAmount]);
@@ -403,4 +405,10 @@ function initializePlotting() {
                 break;
         }
     });
+
+    function isTypingInInput() {
+        const activeElement = document.activeElement;
+        return activeElement.tagName === "INPUT" || activeElement.tagName === "TEXTAREA";
+    }
+
 }
