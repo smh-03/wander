@@ -39,6 +39,8 @@ namespace Wander.Client.Pages
                         StateHasChanged();
                     }
                 }
+
+                await LoadUserTrails();
             }
         }
 
