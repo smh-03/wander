@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 
 namespace Wander.Shared.Models
 {
-    [Table("temp_points")]
+    [Table("UserPoints")]
     /*****************************
      *pulls map data from data base
      *and stores the segment id in 

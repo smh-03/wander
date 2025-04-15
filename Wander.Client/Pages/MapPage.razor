@@ -61,8 +61,6 @@
                 
                 @if (loggedIn)
                 {
-                    <Input @bind-Value="pointName" placeholder="Enter Point Name"/>
-                    <Button Ghost @onclick="SubmitPoint">@savePointButtonText</Button>
                     <Button Ghost @onclick="GetPoints">Load Points</Button>
                 }
             </SubMenu>
