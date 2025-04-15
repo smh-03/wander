@@ -81,11 +81,11 @@
             <div class="trail-list" style="max-height: 300px; overflow-y: auto;">
                 @foreach (var trail in usersTrails)
                 {
-                    <div class="trail-card">
+                    <Button @onclick="() => LoadCustomTrail(trail.TrailID)">
                         <p><strong>ID:</strong> @trail.TrailID</p>
                         <p><strong>Name:</strong> @trail.TrailName</p>
                         <p><strong>Length:</strong> @trail.TrailLength</p>
-                    </div>
+                    </Button>
                 }
             </div>
         }

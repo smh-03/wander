@@ -231,5 +231,10 @@ namespace Wander.Client.Pages
 				usersTrails = await trailsegmentservice.GetTrailsAsync(currentUser.UserID);
 			}
 		}
-	}
+
+        private void LoadCustomTrail(int trailid)
+        {
+            Console.WriteLine("load trail {0}", trailid);
+        }
+    }
 }
