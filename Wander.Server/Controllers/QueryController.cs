@@ -87,8 +87,10 @@ public class QueryController
     // Executes a SELECT query to get the trail segment that have the given id
     public async Task<List<TrailSegment>> GetPlotSegmentsAsync(int plotId)
     {
-        return await _context.TrailSegments.FromSqlInterpolated(
-            $"SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath FROM TrailSegments AS p WHERE ST_Crosses(ST_Transform(p.SegmentPath, 4326), ST_Transform((SELECT SegmentPath FROM TrailSegments WHERE SegmentID = {plotId}), 4326));"
+        return await _context.TrailSegments.FromSqlInterpolated(@$"SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, 
+	    ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath
+	    FROM TrailSegments AS p
+	    WHERE trailid = {plotId};"
         ).ToListAsync();
     }
 
