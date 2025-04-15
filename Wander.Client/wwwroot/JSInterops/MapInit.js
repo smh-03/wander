@@ -287,6 +287,7 @@ function initializePlotting() {
                 break;
         }
     });
+
     let currentPopup = null;
 
     mapVars.map.on('pm:create', function (e) {
@@ -323,7 +324,7 @@ function initializePlotting() {
                             lat: marker.getLatLng().lat,
                             lng: marker.getLatLng().lng
                         });
-                        mapVars.map.closePopup(currentPopup); // Close only the popup
+                        mapVars.map.closePopup(currentPopup);
                         currentPopup = null;
                     }
                 };
