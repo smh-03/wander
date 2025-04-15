@@ -109,34 +109,6 @@ namespace Wander.Client.Pages
         }
 
         //******************************************************************
-        // Adds a new point to database
-        public async Task SubmitPoint()
-        {
-            // Create a Point using NetTopologySuite
-            var geomPoint = new Point(_longitude, _latitude)
-            {
-                // Indicates that this is referred to by a latitude and longitude coord.
-                SRID = 4326
-            };
-
-            var geoJsonWriter = new GeoJsonWriter();
-            string geoJson = geoJsonWriter.Write(geomPoint);
-
-            // Create a new entity and add it to the DbSet
-            var newPoint = new UserPoint
-            {
-                UserID = 1, //THIS NEEDS TO BE THE CURRENT USERS ID. IS 1 FOR TESTING
-                PointName = pointName,
-                Waypoint = geoJson
-            };
-
-            if (await userservice.VerifyUser(currentUser))
-            {
-                await waypointservice.PostPointAsync(newPoint);
-            }
-        }
-
-        //******************************************************************
         // Adds a new trail to the database
         public async Task SubmitTrail()
         {

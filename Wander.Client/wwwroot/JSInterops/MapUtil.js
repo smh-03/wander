@@ -48,8 +48,7 @@ export function getDistance(lat1, lon1, lat2, lon2) {
     return earthRadius * centralAngle;
 }
 
+//******************************************************************
 export function saveMarker(markerData) {
-    console.log("Saving marker:", markerData);
-    // Call your .NET method here if needed:
-    // mapVars.map.dotNetHelper.invokeMethodAsync('SaveMarker', markerData.lat, markerData.lng, markerData.name);
+    mapVars.map.dotNetHelper.invokeMethodAsync('SubmitPoint', markerData.lat, markerData.lng, markerData.name);
 }
