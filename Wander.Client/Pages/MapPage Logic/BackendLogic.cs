@@ -6,6 +6,7 @@ using Wander.Client.Classes;
 using Wander.Shared.Models;
 using Wander.Client.APIs;
 using NetTopologySuite.Geometries;
+using AntDesign;
 
 namespace Wander.Client.Pages
 {
@@ -70,6 +71,25 @@ namespace Wander.Client.Pages
 
             if(_module != null)
                 _result = await _module.InvokeAsync<string>("addLines", ways);
+        }
+
+        //******************************************************************
+        public async Task UploadWaysPlot(List<TrailSegment> segs)
+        {
+            await InitMapIfNull();
+
+            List<string> ways = new List<string>();
+            if (segs == null) return;
+
+            foreach (var trail in segs)
+            {
+                ways.Add(BuildGeoJsonForTrailSegment(trail));
+            }
+
+            if(_module != null)
+            {
+                _result = await _module.InvokeAsync<string>("addPlot", ways);
+            }
         }
 
         //******************************************************************

@@ -148,6 +148,39 @@ export function addLines(data) {
 }
 
 //******************************************************************
+// Adds lines contained in 'data' to the plotting layer
+export function addPlot(data) {
+    console.log("Adding plot");
+
+    // Initialization check
+    if (!mapVars.map || !mapVars.geojsonGroup) {
+        console.error("Map or geojsonGroup is not initialized. Call intialMapLoad() first.");
+        return "Map not initialized";
+    }
+
+    let newLayerGroup = L.layerGroup();
+
+    // go through data
+    data.forEach(trail => {
+        let geojson_data = JSON.parse(String(trail));
+
+        // Set trail
+        let myTrail = L.geoJSON(geojson_data, {
+            pmIgnore: false,
+            style: {
+                color: '#ff5533'
+            }
+        });
+        myTrail.on('click', function (event) {
+            splitTrail(newLine, event.latlng);
+            RemovePlottedTrail(newLine);
+        });
+        newLayerGroup.addLayer(myTrail);
+    })
+    mapVars.plottingLayer.addLayer(newLayerGroup);
+}
+
+//******************************************************************
 // Get plotting to c#
 export function GetPlotTrails() {
     let trailStrings = [];
