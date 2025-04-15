@@ -1,6 +1,8 @@
 ﻿using Microsoft.JSInterop;
+using NetTopologySuite.IO;
 using Wander.Client.Classes;
 using Wander.Shared.Models;
+using NetTopologySuite.Geometries;
 
 #nullable disable
 
@@ -38,6 +40,42 @@ namespace Wander.Client.Pages
                 }
                 Console.WriteLine("Loading in {0} trails", _ways.Count);
                 await UploadWays();
+            }
+        }
+
+        [JSInvokable]
+        //******************************************************************
+        // Adds a new point to database
+        public async Task SubmitPoint(double lat, double lng, string name)
+        {
+            if (!(await userservice.VerifyUser(currentUser)))
+            {
+                loggedIn = false;
+                StateHasChanged();
+                return;
+            }            
+            
+            // Create a Point using NetTopologySuite
+            var geomPoint = new Point(lng, lat)
+            {
+                // Indicates that this is referred to by a latitude and longitude coord.
+                SRID = 4326
+            };
+
+            var geoJsonWriter = new GeoJsonWriter();
+            string geoJson = geoJsonWriter.Write(geomPoint);
+
+            // Create a new entity and add it to the DbSet
+            var newPoint = new UserPoint
+            {
+                UserID = currentUser.UserID, 
+                PointName = name,
+                Waypoint = geoJson
+            };
+
+            if (await userservice.VerifyUser(currentUser))
+            {
+                await waypointservice.PostPointAsync(newPoint);
             }
         }
 
