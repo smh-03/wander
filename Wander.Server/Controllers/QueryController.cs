@@ -70,7 +70,7 @@ public class QueryController
         return await _context.TrailSegments.FromSqlInterpolated(@$"SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, 
             ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath
             FROM TrailSegments AS p
-            WHERE ST_Transform(p.SegmentPath, 3857) &&
+            WHERE trailid < 228716 AND ST_Transform(p.SegmentPath, 3857) &&
             ST_Transform(ST_MakeEnvelope({sw_lng}, {sw_lat}, {ne_lng}, {ne_lat}, 4326), 3857);"
             ).ToListAsync();
 
@@ -83,6 +83,16 @@ public class QueryController
             $"SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath FROM TrailSegments AS p WHERE ST_Crosses(ST_Transform(p.SegmentPath, 4326), ST_Transform((SELECT SegmentPath FROM TrailSegments WHERE SegmentID = {wayId}), 4326));"
         ).ToListAsync();
     }
+
+    // Executes a SELECT query to get the trail segment that have the given id
+    public async Task<List<TrailSegment>> GetPlotSegmentsAsync(int plotId)
+    {
+        return await _context.TrailSegments.FromSqlInterpolated(
+            $"SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath FROM TrailSegments AS p WHERE ST_Crosses(ST_Transform(p.SegmentPath, 4326), ST_Transform((SELECT SegmentPath FROM TrailSegments WHERE SegmentID = {plotId}), 4326));"
+        ).ToListAsync();
+    }
+
+
 
     // Executes a SELECT query to verify if the user is the right user with the right hashed password
     public async Task<List<User>> RunVerification(string name, string hashedPassword)
