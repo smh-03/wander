@@ -186,7 +186,6 @@ namespace Wander.Client.Pages
 
                 head = $"{{ \"type\": \"Point\", \"coordinates\": [{coords[1]}, {coords[0]}] }}";
 
-
                 var newTrail = new Trail
                 {
                     TrailName = trailName,

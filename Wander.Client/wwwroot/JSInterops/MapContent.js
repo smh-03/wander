@@ -31,19 +31,27 @@ export function showLayer() {
 // generates info popup
 function generateTrailPopup(feature) {
     if (!feature.properties) {
-        return "no data available";
+        return null;
     }
-    console.log(feature.properties); // Add this to check the properties
 
-    let terrain = feature.properties.terrain || "Unknown Terrain";
-    //rounds the trail lengths to a more digestable number
-    let distance = feature.properties.distance
-        ? feature.properties.distance.toFixed(2)
-        : "Unknown Distance";
+    //console.log(feature.properties); 
 
-    return `<b>Path Type:</b> ${terrain}<br>
-            <b>Path Distance:</b> ${distance}<br>`;
+    let terrain = feature.properties.terrain;
+    let distance = feature.properties.distance;
+
+    let popupContent = "";
+
+    if (terrain) {
+        popupContent += `<b>Path Type:</b> ${terrain}<br>`;
+    }
+
+    if (distance !== undefined) {
+        popupContent += `<b>Path Distance:</b> ${distance.toFixed(2)} km<br> `;
+    }
+
+    return popupContent || null; // Return null if no data to show
 }
+
 
 //******************************************************************
 // Invokes UploadDataBounded() in blazor c# code
