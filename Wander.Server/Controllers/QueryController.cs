@@ -70,7 +70,7 @@ public class QueryController
         return await _context.TrailSegments.FromSqlInterpolated(@$"SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, 
             ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath
             FROM TrailSegments AS p
-            WHERE ST_Transform(p.SegmentPath, 3857) &&
+            WHERE trailid < 228715 AND ST_Transform(p.SegmentPath, 3857) &&
             ST_Transform(ST_MakeEnvelope({sw_lng}, {sw_lat}, {ne_lng}, {ne_lat}, 4326), 3857);"
             ).ToListAsync();
 
