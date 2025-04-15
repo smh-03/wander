@@ -73,7 +73,10 @@
                 <span>Your Trails</span>
             </span>;
     }
-    <SubMenu Key="UserTrailDataOptions" TitleTemplate=UserTrailsMenu>
+    @if (loggedIn)
+            {
+                
+            <SubMenu Key="UserTrailDataOptions" TitleTemplate=UserTrailsMenu>
         <div class="trail-list" style="max-height: 300px; overflow-y: auto;">
             @foreach (var trail in usersTrails)
             {
@@ -81,11 +84,13 @@
                     @onclick="() => LoadSelectedPlot(trail.TrailID)" 
                     style="width: 100%; text-align: left;"
                     >
-                    <p><strong>Name:</strong> @trail.TrailName</p>
+                    <p><strong>Load</strong> @trail.TrailName</p>
                 </Button>
             }
         </div>
     </SubMenu>
+            }
+
         </Menu>
     </Sider>
 
