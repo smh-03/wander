@@ -182,7 +182,6 @@ namespace Wander.Client.Pages
             StateHasChanged();
 
             List<string> alltrails = await _module.InvokeAsync<List<string>>("GetPlotTrails");
-
             string head = "";
 
             List<TrailSegment> trailsegs = new List<TrailSegment>();
