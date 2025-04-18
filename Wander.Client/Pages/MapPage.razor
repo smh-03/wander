@@ -64,29 +64,31 @@
                     <Button Ghost @onclick="GetPoints">Load Points</Button>
                 }
             </SubMenu>
-                @{
-        RenderFragment UserTrailsMenu =
-            @<span>
-                <Icon Type="@IconType.Outline.UnorderedList" />
-                <span>Your Trails</span>
-            </span>;
-    }
-    @if (loggedIn)
+            @{
+                RenderFragment UserTrailsMenu =
+                @<span>
+                    <Icon Type="@IconType.Outline.UnorderedList" />
+                    <span>Your Trails</span>
+                </span>;
+            }       
+            @if (loggedIn)
             {
-                
-            <SubMenu Key="UserTrailDataOptions" TitleTemplate=UserTrailsMenu>
-        <div class="trail-list" style="max-height: 300px; overflow-y: auto;">
-            @foreach (var trail in usersTrails)
-            {
-                <Button Ghost
-                    @onclick="() => LoadSelectedPlot(trail.TrailID)" 
-                    style="width: 100%; text-align: left;"
-                    >
-                    <p><strong>Load</strong> @trail.TrailName</p>
-                </Button>
-            }
-        </div>
-    </SubMenu>
+                <SubMenu Key="UserTrailDataOptions" TitleTemplate=UserTrailsMenu>
+                    <div class="trail-list" style="max-height: 300px; overflow-y: auto;">
+                        @foreach (var trail in usersTrails)
+                        {
+                            <div class="trail-dropdown" style="margin-bottom: 10px; border: 1px solid #ccc; padding: 6px; border-radius: 6px;">
+                                <div style="font-weight: bold; margin-bottom: 4px;">@trail.TrailName</div>
+                                <div class="trail-actions" style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                    <Button Size="small" @onclick="() => ViewPlot(trail.TrailID)">View</Button>
+                                    <Button Size="small" @onclick="() => EditTrail(trail.TrailID)">Edit</Button>
+                                    <Button Size="small" @onclick="() => RenameTrail(trail.TrailID)">Rename</Button>
+                                    <Button Size="small" Type="danger" @onclick="() => DeleteTrail(trail.TrailID)">Delete</Button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </SubMenu>
             }
 
         </Menu>

@@ -32,5 +32,13 @@ namespace Wander.Server.Controllers
 
             return Ok(trails);
         }
+
+        [HttpGet("name")]
+        public async Task<IActionResult> GetTrailName(int userid, int trailid)
+        {
+            var trailname = await _queryService.GetTrailName(userid, trailid);
+
+            return Ok(trailname);
+        }
     }
 }

@@ -184,4 +184,12 @@ public class QueryController
 
         return trails;
     }
+
+    public async Task<string> GetTrailName(int userid, int trailid)
+    {
+        var name = await _context.Trails.FromSqlInterpolated($@"SELECT TrailName FROM Trails 
+            WHERE TrailID = {trailid};").ToListAsync();
+
+        return name[0].TrailName;
+    }
 }
