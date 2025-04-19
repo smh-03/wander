@@ -39,7 +39,6 @@ namespace Wander.Client.Pages
         private bool _loadingOnStop = true;
         private string _loadingSetting => _loadingOnStop ? "On" : "Off";
 
-        private string renamingTrail = "";
         private string trailName = "Custom Trail";
 
         private string saveTrailButtonText = "Save Current Plot";
