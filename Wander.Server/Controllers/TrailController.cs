@@ -57,5 +57,11 @@ namespace Wander.Server.Controllers
 
             return CreatedAtAction("DeleteTrail", new { id = trailid });
         }
+
+        [HttpGet("{trailid}")]
+        public async Task<Trail> GetTrail(int trailid)
+        {
+            return await _queryService.GetTrail(trailid);
+        }
     }
 }

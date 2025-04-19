@@ -13,6 +13,7 @@ using System.Xml.Linq;
 using System.Reflection;
 using Newtonsoft.Json.Linq;
 using Microsoft.AspNetCore.Components;
+using System.Text.Json.Nodes;
 
 namespace Wander.Client.Pages
 {
@@ -56,20 +57,33 @@ namespace Wander.Client.Pages
         // For the list of custom trails
         private List<TrailSegment> _plotTrails = new List<TrailSegment>();
 
-        private ElementReference renameDiv;
-
         //******************************************************************
         private async void ViewTrail(int id)
         {
             //THIS ONE SHOULD BE A DIFFERENT COLOR AND NOT BE EDITABLE
             _plotTrails = await wayservice.GetPlotTrailsAsync(id);
+
+            var trail = await wayservice.GetTrail(id);
+
             await UploadWaysPlot(_plotTrails);
+
+            JsonNode jsonNode = JsonNode.Parse(trail.TrailHead);
+
+            // Check if it's a Feature or a direct Geometry
+            JsonNode geometryNode = jsonNode["type"]?.ToString() == "Feature"
+                ? jsonNode["geometry"]
+                : jsonNode;
+
+            // Extract coordinates based on geometry type
+            JsonNode coordinatesNode = geometryNode["coordinates"];
+
+            await _module.InvokeVoidAsync("loadMapLocation", (double)coordinatesNode[0], (double)coordinatesNode[1]);
         }
 
         //******************************************************************
         private async void EditTrail(int id)
         {
-            //THIS ONE SHOULD PLACE IT ON THE PLOTTING LAYER IN RED. SAYING THAT ITS GOOD TO EDIT
+            //THIS ONE SHOULD PLACE IT ON THE PLOTTING LAYER IN RED. SAYING THAT TS GOOD TO EDIT
             ViewTrail(id);
             trailName = await wayservice.GetTrailName(currentUser.UserID, id);
         }

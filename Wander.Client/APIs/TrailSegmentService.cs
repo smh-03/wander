@@ -100,5 +100,10 @@ namespace Wander.Client.APIs
         {
             await _httpClient.PostAsJsonAsync($"api/trail/delete?trailid={trailid}&userid={userid}", new { });
         }
+
+        public async Task<Trail> GetTrail(int trailid)
+        {
+            return await _httpClient.GetFromJsonAsync<Trail>($"api/trail/{trailid}");
+        }
     }
 }

@@ -220,4 +220,12 @@ public class QueryController
                 WHERE TrailID = {trailid} AND UserID = {userid};");
         }
     }
+
+    public async Task<Trail> GetTrail(int trailid)
+    {
+        var trail = await _context.Trails.FromSqlInterpolated($@"SELECT TrailID, TrailName, TrailLength, 
+            ST_AsGeoJSON(ST_Transform(TrailHead, 4326)) as TrailHead FROM Trails WHERE TrailID = {trailid}").ToListAsync();
+
+        return trail[0];
+    }
 }
