@@ -70,7 +70,23 @@
                     <Icon Type="@IconType.Outline.UnorderedList" />
                     <span>Your Trails</span>
                 </span>;
+
             }       
+            @code 
+            {
+                private HashSet<int> expandedTrails = new();
+
+                private void ToggleTrailDropdown(int trailId)
+                {
+                    if (!expandedTrails.Add(trailId))
+                    {   
+                        expandedTrails.Remove(trailId); // collapse if already open
+                    }
+                }
+            
+                private bool IsExpanded(int trailId) => expandedTrails.Contains(trailId);
+            }
+
             @if (loggedIn)
             {
                 <SubMenu Key="UserTrailDataOptions" TitleTemplate=UserTrailsMenu>
@@ -78,15 +94,28 @@
                         @foreach (var trail in usersTrails)
                         {
                             <div class="trail-dropdown" style="margin-bottom: 10px; border: 1px solid #ccc; padding: 6px; border-radius: 6px;">
-                                <div style="font-weight: bold; margin-bottom: 4px;">@trail.TrailName</div>
-                                <div class="trail-actions" style="display: flex; gap: 6px; flex-wrap: wrap;">
-                                    <Button Size="small" @onclick="() => ViewPlot(trail.TrailID)">View</Button>
-                                    <Button Size="small" @onclick="() => EditTrail(trail.TrailID)">Edit</Button>
-                                    <Button Size="small" @onclick="() => RenameTrail(trail.TrailID)">Rename</Button>
-                                    <Button Size="small" Type="danger" @onclick="() => DeleteTrail(trail.TrailID)">Delete</Button>
-                                </div>
+                                <Button Ghost
+                                @onclick="() => ToggleTrailDropdown(trail.TrailID)"
+                                style="width: 100%; text-align: left;">
+                                <p style="margin: 0;"><strong>@trail.TrailName</strong></p>
+                                </Button>
+
+                                @if (IsExpanded(trail.TrailID))
+                                {
+                                    <div class="trail-actions-grid" style="
+                                        display: grid;
+                                        grid-template-columns: repeat(2, 1fr);
+                                        gap: 6px;
+                                        margin-top: 6px;
+                                    ">
+                                    <Button Size="ButtonSize.Small" @onclick="() => ViewTrail(trail.TrailID)">View</Button>
+                                    <Button Size="ButtonSize.Small" @onclick="() => EditTrail(trail.TrailID)">Edit</Button>
+                                    <Button Size="ButtonSize.Small" @onclick="() => RenameTrail(trail.TrailID)">Rename</Button>
+                                    <Button Size="ButtonSize.Small" Danger="true" @onclick="() => DeleteTrail(trail.TrailID)">Delete</Button>
+                                    </div>
+                                }
                             </div>
-                        }
+                        }                       
                     </div>
                 </SubMenu>
             }

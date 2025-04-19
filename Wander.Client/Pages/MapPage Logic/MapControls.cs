@@ -56,7 +56,7 @@ namespace Wander.Client.Pages
         private List<TrailSegment> _plotTrails = new List<TrailSegment>();
 
         //******************************************************************
-        private async void ViewPlot(int id)
+        private async void ViewTrail(int id)
         {
             //THIS ONE SHOULD BE A DIFFERENT COLOR AND NOT BE EDITABLE
             _plotTrails = await wayservice.GetPlotTrailsAsync(id);
@@ -67,8 +67,8 @@ namespace Wander.Client.Pages
         private async void EditTrail(int id)
         {
             //THIS ONE SHOULD PLACE IT ON THE PLOTTING LAYER IN RED. SAYING THAT ITS GOOD TO EDIT
-            ViewPlot(id);
-            trailName = wayservice.GetTrailName(currentUser.UserID, id);
+            ViewTrail(id);
+            trailName = await wayservice.GetTrailName(currentUser.UserID, id);
         }
 
         //******************************************************************
