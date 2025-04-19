@@ -75,16 +75,26 @@
             @code 
             {
                 private HashSet<int> expandedTrails = new();
+                private HashSet<int> renamingTrails = new();
 
                 private void ToggleTrailDropdown(int trailId)
                 {
                     if (!expandedTrails.Add(trailId))
                     {   
-                        expandedTrails.Remove(trailId); // collapse if already open
+                        expandedTrails.Remove(trailId);
                     }
                 }
             
                 private bool IsExpanded(int trailId) => expandedTrails.Contains(trailId);
+                private bool IsRenaming(int trailId) => renamingTrails.Contains(trailId);
+
+                private void ToggleRename(int trailId)
+                {
+                    if (!renamingTrails.Add(trailId))
+                    {
+                        renamingTrails.Remove(trailId);
+                    }
+                }
             }
 
             @if (loggedIn)
@@ -110,9 +120,17 @@
                                     ">
                                     <Button Size="ButtonSize.Small" @onclick="() => ViewTrail(trail.TrailID)">View</Button>
                                     <Button Size="ButtonSize.Small" @onclick="() => EditTrail(trail.TrailID)">Edit</Button>
-                                    <Button Size="ButtonSize.Small" @onclick="() => RenameTrail(trail.TrailID)">Rename</Button>
+                                    <Button Size="ButtonSize.Small" @onclick="() => ToggleRename(trail.TrailID)">Rename</Button>
                                     <Button Size="ButtonSize.Small" Danger="true" @onclick="() => DeleteTrail(trail.TrailID)">Delete</Button>
                                     </div>
+
+                                    @if (IsRenaming(trail.TrailID))
+                                    {
+                                        <div style="margin-top: 8px; display: flex; gap: 6px; align-items: center;">
+                                        <Input @bind-Value="renamingTrail" Placeholder="New name..." Size="InputSize.Small" style="flex-grow: 1;" />
+                                        <Button Size="ButtonSize.Small" Type="ButtonType.Primary" @onclick="() => RenameTrail(trail.TrailID)">Save</Button>
+                                        </div>
+                                    }
                                 }
                             </div>
                         }                       
