@@ -92,7 +92,11 @@ namespace Wander.Client.Pages
         //******************************************************************
         private async void DeleteTrail(int id)
         {
+            await wayservice.DeleteTrail(id, currentUser.UserID);
 
+            usersTrails.Remove(usersTrails.FirstOrDefault(t => t.TrailID == id));
+
+            StateHasChanged();
         }
 
         //******************************************************************

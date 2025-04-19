@@ -76,8 +76,8 @@
             {
                 private HashSet<int> expandedTrails = new();
                 private HashSet<int> renamingTrails = new();
+                private HashSet<int> deletingTrails = new();
                 private Dictionary<int, string> renameInputs = new();    
-                private Dictionary<int, string> renameFeedback = new();
 
                 private void ToggleTrailDropdown(int trailId)
                 {
@@ -85,12 +85,14 @@
                     {   
                         expandedTrails.Remove(trailId);
                         renamingTrails.Remove(trailId);
-                        renameFeedback.Remove(trailId);
+                        deletingTrails.Remove(trailId);
                     }
                 }
-            
+
                 private bool IsExpanded(int trailId) => expandedTrails.Contains(trailId);
                 private bool IsRenaming(int trailId) => renamingTrails.Contains(trailId);
+                private bool IsDeleting(int trailId) => deletingTrails.Contains(trailId);
+
 
                 private void ToggleRename(int trailId)
                 {
@@ -101,8 +103,14 @@
                     {
                         renamingTrails.Remove(trailId);
                     }
-                    
-                    renameFeedback.Remove(trailId);
+                }
+
+                private void ToggleDelete(int trailid)
+                {
+                    if (!deletingTrails.Add(trailid))
+                    {
+                        deletingTrails.Remove(trailid);
+                    }
                 }
             }
 
@@ -130,7 +138,7 @@
                                     <Button Size="ButtonSize.Small" @onclick="() => ViewTrail(trail.TrailID)">View</Button>
                                     <Button Size="ButtonSize.Small" @onclick="() => EditTrail(trail.TrailID)">Edit</Button>
                                     <Button Size="ButtonSize.Small" @onclick="() => ToggleRename(trail.TrailID)">Rename</Button>
-                                    <Button Size="ButtonSize.Small" Danger="true" @onclick="() => DeleteTrail(trail.TrailID)">Delete</Button>
+                                    <Button Size="ButtonSize.Small" Danger="true" @onclick="() => ToggleDelete(trail.TrailID)">Delete</Button>
                                     </div>
 
                                     @if (IsRenaming(trail.TrailID))
@@ -141,11 +149,12 @@
                                         </div>
                                     }
 
-                                    @if (renameFeedback.ContainsKey(trail.TrailID))
+                                    @if(IsDeleting(trail.TrailID))
                                     {
-                                        <p style="margin-top: 10px; color: lightgreen; font-size: 0.85rem;">
-                                            @renameFeedback[trail.TrailID]
-                                        </p>
+                                        <div style="margin-top: 8px; display: flex; gap: 6px; align-items: center;">
+                                        <Button Size="ButtonSize.Small" Danger="true" Type="ButtonType.Primary" @onclick="() => DeleteTrail(trail.TrailID)">Are you sure?</Button>
+                                        <Button Size="ButtonSize.Small" Type="ButtonType.Primary" @onclick="() => ToggleDelete(trail.TrailID)">Cancel</Button>
+                                        </div>
                                     }
                                 }
                             </div>

@@ -199,4 +199,25 @@ public class QueryController
                 SET TrailName = {name}
                 WHERE TrailID = {trailid};");
     }
+
+    public async Task<int> DeleteTrail(int trailid, int userid)
+    {
+        //Public trails end at 228715, so if it is greater than that we need to FULLY delete that data
+        //from the database, since it was user created
+        if (trailid > 228715)
+        {
+            await _context.Database.ExecuteSqlInterpolatedAsync($@"DELETE FROM TrailSegments
+                WHERE TrailID = {trailid};");
+
+            return await _context.Database.ExecuteSqlInterpolatedAsync($@"DELETE FROM Trails
+                WHERE TrailID = {trailid};");
+        }
+        //If the trailid is lower than 228715 that means it is a public trail and we do not want to 
+        //actually remove it, just remove it from the current users saved trails
+        else
+        {
+            return await _context.Database.ExecuteSqlInterpolatedAsync($@"DELETE FROM UserTrails
+                WHERE TrailID = {trailid} AND UserID = {userid};");
+        }
+    }
 }
