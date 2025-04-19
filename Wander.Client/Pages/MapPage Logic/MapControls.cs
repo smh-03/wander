@@ -12,6 +12,7 @@ using Wander.Client.Layout;
 using System.Xml.Linq;
 using System.Reflection;
 using Newtonsoft.Json.Linq;
+using Microsoft.AspNetCore.Components;
 
 namespace Wander.Client.Pages
 {
@@ -55,6 +56,8 @@ namespace Wander.Client.Pages
         // For the list of custom trails
         private List<TrailSegment> _plotTrails = new List<TrailSegment>();
 
+        private ElementReference renameDiv;
+
         //******************************************************************
         private async void ViewTrail(int id)
         {
@@ -74,7 +77,16 @@ namespace Wander.Client.Pages
         //******************************************************************
         private async void RenameTrail(int id)
         {
+            string newName = renameInputs.ContainsKey(id) ? renameInputs[id] : "";
 
+            renamingTrails.Remove(id);
+            
+            await wayservice.RenameTrail(id, newName);
+
+            var trail = usersTrails.FirstOrDefault(t => t.TrailID == id);
+            if (trail != null)
+                trail.TrailName = newName;
+            StateHasChanged();
         }
 
         //******************************************************************

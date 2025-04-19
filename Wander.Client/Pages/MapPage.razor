@@ -76,12 +76,16 @@
             {
                 private HashSet<int> expandedTrails = new();
                 private HashSet<int> renamingTrails = new();
+                private Dictionary<int, string> renameInputs = new();    
+                private Dictionary<int, string> renameFeedback = new();
 
                 private void ToggleTrailDropdown(int trailId)
                 {
                     if (!expandedTrails.Add(trailId))
                     {   
                         expandedTrails.Remove(trailId);
+                        renamingTrails.Remove(trailId);
+                        renameFeedback.Remove(trailId);
                     }
                 }
             
@@ -90,10 +94,15 @@
 
                 private void ToggleRename(int trailId)
                 {
+                    if (!renameInputs.ContainsKey(trailId))
+                    renameInputs[trailId] = usersTrails.FirstOrDefault(t => t.TrailID == trailId)?.TrailName ?? "";
+
                     if (!renamingTrails.Add(trailId))
                     {
                         renamingTrails.Remove(trailId);
                     }
+                    
+                    renameFeedback.Remove(trailId);
                 }
             }
 
@@ -127,9 +136,16 @@
                                     @if (IsRenaming(trail.TrailID))
                                     {
                                         <div style="margin-top: 8px; display: flex; gap: 6px; align-items: center;">
-                                        <Input @bind-Value="renamingTrail" Placeholder="New name..." Size="InputSize.Small" style="flex-grow: 1;" />
+                                        <Input @bind-Value="renameInputs[trail.TrailID]" Placeholder="New name" Size="InputSize.Small" style="flex-grow: 1;" />
                                         <Button Size="ButtonSize.Small" Type="ButtonType.Primary" @onclick="() => RenameTrail(trail.TrailID)">Save</Button>
                                         </div>
+                                    }
+
+                                    @if (renameFeedback.ContainsKey(trail.TrailID))
+                                    {
+                                        <p style="margin-top: 10px; color: lightgreen; font-size: 0.85rem;">
+                                            @renameFeedback[trail.TrailID]
+                                        </p>
                                     }
                                 }
                             </div>
@@ -137,7 +153,6 @@
                     </div>
                 </SubMenu>
             }
-
         </Menu>
     </Sider>
 

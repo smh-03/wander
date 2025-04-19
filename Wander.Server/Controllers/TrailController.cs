@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Azure.Core;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -39,6 +40,14 @@ namespace Wander.Server.Controllers
             var trailname = await _queryService.GetTrailName(userid, trailid);
 
             return Ok(trailname);
+        }
+
+        [HttpPost("rename")]
+        public async Task<IActionResult> RenameTrail([FromQuery] int trailid, [FromQuery]string name)
+        {
+            await _queryService.RenameTrail(trailid,  name);
+
+            return CreatedAtAction("RenameTrail", new { id = trailid });
         }
     }
 }

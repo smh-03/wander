@@ -11,6 +11,7 @@ using Wander.Shared.Models;
 using static Wander.Client.Pages.MapPage;
 using Microsoft.AspNetCore;
 using Newtonsoft.Json;
+using Microsoft.AspNetCore.Mvc;
 
 public class QueryController
 {
@@ -191,5 +192,11 @@ public class QueryController
             WHERE TrailID = {trailid};").ToListAsync();
 
         return name[0].TrailName;
+    }
+    public async Task<int> RenameTrail(int trailid, string name)
+    {
+        return await _context.Database.ExecuteSqlInterpolatedAsync($@"UPDATE Trails
+                SET TrailName = {name}
+                WHERE TrailID = {trailid};");
     }
 }
