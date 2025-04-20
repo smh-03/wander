@@ -160,5 +160,13 @@ namespace Wander.Server.Controllers
 
             return Ok(trails);
         }
+
+        [HttpPost("edit")]
+        public async Task<ActionResult> EditTrail([FromQuery] int trailid, [FromBody] TrailRequest request)
+        {
+            await _queryService.EditTrail(trailid, request);
+
+            return CreatedAtAction("EditTrail", new { id = request.way[0].SegmentID });
+        }
     }
 }

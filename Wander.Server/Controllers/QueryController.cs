@@ -228,4 +228,35 @@ public class QueryController
 
         return trail[0];
     }
+
+    public async Task EditTrail(int trailid, TrailRequest request)
+    {
+        await _context.Database.ExecuteSqlInterpolatedAsync($@"DELETE FROM TrailSegments
+            WHERE TrailID = {trailid};");
+
+        for (int i = 0; i < request.way.Count; ++i)
+        {
+            string geojson = request.way[i].SegmentPath;
+
+            await _context.Database.ExecuteSqlInterpolatedAsync($@"
+            INSERT INTO TrailSegments (TrailID, Terrain, Distance, SegmentPath)
+            VALUES (
+            {trailid}, 
+            {request.way[i].Terrain}, 
+            ST_Length(
+        CASE 
+            WHEN jsonb_typeof(({geojson}::jsonb)) = 'object' AND ({geojson}::jsonb) ? 'type' AND ({geojson}::jsonb)->>'type' = 'Feature' 
+            THEN ST_SetSRID(ST_GeomFromGeoJSON(({geojson}::jsonb)->'geometry'), 4326)::geography
+            ELSE ST_SetSRID(ST_GeomFromGeoJSON({geojson}), 4326)::geography
+        END
+            ),
+        CASE 
+            WHEN jsonb_typeof(({geojson}::jsonb)) = 'object' AND ({geojson}::jsonb) ? 'type' AND ({geojson}::jsonb)->>'type' = 'Feature' 
+            THEN ST_SetSRID(ST_GeomFromGeoJSON(({geojson}::jsonb)->'geometry'), 4326)
+            ELSE ST_SetSRID(ST_GeomFromGeoJSON({geojson}), 4326)
+        END
+            )
+        ");
+        }
+    }
 }

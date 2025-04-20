@@ -103,6 +103,7 @@
                     }
                     else
                     {
+                        EditTrail(trailid);
                         editingTrails.Add(trailid);
                     }
 
@@ -189,7 +190,10 @@
 
                                     @if(IsEditing(trail.TrailID))
                                     {
-                                        
+                                        <div style="margin-top: 8px; display: flex; gap: 6px; align-items: center;">
+                                        <Button Size="ButtonSize.Small" Type="ButtonType.Primary" @onclick="() => SaveEditChanges(trail.TrailID)">Save</Button>
+                                        <Button Size="ButtonSize.Small" Danger="true" Type="ButtonType.Primary" @onclick="() => DiscardEditChanges(trail.TrailID)">Discard</Button>
+                                        </div>
                                     }
                                 }
                             </div>
