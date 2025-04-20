@@ -155,18 +155,16 @@
                                     <div class="trail-actions-grid" style="
                                         display: grid;
                                         grid-template-columns: repeat(2, 1fr);
-                                        gap: 6px;
-                                        margin-top: 6px;
+                                        gap: 5px;
+                                        margin-top: 5px;
                                     ">
                                     <Button Size="ButtonSize.Small" @onclick="() => ViewTrail(trail.TrailID)">View</Button>
                                     <Button Size="ButtonSize.Small"
-                                        OnClick="@(() => ToggleEdit(trail.TrailID))"
-                                        style="margin-left: 5px;">
+                                        OnClick="@(() => ToggleEdit(trail.TrailID))">
                                         @(editingTrails.Contains(trail.TrailID) ? "Cancel" : "Edit")
                                     </Button>
                                     <Button Size="ButtonSize.Small"
-                                        OnClick="@(() => ToggleRename(trail.TrailID))"
-                                        style="margin-left: 5px;">
+                                        OnClick="@(() => ToggleRename(trail.TrailID))">
                                         @(renamingTrails.Contains(trail.TrailID) ? "Cancel" : "Rename")
                                     </Button>
                                     <Button Size="ButtonSize.Small" Danger="true" @onclick="() => ToggleDelete(trail.TrailID)">Delete</Button>

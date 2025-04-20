@@ -172,7 +172,15 @@ namespace Wander.Client.Pages
         //******************************************************************
         private async void DiscardEditChanges(int id)
         {
-            
+            await _module.InvokeVoidAsync("eraseAllDrawings");
+
+            ViewTrail(id);
+        }
+
+        //******************************************************************
+        private async void CancelEdit(int id)
+        {
+            //Remove just these lines
         }
 
         //******************************************************************

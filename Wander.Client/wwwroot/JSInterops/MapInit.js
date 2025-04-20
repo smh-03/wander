@@ -228,7 +228,7 @@ function initializePlotting() {
         toggle: false,
         onClick: eraseAllDrawings,
     });
-    function eraseAllDrawings() {
+    export function eraseAllDrawings() {
         mapVars.plottingLayer.clearLayers();
     }
 
