@@ -228,7 +228,8 @@ function initializePlotting() {
         toggle: false,
         onClick: eraseAllDrawings,
     });
-    export function eraseAllDrawings() {
+
+    function eraseAllDrawings() {
         mapVars.plottingLayer.clearLayers();
     }
 
@@ -411,5 +412,7 @@ function initializePlotting() {
         const activeElement = document.activeElement;
         return activeElement.tagName === "INPUT" || activeElement.tagName === "TEXTAREA";
     }
-
+}
+export function clearCanvas() {
+    mapVars.plottingLayer.clearLayers();
 }
