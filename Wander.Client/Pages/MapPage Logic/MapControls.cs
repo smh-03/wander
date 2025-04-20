@@ -12,6 +12,8 @@ using Wander.Client.Layout;
 using System.Xml.Linq;
 using System.Reflection;
 using Newtonsoft.Json.Linq;
+using Microsoft.AspNetCore.Components;
+using System.Net.Http.Json;
 
 namespace Wander.Client.Pages
 {
@@ -206,5 +208,34 @@ namespace Wander.Client.Pages
 				usersTrails = await trailsegmentservice.GetTrailsAsync(currentUser.UserID);
 			}
 		}
+
+        private string? _search_name;
+        private double? _search_min_len;
+        private double? _search_max_len;
+        private double _search_distance;
+        private double? _search_elevation;
+
+        private List<TrailResult> results = new();
+
+        public class TrailResult
+        {
+            public string Name { get; set; } = "";
+            public double LengthKm { get; set; }
+            public double CenterLat { get; set; }
+            public double CenterLng { get; set; }
+            public double Elevation { get; set; }
+            public double Distance {  get; set; }
+        }
+
+        private async Task SearchAsync()
+        {
+            //call api
+            //set results
+        }
+
+        private async Task ZoomToTrail(TrailResult trail)
+        {
+            // invoke js function
+        }
     }
 }
