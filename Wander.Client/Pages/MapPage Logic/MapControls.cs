@@ -256,6 +256,18 @@ namespace Wander.Client.Pages
             saveTrailButtonText = "Saving...";
             StateHasChanged();
 
+            // Check for unique trail name
+            var existingTrails = await trailsegmentservice.GetTrailsAsync(currentUser.UserID);
+            if (existingTrails.Any(t => t.TrailName.Equals(trailName, StringComparison.OrdinalIgnoreCase)))
+            {
+                saveTrailButtonText = "Name Already Exists";
+                StateHasChanged();
+                await Task.Delay(2000); // Briefly show error
+                saveTrailButtonText = "Save Current Plot";
+                StateHasChanged();
+                return;
+            }
+
             List<string> alltrails = await _module.InvokeAsync<List<string>>("GetPlotTrails");
             string head = "";
 
