@@ -88,7 +88,7 @@ namespace Wander.Client.APIs
 
         public async Task<List<Trail>> SearchTrailsAsync(string? name, double? min, double? max)
         {
-            var url = $"api/trails/search?name={Uri.EscapeDataString(name ?? "")}&minLen={min}&maxLen={max}";
+            var url = $"api/trailsegment/search?name={Uri.EscapeDataString(name ?? "")}&minLen={min}&maxLen={max}";
             return await _httpClient.GetFromJsonAsync<List<Trail>>(url) ?? new();
         }
     }

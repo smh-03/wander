@@ -233,11 +233,20 @@ namespace Wander.Client.Pages
 
         private async Task SearchAsync()
         {
-            Console.WriteLine("Calling search {0} {1} {2}", _search_name, _search_min_len, _search_max_len);
-            results = await wayservice.SearchTrailsAsync(
-                _search_name,
-                _search_min_len,
-                _search_max_len);
+            try
+            {
+                Console.WriteLine("Calling search {0} {1} {2}", _search_name, _search_min_len, _search_max_len);
+                results = await wayservice.SearchTrailsAsync(
+                    _search_name,
+                    _search_min_len,
+                    _search_max_len);
+                Console.WriteLine("Search returned {0} results", results.Count);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("Error Searching {0}", e.Message);
+            }
+
         }
 
 
