@@ -33,7 +33,9 @@ function mapAndLayerIntializations() {
 
     const openTopoMap = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
-        noWrap: true
+        noWrap: true,
+        reuseTiles: true,
+        keepBuffer: 2,
     });
 
     var satelliteMap = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
@@ -119,6 +121,13 @@ function mapControlIntializations() {
     //  Initialize almostOver
     mapVars.map.almostOver = new L.Handler.AlmostOver(mapVars.map);
     mapVars.map.almostOver.enable();
+
+    //Random string for the Arbitrary Query for initialization
+    var stringChars = "8ogbupip98y20©";
+
+    var finalString = new String(stringChars);
+
+    //userservice.ArbitraryTask(finalString);
 }
 
 //******************************************************************
@@ -158,24 +167,6 @@ function mapEventIntializations(dotNetHelper) {
 
     // Sets window events
     // Document events can be set here, but won't run on page changebacks
-    window.panToLocation = (lat, lon) => {
-        if (mapVars.map) {
-            const currentCenter = mapVars.map.getCenter();
-
-            const distance = getDistance(currentCenter.lat, currentCenter.lng, lat, lon);
-
-            if (distance < 50) {
-                // Very close: Pan slowly
-                mapVars.map.flyTo([lat, lon], 13, { duration: 2.5 });
-            } else if (distance < 200) {
-                // Medium distance: Pan quicker
-                mapVars.map.flyTo([lat, lon], 13, { duration: 1.5 });
-            } else {
-                // Far distance: Snap immediately
-                mapVars.map.setView([lat, lon], 13);
-            }
-        }
-    };
 }
 
 // Adds a function to window so it can be accessed globally.
@@ -189,6 +180,25 @@ window.addMoveEndHandler = function (helper) {
 window.addEventListener('DOMContentLoaded', () => {
     intialMapLoad();
 });
+
+export function panToLocation(lat, lon) {
+    if (mapVars.map) {
+        const currentCenter = mapVars.map.getCenter();
+
+        const distance = getDistance(currentCenter.lat, currentCenter.lng, lat, lon);
+
+        if (distance < 50) {
+            // Very close: Pan slowly
+            mapVars.map.flyTo([lat, lon], 13, { duration: 2.5 });
+        } else if (distance < 200) {
+            // Medium distance: Pan quicker
+            mapVars.map.flyTo([lat, lon], 13, { duration: 1.5 });
+        } else {
+            // Far distance: Snap immediately
+            mapVars.map.setView([lat, lon], 13);
+        }
+    }
+};
 
 //******************************************************************
 // Any functions involing the dotnet helper are set here
@@ -227,6 +237,7 @@ function initializePlotting() {
         toggle: false,
         onClick: eraseAllDrawings,
     });
+
     function eraseAllDrawings() {
         mapVars.plottingLayer.clearLayers();
     }
@@ -410,5 +421,7 @@ function initializePlotting() {
         const activeElement = document.activeElement;
         return activeElement.tagName === "INPUT" || activeElement.tagName === "TEXTAREA";
     }
-
+}
+export function clearCanvas() {
+    mapVars.plottingLayer.clearLayers();
 }

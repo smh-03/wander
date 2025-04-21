@@ -85,5 +85,36 @@ namespace Wander.Client.APIs
         {
             return await _httpClient.GetFromJsonAsync<List<TrailDto>>($"api/trailsegment/user?userid={userid}");
         }
+
+        public async Task<string> GetTrailName(int userid, int trailid)
+        {
+            return await _httpClient.GetFromJsonAsync<string>($"api/trail/name?userid={userid}&trailid={trailid}");
+        }
+
+        public async Task RenameTrail(int trailid, string name)
+        {
+            await _httpClient.PostAsJsonAsync($"api/trail/rename?trailid={trailid}&name={name}", new { });
+        }
+
+        public async Task DeleteTrail(int trailid, int userid)
+        {
+            await _httpClient.PostAsJsonAsync($"api/trail/delete?trailid={trailid}&userid={userid}", new { });
+        }
+
+        public async Task<Trail> GetTrail(int trailid)
+        {
+            return await _httpClient.GetFromJsonAsync<Trail>($"api/trail/{trailid}");
+        }
+
+        public async Task EditTrail(int trailid, Trail _trail, List<TrailSegment> _segs)
+        {
+            TrailRequest request = new TrailRequest
+            {
+                trail = _trail,
+                way = _segs,
+            };
+
+            await _httpClient.PostAsJsonAsync($"api/trailsegment/edit?trailid={trailid}", request);
+        }
     }
 }

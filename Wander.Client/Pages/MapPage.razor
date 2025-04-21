@@ -64,31 +64,141 @@
                     <Button Ghost @onclick="GetPoints">Load Points</Button>
                 }
             </SubMenu>
-                @{
-        RenderFragment UserTrailsMenu =
-            @<span>
-                <Icon Type="@IconType.Outline.UnorderedList" />
-                <span>Your Trails</span>
-            </span>;
-    }
-    @if (loggedIn)
+            @{
+                RenderFragment UserTrailsMenu =
+                @<span>
+                    <Icon Type="@IconType.Outline.UnorderedList" />
+                    <span>Your Trails</span>
+                </span>;
+
+            }       
+            @code 
             {
-                
-            <SubMenu Key="UserTrailDataOptions" TitleTemplate=UserTrailsMenu>
-        <div class="trail-list" style="max-height: 300px; overflow-y: auto;">
-            @foreach (var trail in usersTrails)
-            {
-                <Button Ghost
-                    @onclick="() => LoadSelectedPlot(trail.TrailID)" 
-                    style="width: 100%; text-align: left;"
-                    >
-                    <p><strong>Load</strong> @trail.TrailName</p>
-                </Button>
-            }
-        </div>
-    </SubMenu>
+                private HashSet<int> expandedTrails = new();
+                private HashSet<int> renamingTrails = new();
+                private HashSet<int> deletingTrails = new();
+                private HashSet<int> editingTrails = new();
+                private Dictionary<int, string> renameInputs = new();    
+
+                private void ToggleTrailDropdown(int trailId)
+                {
+                    if (!expandedTrails.Add(trailId))
+                    {   
+                        expandedTrails.Remove(trailId);
+                        renamingTrails.Remove(trailId);
+                        deletingTrails.Remove(trailId);
+                    }
+                }
+
+                private bool IsExpanded(int trailId) => expandedTrails.Contains(trailId);
+                private bool IsRenaming(int trailId) => renamingTrails.Contains(trailId);
+                private bool IsDeleting(int trailId) => deletingTrails.Contains(trailId);
+                private bool IsEditing(int trailId) => editingTrails.Contains(trailId);
+
+                private void ToggleEdit(int trailid)
+                {
+                    if (editingTrails.Contains(trailid))
+                    {
+                        editingTrails.Remove(trailid);
+                    }
+                    else
+                    {
+                        EditTrail(trailid);
+                        editingTrails.Add(trailid);
+                    }
+
+                    deletingTrails.Remove(trailid);
+                    renamingTrails.Remove(trailid);
+                }
+
+                private void ToggleRename(int trailid)
+                {
+                    if (!renameInputs.ContainsKey(trailid))
+                        renameInputs[trailid] = usersTrails.FirstOrDefault(t => t.TrailID == trailid)?.TrailName ?? "";
+
+                    if (!renamingTrails.Add(trailid))
+                    {
+                        renamingTrails.Remove(trailid);
+                    }
+
+                    editingTrails.Remove(trailid);
+                    deletingTrails.Remove(trailid);
+                }
+
+                private void ToggleDelete(int trailid)
+                {
+                    if (!deletingTrails.Add(trailid))
+                    {
+                        deletingTrails.Remove(trailid);
+                    }
+
+                    editingTrails.Remove(trailid);
+                    renamingTrails.Remove(trailid);
+                }
             }
 
+            @if (loggedIn)
+            {
+                <SubMenu Key="UserTrailDataOptions" TitleTemplate=UserTrailsMenu>
+                    <div class="trail-list" style="max-height: 300px; overflow-y: auto;">
+                        @foreach (var trail in usersTrails)
+                        {
+                            <div class="trail-dropdown" style="margin-bottom: 10px; border: 1px solid #ccc; padding: 6px; border-radius: 6px;">
+                                <Button Ghost
+                                @onclick="() => ToggleTrailDropdown(trail.TrailID)"
+                                style="width: 100%; text-align: left;">
+                                <p style="margin: 0;"><strong>@trail.TrailName</strong></p>
+                                </Button>
+
+                                @if (IsExpanded(trail.TrailID))
+                                {
+                                    <div class="trail-actions-grid" style="
+                                        display: grid;
+                                        grid-template-columns: repeat(2, 1fr);
+                                        gap: 5px;
+                                        margin-top: 5px;
+                                    ">
+                                    <Button Size="ButtonSize.Small" @onclick="() => ViewTrail(trail.TrailID)">View</Button>
+                                    <Button Size="ButtonSize.Small"
+                                        OnClick="@(() => ToggleEdit(trail.TrailID))">
+                                        @(editingTrails.Contains(trail.TrailID) ? "Cancel" : "Edit")
+                                    </Button>
+                                    <Button Size="ButtonSize.Small"
+                                        OnClick="@(() => ToggleRename(trail.TrailID))">
+                                        @(renamingTrails.Contains(trail.TrailID) ? "Cancel" : "Rename")
+                                    </Button>
+                                    <Button Size="ButtonSize.Small" Danger="true" @onclick="() => ToggleDelete(trail.TrailID)">Delete</Button>
+                                    </div>
+
+                                    @if (IsRenaming(trail.TrailID))
+                                    {
+                                        <div style="margin-top: 8px; display: flex; gap: 6px; align-items: center;">
+                                        <Input @bind-Value="renameInputs[trail.TrailID]" Placeholder="New name" Size="InputSize.Small" style="flex-grow: 1;" />
+                                        <Button Size="ButtonSize.Small" Type="ButtonType.Primary" @onclick="() => RenameTrail(trail.TrailID)">Save</Button>
+                                        </div>
+                                    }
+
+                                    @if (IsDeleting(trail.TrailID))
+                                    {
+                                        <div style="margin-top: 8px; display: flex; gap: 6px; align-items: center;">
+                                        <Button Size="ButtonSize.Small" Danger="true" Type="ButtonType.Primary" @onclick="() => DeleteTrail(trail.TrailID)">Are you sure?</Button>
+                                        <Button Size="ButtonSize.Small" Type="ButtonType.Primary" @onclick="() => ToggleDelete(trail.TrailID)">Cancel</Button>
+                                        </div>
+                                    }
+
+                                    @if(IsEditing(trail.TrailID))
+                                    {
+                                        <div style="margin-top: 8px; display: flex; gap: 6px; align-items: center;">
+                                        <Button Size="ButtonSize.Small" Type="ButtonType.Primary" @onclick="() => SaveEditChanges(trail.TrailID)">Save</Button>
+                                        <Button Size="ButtonSize.Small" Danger="true" Type="ButtonType.Primary" @onclick="() => DiscardEditChanges(trail.TrailID)">Discard</Button>
+                                        </div>
+                                    }
+                                }
+                            </div>
+                        }                       
+                    </div>
+                </SubMenu>
+            }
         </Menu>
     </Sider>
 
@@ -148,7 +258,7 @@
                             <FormItem Label="Password">
                                 <InputPassword @bind-Value="@currentUser.Password" @oninput="UpdatePasswordStrength"/>
                             </FormItem>
-                            <p>@passwordStrengthMessage </p>
+                            <pre>@passwordStrengthMessage </pre>
                             <FormItem Label="Retype Password">
                                 <InputPassword @bind-Value="@confirmPassword" />
                             </FormItem>
@@ -176,7 +286,7 @@
             @if(loggedIn)
             {
                 <div class="right-align">
-                    <text>Hello @currentUser.Username</text>
+                    <text><span style="color: white;">Hello @currentUser.Username</span></text>
                     <Button class="login-button" OnClick="OnLogOut" Style="margin-left: 15px;">Log Out </Button>
                 </div>
             }
