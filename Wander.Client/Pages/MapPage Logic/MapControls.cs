@@ -215,7 +215,34 @@ namespace Wander.Client.Pages
         private double _search_distance;
         private double? _search_elevation;
 
-        private List<TrailResult> results = new();
+        private List<TrailResult> results = new()
+{
+    new TrailResult {
+        Name = "Sunset Ridge",
+        LengthKm = 4.2,
+        CenterLat = 45.523,
+        CenterLng = -122.676,
+        Elevation = 250,
+        Distance = 3
+    },
+    new TrailResult {
+        Name = "Mountain Loop",
+        LengthKm = 9.1,
+        CenterLat = 45.530,
+        CenterLng = -122.681,
+        Elevation = 500,
+        Distance = 10
+    },
+    new TrailResult {
+        Name = "Riverwalk Trail",
+        LengthKm = 2.5,
+        CenterLat = 45.515,
+        CenterLng = -122.670,
+        Elevation = 100,
+        Distance = 1.5
+    }
+};
+
 
         public class TrailResult
         {
@@ -235,6 +262,7 @@ namespace Wander.Client.Pages
 
         private async Task ZoomToTrail(TrailResult trail)
         {
+            Console.WriteLine("go to {0}", trail.Name);
             // invoke js function
         }
     }

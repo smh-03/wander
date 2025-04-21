@@ -38,19 +38,18 @@
                     <Button Ghost @onclick="SearchAsync">Search</Button>
                 </div>
 
-                <div>
                     @if (results.Any())
                     {
-                        <ul>
+                        <div style="max-height: 300px; overflow-y: auto;">
+
                             @foreach (var trail in results)
                             {
-                                <li @onclick="() => ZoomToTrail(trail)">
+                                <Button Ghost @onclick="() => ZoomToTrail(trail)">
                                     @trail.Name (@trail.LengthKm km)
-                                </li>
+                                </Button>
                             }
-                        </ul>
+                        </div>
                     }
-                </div>
             </SubMenu>
 
             <SubMenu Key="LoadOptions" TitleTemplate=LoadMenu>
