@@ -102,15 +102,15 @@ namespace Wander.Client.Pages
             List<string> issues = new List<string>();
 
             if (password.Length < 8)
-                issues.Add("at least 8 characters\n");
+                issues.Add("-At least 8 characters\n");
             if (!password.Any(char.IsUpper))
-                issues.Add("an uppercase letter\n");
+                issues.Add("-An uppercase letter\n");
             if (!password.Any(char.IsLower))
-                issues.Add("a lowercase letter\n");
+                issues.Add("-A lowercase letter\n");
             if (!password.Any(char.IsDigit))
-                issues.Add("a digit\n");
+                issues.Add("-A digit\n");
             if (!password.Any(ch => !char.IsLetterOrDigit(ch)))
-                issues.Add("a special character\n");
+                issues.Add("-A special character\n");
 
             if (issues.Count == 0)
                 return "Strong";
