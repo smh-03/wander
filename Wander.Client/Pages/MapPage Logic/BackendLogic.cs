@@ -201,6 +201,8 @@ namespace Wander.Client.Pages
             _loadingOnStop = !_loadingOnStop;
         }
 
+        //*******************************************************************
+        //allows user to toggle between km and m
         void ToggleMilesKM()
         {
 
