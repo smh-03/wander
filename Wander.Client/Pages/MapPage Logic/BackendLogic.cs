@@ -201,6 +201,11 @@ namespace Wander.Client.Pages
             _loadingOnStop = !_loadingOnStop;
         }
 
+        void ToggleMilesKM()
+        {
+
+        }
+
         //Data Transfer Object to send data to server as one paramter for trail submission
         public class TrailRequest
         {
