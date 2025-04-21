@@ -215,54 +215,35 @@ namespace Wander.Client.Pages
         private double _search_distance;
         private double? _search_elevation;
 
-        private List<TrailResult> results = new()
+        private List<Trail> results = new()
         {
-            new TrailResult {
-                Name = "Sunset Ridge",
-                LengthKm = 4.2,
-                CenterLat = 45.523,
-                CenterLng = -122.676,
-                Elevation = 250,
-                Distance = 3
+            new Trail {
+                TrailName = "Sunset Ridge",
+                TrailLength = 4.2,
             },
-            new TrailResult {
-                Name = "Mountain Loop",
-                LengthKm = 9.1,
-                CenterLat = 45.530,
-                CenterLng = -122.681,
-                Elevation = 500,
-                Distance = 10
+            new Trail {
+                TrailName = "Mountain Loop",
+                TrailLength = 9.1,
             },
-            new TrailResult {
-                Name = "Riverwalk Trail",
-                LengthKm = 2.5,
-                CenterLat = 45.515,
-                CenterLng = -122.670,
-                Elevation = 100,
-                Distance = 1.5
+            new Trail {
+                TrailName = "Riverwalk Trail",
+                TrailLength = 2.5,
             }
         };
 
-
-        public class TrailResult
-        {
-            public string Name { get; set; } = "";
-            public double LengthKm { get; set; }
-            public double CenterLat { get; set; }
-            public double CenterLng { get; set; }
-            public double Elevation { get; set; }
-            public double Distance {  get; set; }
-        }
-
         private async Task SearchAsync()
         {
-            //call api
-            //set results
+            Console.WriteLine("Calling search {0} {1} {2}", _search_name, _search_min_len, _search_max_len);
+            results = await wayservice.SearchTrailsAsync(
+                _search_name,
+                _search_min_len,
+                _search_max_len);
         }
 
-        private async Task ZoomToTrail(TrailResult trail)
+
+        private async Task ZoomToTrail(Trail trail)
         {
-            Console.WriteLine("go to {0}", trail.Name);
+            Console.WriteLine("go to {0}", trail.TrailName);
             // invoke js function
         }
     }

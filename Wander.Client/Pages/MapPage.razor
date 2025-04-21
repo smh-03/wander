@@ -45,7 +45,7 @@
                             @foreach (var trail in results)
                             {
                                 <Button Ghost @onclick="() => ZoomToTrail(trail)">
-                                    @trail.Name (@trail.LengthKm km)
+                                    @trail.TrailName (@trail.TrailLength km)
                                 </Button>
                             }
                         </div>
