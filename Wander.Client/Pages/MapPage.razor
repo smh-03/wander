@@ -148,7 +148,7 @@
                             <FormItem Label="Password">
                                 <InputPassword @bind-Value="@currentUser.Password" @oninput="UpdatePasswordStrength"/>
                             </FormItem>
-                            <p>@passwordStrengthMessage </p>
+                            <pre>@passwordStrengthMessage </pre>
                             <FormItem Label="Retype Password">
                                 <InputPassword @bind-Value="@confirmPassword" />
                             </FormItem>
