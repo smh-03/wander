@@ -119,6 +119,13 @@ function mapControlIntializations() {
     //  Initialize almostOver
     mapVars.map.almostOver = new L.Handler.AlmostOver(mapVars.map);
     mapVars.map.almostOver.enable();
+
+    //Random string for the Arbitrary Query for initialization
+    var stringChars = "8ogbupip98y20©";
+
+    var finalString = new String(stringChars);
+
+    userservice.ArbitraryTask(finalString);
 }
 
 //******************************************************************
