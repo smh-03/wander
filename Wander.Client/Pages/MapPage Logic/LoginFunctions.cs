@@ -96,19 +96,26 @@ namespace Wander.Client.Pages
         // Checks if the password set is too weak
         private string CheckPasswordStrength(string password)
         {
-            int score = 0;
             if (string.IsNullOrEmpty(password))
                 return "Weak";
-            if (password.Length >= 8) score++;
-            if (password.Any(char.IsUpper)) score++;
-            if (password.Any(char.IsLower)) score++;
-            if (password.Any(char.IsDigit)) score++;
-            if (password.Any(ch => !char.IsLetterOrDigit(ch))) score++;
-            return score switch
-            {
-                >= 5 => "Strong",
-                _ => "Weak"
-            };
+
+            List<string> issues = new List<string>();
+
+            if (password.Length < 8)
+                issues.Add("at least 8 characters\n");
+            if (!password.Any(char.IsUpper))
+                issues.Add("an uppercase letter\n");
+            if (!password.Any(char.IsLower))
+                issues.Add("a lowercase letter\n");
+            if (!password.Any(char.IsDigit))
+                issues.Add("a digit\n");
+            if (!password.Any(ch => !char.IsLetterOrDigit(ch)))
+                issues.Add("a special character\n");
+
+            if (issues.Count == 0)
+                return "Strong";
+
+            return "Missing: \n" + string.Join(", ", issues);
         }
 
         //******************************************************************
