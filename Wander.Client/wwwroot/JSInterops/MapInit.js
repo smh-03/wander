@@ -318,6 +318,7 @@ function initializePlotting() {
                 toggleErasing();
                 break;
             case "Esc": //Toggle plotting cancel
+                mapVars.map.pm.disableDraw();
                 break;
 
         }
