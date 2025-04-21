@@ -373,7 +373,19 @@ namespace Wander.Client.Pages
         private async Task ZoomToTrail(Trail trail)
         {
             Console.WriteLine("go to {0}", trail.TrailName);
-            // invoke js function
+                //THIS ONE SHOULD BE A DIFFERENT COLOR AND NOT BE EDITABLE
+
+                JsonNode? jsonNode = JsonNode.Parse(trail.TrailHead);
+
+                // Check if it's a Feature or a direct Geometry
+                JsonNode geometryNode = jsonNode["type"]?.ToString() == "Feature"
+                    ? jsonNode["geometry"]
+                    : jsonNode;
+
+                // Extract coordinates based on geometry type
+                JsonNode coordinatesNode = geometryNode["coordinates"];
+
+                await _module.InvokeVoidAsync("loadMapLocation", (double)coordinatesNode[1], (double)coordinatesNode[0]);
         }
     }
 }

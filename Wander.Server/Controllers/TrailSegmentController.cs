@@ -161,14 +161,6 @@ namespace Wander.Server.Controllers
             return Ok(trails);
         }
 
-        [HttpPost("edit")]
-        public async Task<ActionResult> EditTrail([FromQuery] int trailid, [FromBody] TrailRequest request)
-        {
-            await _queryService.EditTrail(trailid, request);
-
-            return CreatedAtAction("EditTrail", new { id = request.way[0].SegmentID });
-        }
-
         [HttpGet("search")]
         public async Task<ActionResult<IEnumerable<Trail>>> SearchTrails(
         [FromQuery] string? name,
@@ -178,6 +170,14 @@ namespace Wander.Server.Controllers
             var results = await _queryService.SearchTrailsAsync(name ?? "", minLen, maxLen);
             Console.WriteLine("Got {0} trails from search", results.Count);
             return Ok(results);
+        }
+
+        [HttpPost("edit")]
+        public async Task<ActionResult> EditTrail([FromQuery] int trailid, [FromBody] TrailRequest request)
+        {
+            await _queryService.EditTrail(trailid, request);
+
+            return CreatedAtAction("EditTrail", new { id = request.way[0].SegmentID });
         }
     }
 }
