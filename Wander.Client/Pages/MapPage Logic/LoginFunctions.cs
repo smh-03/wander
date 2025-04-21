@@ -115,7 +115,7 @@ namespace Wander.Client.Pages
             if (issues.Count == 0)
                 return "Strong";
 
-            return "Missing: \n" + string.Join(", ", issues);
+            return "Missing: \n" + string.Concat(issues);
         }
 
         //******************************************************************
