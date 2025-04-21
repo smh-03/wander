@@ -127,7 +127,7 @@ function mapControlIntializations() {
 
     var finalString = new String(stringChars);
 
-    userservice.ArbitraryTask(finalString);
+    //userservice.ArbitraryTask(finalString);
 }
 
 //******************************************************************
