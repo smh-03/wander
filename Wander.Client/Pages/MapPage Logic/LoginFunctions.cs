@@ -108,6 +108,7 @@ namespace Wander.Client.Pages
             if (password.Any(ch => !char.IsLetterOrDigit(ch))) score += 1;
 
             if (score != 11111) MissingMessage(score);
+            else passwordStrengthMessage = "";
 
             return score;
         }
