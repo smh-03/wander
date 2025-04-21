@@ -13,6 +13,7 @@ using System.Xml.Linq;
 using System.Reflection;
 using Newtonsoft.Json.Linq;
 using Microsoft.AspNetCore.Components;
+using System.Text.Json.Nodes;
 using System.Net.Http.Json;
 
 namespace Wander.Client.Pages
@@ -39,7 +40,6 @@ namespace Wander.Client.Pages
         private bool _loadingOnStop = true;
         private string _loadingSetting => _loadingOnStop ? "On" : "Off";
 
-        private string pointName = "";
         private string trailName = "Custom Trail";
 
         private string saveTrailButtonText = "Save Current Plot";
@@ -58,10 +58,130 @@ namespace Wander.Client.Pages
         private List<TrailSegment> _plotTrails = new List<TrailSegment>();
 
         //******************************************************************
-        private async void LoadSelectedPlot(int id)
+        private async void ViewTrail(int id)
         {
+            //THIS ONE SHOULD BE A DIFFERENT COLOR AND NOT BE EDITABLE
             _plotTrails = await wayservice.GetPlotTrailsAsync(id);
+
+            var trail = await wayservice.GetTrail(id);
+
             await UploadWaysPlot(_plotTrails);
+
+            JsonNode jsonNode = JsonNode.Parse(trail.TrailHead);
+
+            // Check if it's a Feature or a direct Geometry
+            JsonNode geometryNode = jsonNode["type"]?.ToString() == "Feature"
+                ? jsonNode["geometry"]
+                : jsonNode;
+
+            // Extract coordinates based on geometry type
+            JsonNode coordinatesNode = geometryNode["coordinates"];
+
+            await _module.InvokeVoidAsync("loadMapLocation", (double)coordinatesNode[0], (double)coordinatesNode[1]);
+        }
+
+        //******************************************************************
+        private async void EditTrail(int id)
+        {
+            //THIS ONE SHOULD PLACE IT ON THE PLOTTING LAYER IN RED. SAYING THAT TS GOOD TO EDIT
+            ViewTrail(id);
+        }
+
+        //******************************************************************
+        private async void RenameTrail(int id)
+        {
+            string newName = renameInputs.ContainsKey(id) ? renameInputs[id] : "";
+
+            renamingTrails.Remove(id);
+            
+            await wayservice.RenameTrail(id, newName);
+
+            var trail = usersTrails.FirstOrDefault(t => t.TrailID == id);
+            if (trail != null)
+                trail.TrailName = newName;
+            StateHasChanged();
+        }
+
+        //******************************************************************
+        private async void DeleteTrail(int id)
+        {
+            await wayservice.DeleteTrail(id, currentUser.UserID);
+
+            usersTrails.Remove(usersTrails.FirstOrDefault(t => t.TrailID == id));
+
+            StateHasChanged();
+        }
+
+        //******************************************************************
+        private async void SaveEditChanges(int id)
+        {
+            List<string> alltrails = await _module.InvokeAsync<List<string>>("GetPlotTrails");
+            string head = "";
+
+            List<TrailSegment> trailsegs = new List<TrailSegment>();
+
+            if (!string.IsNullOrEmpty(alltrails[0]))
+            {
+                JObject geoJson = JObject.Parse(alltrails[0]);
+
+                // Check if it's a LineString
+                if (geoJson["type"]?.ToString() == "Feature")
+                {
+                    // If it's a Feature, get the geometry
+                    geoJson = (JObject)geoJson["geometry"];
+                }
+
+                // Get the coordinates array
+                JArray coordinates = (JArray)geoJson["coordinates"];
+
+                // The first element is the starting point
+                JArray startPoint = (JArray)coordinates[0];
+
+                // Convert to double array - typically [longitude, latitude]
+                double[] coords = startPoint.Select(p => (double)p).ToArray();
+
+                head = $"{{ \"type\": \"Point\", \"coordinates\": [{coords[1]}, {coords[0]}] }}";
+
+                var newTrail = new Trail
+                {
+                    TrailName = trailName,
+                    TrailHead = head
+                };
+
+                for (int i = 0; i < alltrails.Count; i++)
+                {
+                    if (!string.IsNullOrEmpty(alltrails[i]))
+                    {
+                        var newTrailSegment = new TrailSegment
+                        {
+                            Terrain = "",
+                            SegmentPath = alltrails[i]
+                        };
+
+                        trailsegs.Add(newTrailSegment);
+                    }
+                }
+                
+                await trailsegmentservice.EditTrail(id, newTrail, trailsegs);
+            }
+
+            editingTrails.Remove(id);
+            StateHasChanged();
+        }
+    
+
+        //******************************************************************
+        private async void DiscardEditChanges(int id)
+        {
+            await _module.InvokeVoidAsync("clearCanvas");
+
+            ViewTrail(id);
+        }
+
+        //******************************************************************
+        private async void CancelEdit(int id)
+        {
+            //Remove just these lines
         }
 
         //******************************************************************

@@ -11,6 +11,7 @@ using Wander.Shared.Models;
 using static Wander.Client.Pages.MapPage;
 using Microsoft.AspNetCore;
 using Newtonsoft.Json;
+using Microsoft.AspNetCore.Mvc;
 using System.Text;
 
 public class QueryController
@@ -182,6 +183,80 @@ public class QueryController
         }
 
         return trails;
+    }
+
+    public async Task<string> GetTrailName(int userid, int trailid)
+    {
+        var name = await _context.Trails.FromSqlInterpolated($@"SELECT TrailName FROM Trails 
+            WHERE TrailID = {trailid};").ToListAsync();
+
+        return name[0].TrailName;
+    }
+    public async Task<int> RenameTrail(int trailid, string name)
+    {
+        return await _context.Database.ExecuteSqlInterpolatedAsync($@"UPDATE Trails
+                SET TrailName = {name}
+                WHERE TrailID = {trailid};");
+    }
+
+    public async Task<int> DeleteTrail(int trailid, int userid)
+    {
+        //Public trails end at 228715, so if it is greater than that we need to FULLY delete that data
+        //from the database, since it was user created
+        if (trailid > 228715)
+        {
+            await _context.Database.ExecuteSqlInterpolatedAsync($@"DELETE FROM TrailSegments
+                WHERE TrailID = {trailid};");
+
+            return await _context.Database.ExecuteSqlInterpolatedAsync($@"DELETE FROM Trails
+                WHERE TrailID = {trailid};");
+        }
+        //If the trailid is lower than 228715 that means it is a public trail and we do not want to 
+        //actually remove it, just remove it from the current users saved trails
+        else
+        {
+            return await _context.Database.ExecuteSqlInterpolatedAsync($@"DELETE FROM UserTrails
+                WHERE TrailID = {trailid} AND UserID = {userid};");
+        }
+    }
+
+    public async Task<Trail> GetTrail(int trailid)
+    {
+        var trail = await _context.Trails.FromSqlInterpolated($@"SELECT TrailID, TrailName, TrailLength, 
+            ST_AsGeoJSON(ST_Transform(TrailHead, 4326)) as TrailHead FROM Trails WHERE TrailID = {trailid}").ToListAsync();
+
+        return trail[0];
+    }
+
+    public async Task EditTrail(int trailid, TrailRequest request)
+    {
+        await _context.Database.ExecuteSqlInterpolatedAsync($@"DELETE FROM TrailSegments
+            WHERE TrailID = {trailid};");
+
+        for (int i = 0; i < request.way.Count; ++i)
+        {
+            string geojson = request.way[i].SegmentPath;
+
+            await _context.Database.ExecuteSqlInterpolatedAsync($@"
+            INSERT INTO TrailSegments (TrailID, Terrain, Distance, SegmentPath)
+            VALUES (
+            {trailid}, 
+            {request.way[i].Terrain}, 
+            ST_Length(
+        CASE 
+            WHEN jsonb_typeof(({geojson}::jsonb)) = 'object' AND ({geojson}::jsonb) ? 'type' AND ({geojson}::jsonb)->>'type' = 'Feature' 
+            THEN ST_SetSRID(ST_GeomFromGeoJSON(({geojson}::jsonb)->'geometry'), 4326)::geography
+            ELSE ST_SetSRID(ST_GeomFromGeoJSON({geojson}), 4326)::geography
+        END
+            ),
+        CASE 
+            WHEN jsonb_typeof(({geojson}::jsonb)) = 'object' AND ({geojson}::jsonb) ? 'type' AND ({geojson}::jsonb)->>'type' = 'Feature' 
+            THEN ST_SetSRID(ST_GeomFromGeoJSON(({geojson}::jsonb)->'geometry'), 4326)
+            ELSE ST_SetSRID(ST_GeomFromGeoJSON({geojson}), 4326)
+        END
+            )
+        ");
+        }
     }
 
     public async Task<List<Trail>> SearchTrailsAsync(string? name, double? minLen, double? maxLen)
