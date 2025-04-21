@@ -285,6 +285,9 @@ function initializePlotting() {
             case "d": // Toggle erasing
                 toggleErasing();
                 break;
+            case "Esc": //Toggle plotting cancel
+                break;
+
         }
     });
 }
