@@ -1,0 +1,148 @@
+-- Drop existing tables and functions
+DROP TABLE IF EXISTS UserPoints CASCADE;
+DROP TABLE IF EXISTS TrailSegments CASCADE;
+DROP TABLE IF EXISTS UserTrails CASCADE;
+DROP TABLE IF EXISTS Trails CASCADE;
+DROP TABLE IF EXISTS Users CASCADE;
+DROP FUNCTION IF EXISTS set_segment_id() CASCADE;
+DROP FUNCTION IF EXISTS set_user_point_id() CASCADE;
+
+-- Give names to planet_osm_line null-named trails
+WITH numbered_trails AS (
+    SELECT ctid, ROW_NUMBER() OVER (ORDER BY ctid) AS rn
+    FROM planet_osm_line
+    WHERE name IS NULL
+)
+UPDATE planet_osm_line t
+SET name = 'Unnamed trail ' || nt.rn
+FROM numbered_trails nt
+WHERE t.ctid = nt.ctid;
+
+-- Create base tables
+CREATE TABLE Users (
+    UserID SERIAL PRIMARY KEY,
+    Username TEXT NOT NULL,
+    Password TEXT NOT NULL,
+    Salt TEXT NOT NULL
+);
+
+CREATE TABLE Trails (
+    TrailID SERIAL PRIMARY KEY,
+    TrailName TEXT,
+    TrailLength DOUBLE PRECISION
+);
+
+CREATE TABLE UserTrails (
+    UserID INTEGER REFERENCES Users(UserID) ON DELETE CASCADE,
+    TrailID INTEGER REFERENCES Trails(TrailID) ON DELETE CASCADE,
+    PRIMARY KEY (UserID, TrailID)
+);
+
+CREATE TABLE TrailSegments (
+    TrailID INTEGER REFERENCES Trails(TrailID) ON DELETE CASCADE,
+    SegmentID INTEGER,
+    Terrain TEXT,
+    Distance DOUBLE PRECISION,
+    SegmentPath GEOMETRY,
+    PRIMARY KEY (TrailID, SegmentID)
+);
+
+CREATE TABLE UserPoints (
+    UserID INTEGER REFERENCES Users(UserID) ON DELETE CASCADE,
+    PointID INTEGER,
+    Waypoint GEOMETRY NOT NULL,
+    PointName TEXT,
+    PRIMARY KEY (UserID, PointID)
+);
+
+-- Create trigger functions
+CREATE OR REPLACE FUNCTION set_segment_id()
+RETURNS TRIGGER AS $$
+DECLARE
+    last_trail_id INTEGER;
+    last_segment_id INTEGER;
+BEGIN
+    -- Get the last trail ID and its segment ID
+    SELECT TrailID, SegmentID 
+    INTO last_trail_id, last_segment_id
+    FROM TrailSegments 
+    WHERE TrailID = NEW.TrailID 
+    ORDER BY SegmentID DESC 
+    LIMIT 1;
+
+    IF last_trail_id IS NULL THEN
+        -- First segment for this trail
+        NEW.SegmentID := 1;
+    ELSE
+        -- Next segment for this trail
+        NEW.SegmentID := last_segment_id + 1;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION set_user_point_id()
+RETURNS TRIGGER AS $$
+DECLARE
+    last_user_id INTEGER;
+    last_point_id INTEGER;
+BEGIN
+    -- Get the last user ID and its point ID
+    SELECT UserID, PointID 
+    INTO last_user_id, last_point_id
+    FROM UserPoints 
+    WHERE UserID = NEW.UserID 
+    ORDER BY PointID DESC 
+    LIMIT 1;
+
+    IF last_user_id IS NULL THEN
+        -- First point for this user
+        NEW.PointID := 1;
+    ELSE
+        -- Next point for this user
+        NEW.PointID := last_point_id + 1;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Create triggers
+CREATE TRIGGER tr_set_segment_id
+BEFORE INSERT ON TrailSegments
+FOR EACH ROW
+WHEN (NEW.SegmentID IS NULL)
+EXECUTE FUNCTION set_segment_id();
+
+CREATE TRIGGER tr_set_user_point_id
+BEFORE INSERT ON UserPoints
+FOR EACH ROW
+WHEN (NEW.PointID IS NULL)
+EXECUTE FUNCTION set_user_point_id();
+
+-- Populate trails from OpenStreetMap data
+INSERT INTO Trails (TrailName)
+SELECT name FROM planet_osm_line GROUP BY name;
+
+-- Insert trail segments
+INSERT INTO TrailSegments (TrailID, Terrain, Distance, SegmentPath)
+SELECT 
+    Trails.TrailID, 
+    p.surface, 
+    ST_Length(ST_Transform(p.way, 4326))*100, 
+    p.way 
+FROM Trails
+JOIN planet_osm_line AS p ON (Trails.TrailName = p.name);
+
+-- Update trail lengths (converting meters to kilometers)
+UPDATE Trails
+SET TrailLength = segment_lengths.total_length
+FROM (
+    SELECT 
+        TrailID,
+        SUM(Distance) as total_length
+    FROM TrailSegments
+    GROUP BY TrailID
+) as segment_lengths
+WHERE Trails.TrailID = segment_lengths.TrailID;

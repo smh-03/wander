@@ -6,6 +6,8 @@ using Wander.Client.Classes;
 using Wander.Shared.Models;
 using Wander.Client.APIs;
 using NetTopologySuite.Geometries;
+using AntDesign;
+using Newtonsoft.Json.Linq;
 
 namespace Wander.Client.Pages
 {
@@ -39,6 +41,8 @@ namespace Wander.Client.Pages
                         StateHasChanged();
                     }
                 }
+
+                await LoadUserTrails();
             }
         }
 
@@ -71,6 +75,25 @@ namespace Wander.Client.Pages
         }
 
         //******************************************************************
+        public async Task UploadWaysPlot(List<TrailSegment> segs)
+        {
+            await InitMapIfNull();
+
+            List<string> ways = new List<string>();
+            if (segs == null) return;
+
+            foreach (var trail in segs)
+            {
+                ways.Add(BuildGeoJsonForTrailSegment(trail));
+            }
+
+            if(_module != null)
+            {
+                _result = await _module.InvokeAsync<string>("addPlot", ways);
+            }
+        }
+
+        //******************************************************************
         // Adds points to map
         public async Task UploadWaypoints()
         {
@@ -83,7 +106,7 @@ namespace Wander.Client.Pages
                 return;
             foreach (var trail in _points)
             {
-                //points.Add(trail);
+                points.Add(BuildGeoJsonForUserPoint(trail));
             }
 
             if (_module != null)
@@ -123,6 +146,38 @@ namespace Wander.Client.Pages
             return serialized;
         }
 
+        //*******************************************************************
+        // Constructs a Feature Collection so that each UserPoint may be added to the map
+        public string BuildGeoJsonForUserPoint(UserPoint point)
+        {
+            if (string.IsNullOrWhiteSpace(point.Waypoint))
+                throw new InvalidDataException("Must provide a valid Waypoint GeoJSON");
+
+            var feature = new GeoJsonFeature
+            {
+                Geometry = JsonDocument.Parse(point.Waypoint).RootElement,
+                Properties = new Dictionary<string, object>
+        {
+            { "userid", point.UserID },
+            { "pointid", point.PointID },
+            { "name", point.PointName ?? "" }
+        }
+            };
+
+            var featureCollection = new GeoJsonFeatureCollection
+            {
+                Features = new List<GeoJsonFeature> { feature }
+            };
+
+            var serialized = JsonSerializer.Serialize(featureCollection, new JsonSerializerOptions
+            {
+                WriteIndented = false
+            });
+
+            return serialized;
+        }
+
+
         //******************************************************************
         // Disposes of the dotnet helper when the page is unloaded
         public void Dispose()
@@ -153,6 +208,14 @@ namespace Wander.Client.Pages
             public Trail trail { get; set; }
             public List<TrailSegment> way { get; set; }
             public int userid { get; set; }
+        }
+
+        //DTO because mapping between usertrails causes infinite loops
+        public class TrailDto
+        {
+            public int TrailID { get; set; }
+            public string? TrailName { get; set; }
+            public double TrailLength { get; set; }
         }
     }
 }
