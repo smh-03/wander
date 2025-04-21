@@ -55,8 +55,8 @@ namespace Wander.Client.Pages
                 return;
             }
 
-            string strength = CheckPasswordStrength(currentUser.Password);
-            if (strength == "Weak")
+            int strength = CheckPasswordStrength(currentUser.Password);
+            if (strength != 11111)
             {
                 registerForm?.SetValidationMessages("Password", ["Password is too weak."]);
                 return;
@@ -94,28 +94,22 @@ namespace Wander.Client.Pages
 
         //******************************************************************
         // Checks if the password set is too weak
-        private string CheckPasswordStrength(string password)
+        private int CheckPasswordStrength(string password)
         {
             if (string.IsNullOrEmpty(password))
-                return "Weak";
+                return 0;
 
-            List<string> issues = new List<string>();
+            int score = 0;
 
-            if (password.Length < 8)
-                issues.Add("-At least 8 characters\n");
-            if (!password.Any(char.IsUpper))
-                issues.Add("-An uppercase letter\n");
-            if (!password.Any(char.IsLower))
-                issues.Add("-A lowercase letter\n");
-            if (!password.Any(char.IsDigit))
-                issues.Add("-A digit\n");
-            if (!password.Any(ch => !char.IsLetterOrDigit(ch)))
-                issues.Add("-A special character\n");
+            if (password.Length >= 8) score = score += 10000;
+            if (password.Any(char.IsUpper)) score += 1000;
+            if (password.Any(char.IsLower)) score += 100;
+            if (password.Any(char.IsDigit)) score += 10;
+            if (password.Any(ch => !char.IsLetterOrDigit(ch))) score += 1;
 
-            if (issues.Count == 0)
-                return "Strong";
+            if (score != 11111) MissingMessage(score);
 
-            return "Missing: \n" + string.Concat(issues);
+            return score;
         }
 
         //******************************************************************
@@ -123,7 +117,23 @@ namespace Wander.Client.Pages
         private void UpdatePasswordStrength(ChangeEventArgs e)
         {
             currentUser.Password = e.Value.ToString();
-            passwordStrengthMessage = CheckPasswordStrength(currentUser.Password);
+            CheckPasswordStrength(currentUser.Password);
+        }
+
+        private void MissingMessage(int score)
+        {
+            passwordStrengthMessage = "Missing:\n";
+
+            if ((score / 10000) % 10 == 0)
+                passwordStrengthMessage += "- At least 8 characters\n";
+            if ((score / 1000) % 10 == 0)
+                passwordStrengthMessage += "- An uppercase letter\n";
+            if ((score / 100) % 10 == 0)
+                passwordStrengthMessage += "- A lowercase letter\n";
+            if ((score / 10) % 10 == 0)
+                passwordStrengthMessage += "- A digit\n";
+            if ((score % 10) == 0)
+                passwordStrengthMessage += "- A special character\n";
         }
     }
 }
