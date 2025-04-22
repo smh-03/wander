@@ -14,6 +14,7 @@ using System.Reflection;
 using Newtonsoft.Json.Linq;
 using Microsoft.AspNetCore.Components;
 using System.Text.Json.Nodes;
+using System.Net.Http.Json;
 
 namespace Wander.Client.Pages
 {
@@ -339,5 +340,64 @@ namespace Wander.Client.Pages
 				usersTrails = await trailsegmentservice.GetTrailsAsync(currentUser.UserID);
 			}
 		}
+
+        private string? _search_name;
+        private double? _search_min_len;
+        private double? _search_max_len;
+        private double _search_distance;
+        private double? _search_elevation;
+
+        private List<Trail> results = new()
+        {
+            new Trail {
+                TrailName = "Sunset Ridge",
+                TrailLength = 4.2,
+            },
+            new Trail {
+                TrailName = "Mountain Loop",
+                TrailLength = 9.1,
+            },
+            new Trail {
+                TrailName = "Riverwalk Trail",
+                TrailLength = 2.5,
+            }
+        };
+
+        private async Task SearchAsync()
+        {
+            try
+            {
+                Console.WriteLine("Calling search {0} {1} {2}", _search_name, _search_min_len, _search_max_len);
+                results = await wayservice.SearchTrailsAsync(
+                    _search_name,
+                    _search_min_len,
+                    _search_max_len);
+                Console.WriteLine("Search returned {0} results", results.Count);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("Error Searching {0}", e.Message);
+            }
+
+        }
+
+
+        private async Task ZoomToTrail(Trail trail)
+        {
+            Console.WriteLine("go to {0}", trail.TrailName);
+                //THIS ONE SHOULD BE A DIFFERENT COLOR AND NOT BE EDITABLE
+
+                JsonNode? jsonNode = JsonNode.Parse(trail.TrailHead);
+
+                // Check if it's a Feature or a direct Geometry
+                JsonNode geometryNode = jsonNode["type"]?.ToString() == "Feature"
+                    ? jsonNode["geometry"]
+                    : jsonNode;
+
+                // Extract coordinates based on geometry type
+                JsonNode coordinatesNode = geometryNode["coordinates"];
+
+                await _module.InvokeVoidAsync("loadMapLocation", (double)coordinatesNode[1], (double)coordinatesNode[0]);
+        }
     }
 }
