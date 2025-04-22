@@ -43,8 +43,6 @@ function generateTrailPopup(feature) {
     }
     consoleLog(feature.properties); // Add this to check the properties
 
-    //console.log(feature.properties); 
-
     let terrain = feature.properties.terrain;
     let distance = feature.properties.distance;
 
@@ -167,7 +165,7 @@ export function addLines(data) {
 //******************************************************************
 // Adds lines contained in 'data' to the plotting layer
 export function addPlot(data) {
-    console.log("Adding plot");
+    consoleLog("Adding plot");
 
     // Initialization check
     if (!mapVars.map || !mapVars.geojsonGroup) {
@@ -212,10 +210,10 @@ export function GetPlotTrails() {
             consoleLog("Adding plotted trail");
             trailStrings.push(geoJsonString);
         }
-        console.log("Adding plotted trailfdsafsda");
+        consoleLog("Adding plotted trailfdsafsda");
     });
 
-    console.log("RETURNING FROM GETPLOTTRAILS");
+    consoleLog("RETURNING FROM GETPLOTTRAILS");
     return trailStrings;
 }
 
