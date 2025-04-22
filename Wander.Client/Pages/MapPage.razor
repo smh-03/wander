@@ -21,6 +21,37 @@
                         <span>Trail Loading</span>
                     </span>;
             }
+            <SubMenu Key="SearchTrails" Title="Search Trails">
+                <div class="trail-search">
+                    <Input @bind-Value="_search_name" Placeholder="Trail name" />
+                    <AntDesign.InputNumber @bind-Value="_search_min_len" Placeholder="Min length (km)" />
+                    <AntDesign.InputNumber @bind-Value="_search_max_len" Placeholder="Max length (km)" />
+                    <AntDesign.InputNumber @bind-Value="_search_elevation" Placeholder="Max elevation gain (m)" />
+                    <Slider 
+                    TValue="double" 
+                    DefaultValue="400" 
+                    TooltipPlacement="Placement.Top" 
+                    OnAfterChange="SetZoomThreshold" 
+                    @bind-Value="_search_distance"  
+                    Min="5" Max="500"
+                    >Distance</Slider>
+                    <Button Ghost @onclick="SearchAsync">Search</Button>
+                </div>
+
+                    @if (results.Any())
+                    {
+                        <div style="max-height: 300px; overflow-y: auto;">
+
+                            @foreach (var trail in results)
+                            {
+                                <Button Ghost @onclick="() => ZoomToTrail(trail)">
+                                    @trail.TrailName (@trail.TrailLength km)
+                                </Button>
+                            }
+                        </div>
+                    }
+            </SubMenu>
+
             @if (devmode)
             {
                 <SubMenu Key="LoadOptions" TitleTemplate=LoadMenu>
@@ -265,7 +296,7 @@
                             <FormItem Label="Password">
                                 <InputPassword @bind-Value="@currentUser.Password" @oninput="UpdatePasswordStrength"/>
                             </FormItem>
-                            <p>@passwordStrengthMessage </p>
+                            <pre>@passwordStrengthMessage </pre>
                             <FormItem Label="Retype Password">
                                 <InputPassword @bind-Value="@confirmPassword" />
                             </FormItem>

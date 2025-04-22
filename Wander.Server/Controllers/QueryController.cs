@@ -12,6 +12,7 @@ using static Wander.Client.Pages.MapPage;
 using Microsoft.AspNetCore;
 using Newtonsoft.Json;
 using Microsoft.AspNetCore.Mvc;
+using System.Text;
 
 public class QueryController
 {
@@ -40,7 +41,7 @@ public class QueryController
     {
         return await _context.UserPoints.FromSqlInterpolated(
             $"SELECT p.UserID, p.PointID, ST_AsGeoJSON(ST_Transform(p.Waypoint, 4326)) as Waypoint, p.PointName FROM UserPoints as p;").ToListAsync();
-    }
+    }   
 
     // Executes an INSERT query to add a new UserPoint
     public async Task<int> AddUserPointAsync(UserPoint newPoint)
@@ -94,8 +95,6 @@ public class QueryController
 	    WHERE trailid = {plotId};"
         ).ToListAsync();
     }
-
-
 
     // Executes a SELECT query to verify if the user is the right user with the right hashed password
     public async Task<List<User>> RunVerification(string name, string hashedPassword)
@@ -258,5 +257,25 @@ public class QueryController
             )
         ");
         }
+    }
+
+    public async Task<List<Trail>> SearchTrailsAsync(string? name, double? minLen, double? maxLen)
+    {
+        name ??= "";
+        minLen ??= 0;
+        maxLen ??= double.MaxValue;
+
+        return await _context.Trails.FromSqlInterpolated($@"
+        SELECT 
+            trailid, 
+            trailname, 
+            traillength, 
+            ST_AsGeoJSON(ST_Transform(trailhead, 4326)) AS trailhead
+        FROM trails
+        WHERE trailid < 228716
+          AND trailname ILIKE {'%' + name + '%'}
+          AND traillength >= {minLen}
+          AND traillength <= {maxLen}
+        ").ToListAsync();
     }
 }
