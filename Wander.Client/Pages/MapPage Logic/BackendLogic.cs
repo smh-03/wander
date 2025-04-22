@@ -6,6 +6,7 @@ using Wander.Client.Classes;
 using Wander.Shared.Models;
 using Wander.Client.APIs;
 using NetTopologySuite.Geometries;
+using Microsoft.AspNetCore.Components;
 
 namespace Wander.Client.Pages
 {
@@ -14,6 +15,17 @@ namespace Wander.Client.Pages
     // Or from other MapPage methods
     public partial class MapPage
     {
+        bool devmode = true;
+        [Parameter]
+        public bool DevMode
+        {
+            get => devmode;
+            set
+            {
+                devmode = value;
+                StateHasChanged();
+            }
+        }
         //******************************************************************
         // Initializes the map whenever the page is accessed.
         protected override async Task OnAfterRenderAsync(bool firstRender)
