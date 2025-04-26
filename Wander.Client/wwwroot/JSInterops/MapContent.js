@@ -47,7 +47,6 @@ function generateTrailPopup(feature) {
     return popupContent || null; // Return null if no data to show
 }
 
-
 //******************************************************************
 // Invokes UploadDataBounded() in blazor c# code
 export function loadOnStop() {
