@@ -64,6 +64,21 @@
                 <Button Ghost @onclick="ToggleLoadingTrails">Dynamic trail loading: @_loadingSetting</Button>
             </SubMenu>
             @{
+                RenderFragment PlotMenu =
+                    @<span>
+                        <Icon Type="@IconType.Outline.Highlight" />
+                        <span>Plotting</span>
+                    </span>;
+            }
+            <SubMenu Key="PlotOptions" TitleTemplate=PlotMenu>
+                @if (loggedIn)
+                {
+                    <Button Ghost @onclick="SubmitTrail">@saveTrailButtonText</Button>
+                    <Input @bind-Value="trailName" placeholder="Enter Trail Name"/>
+                }
+
+            </SubMenu>
+            @{
                 RenderFragment UserTrailsMenu =
                 @<span>
                     <Icon Type="@IconType.Outline.UnorderedList" />

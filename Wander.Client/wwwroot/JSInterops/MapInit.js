@@ -331,14 +331,6 @@ function initializePlotting() {
         }
     });
 
-    mapVars.map.on('click', function (e) {
-        // Close the popup if it's open
-        if (currentPopup) {
-            mapVars.map.closePopup(currentPopup);
-            currentPopup = null;
-        }
-    });
-
     // pan distance in pixels
     const panAmount = 200;
 
