@@ -154,7 +154,6 @@ namespace Wander.Client.Pages
                     {
                         var newTrailSegment = new TrailSegment
                         {
-                            Terrain = "",
                             SegmentPath = alltrails[i]
                         };
 
@@ -318,7 +317,6 @@ namespace Wander.Client.Pages
                     {
                         var newTrailSegment = new TrailSegment
                         {
-                            Terrain = "",
                             SegmentPath = alltrails[i]
                         };
 

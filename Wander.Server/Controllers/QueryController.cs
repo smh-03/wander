@@ -61,7 +61,7 @@ public class QueryController
     public async Task<List<TrailSegment>> GetTrailSegmentAsync()
     {
         return await _context.TrailSegments.FromSqlInterpolated(
-            $"SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, ST_AsGeoJSON(ST_Transform(p.SegmentPath,4326)) as SegmentPath FROM planet_osm_line as p;"
+            $"SELECT p.TrailID, p.SegmentID, p.Distance, ST_AsGeoJSON(ST_Transform(p.SegmentPath,4326)) as SegmentPath FROM planet_osm_line as p;"
         ).ToListAsync();
     }
 
@@ -69,7 +69,7 @@ public class QueryController
     public async Task<List<TrailSegment>> GetTrailSegmentsBoundedAsync(
         double sw_lng, double sw_lat, double ne_lng, double ne_lat)
     {
-        return await _context.TrailSegments.FromSqlInterpolated(@$"SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, 
+        return await _context.TrailSegments.FromSqlInterpolated(@$"SELECT p.TrailID, p.SegmentID, p.Distance, 
             ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath
             FROM TrailSegments AS p
             WHERE trailid < 228716 AND ST_Transform(p.SegmentPath, 3857) &&
@@ -82,14 +82,14 @@ public class QueryController
     public async Task<List<TrailSegment>> GetCrossingTrailSegmentsAsync(string wayId)
     {
         return await _context.TrailSegments.FromSqlInterpolated(
-            $"SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath FROM TrailSegments AS p WHERE ST_Crosses(ST_Transform(p.SegmentPath, 4326), ST_Transform((SELECT SegmentPath FROM TrailSegments WHERE SegmentID = {wayId}), 4326));"
+            $"SELECT p.TrailID, p.SegmentID, p.Distance, ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath FROM TrailSegments AS p WHERE ST_Crosses(ST_Transform(p.SegmentPath, 4326), ST_Transform((SELECT SegmentPath FROM TrailSegments WHERE SegmentID = {wayId}), 4326));"
         ).ToListAsync();
     }
 
     // Executes a SELECT query to get the trail segment that have the given id
     public async Task<List<TrailSegment>> GetPlotSegmentsAsync(int plotId)
     {
-        return await _context.TrailSegments.FromSqlInterpolated(@$"SELECT p.TrailID, p.SegmentID, p.Terrain, p.Distance, 
+        return await _context.TrailSegments.FromSqlInterpolated(@$"SELECT p.TrailID, p.SegmentID, p.Distance, 
 	    ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath
 	    FROM TrailSegments AS p
 	    WHERE trailid = {plotId};"
@@ -134,10 +134,9 @@ public class QueryController
             string geojson = request.way[i].SegmentPath;
 
             await _context.Database.ExecuteSqlInterpolatedAsync($@"
-            INSERT INTO TrailSegments (TrailID, Terrain, Distance, SegmentPath)
+            INSERT INTO TrailSegments (TrailID, Distance, SegmentPath)
             VALUES (
             {trailid}, 
-            {request.way[i].Terrain}, 
             ST_Length(
         CASE 
             WHEN jsonb_typeof(({geojson}::jsonb)) = 'object' AND ({geojson}::jsonb) ? 'type' AND ({geojson}::jsonb)->>'type' = 'Feature' 
@@ -155,7 +154,7 @@ public class QueryController
         }
 
         List<TrailSegment> newSegments = await _context.TrailSegments.FromSqlInterpolated(@$"
-                        SELECT TrailID, SegmentID, Terrain, Distance, ST_AsGeoJSON(ST_Transform(SegmentPath, 4326)) AS SegmentPath FROM TrailSegments WHERE TrailID = {trailid};").ToListAsync();
+                        SELECT TrailID, SegmentID, Distance, ST_AsGeoJSON(ST_Transform(SegmentPath, 4326)) AS SegmentPath FROM TrailSegments WHERE TrailID = {trailid};").ToListAsync();
 
         var totallength = newSegments.Sum(ln => ln.Distance);
 
@@ -238,10 +237,9 @@ public class QueryController
             string geojson = request.way[i].SegmentPath;
 
             await _context.Database.ExecuteSqlInterpolatedAsync($@"
-            INSERT INTO TrailSegments (TrailID, Terrain, Distance, SegmentPath)
+            INSERT INTO TrailSegments (TrailID, Distance, SegmentPath)
             VALUES (
             {trailid}, 
-            {request.way[i].Terrain}, 
             ST_Length(
         CASE 
             WHEN jsonb_typeof(({geojson}::jsonb)) = 'object' AND ({geojson}::jsonb) ? 'type' AND ({geojson}::jsonb)->>'type' = 'Feature' 

@@ -36,14 +36,9 @@ function generateTrailPopup(feature) {
 
     //console.log(feature.properties); 
 
-    let terrain = feature.properties.terrain;
     let distance = feature.properties.distance;
 
     let popupContent = "";
-
-    if (terrain) {
-        popupContent += `<b>Path Type:</b> ${terrain}<br>`;
-    }
 
     if (distance !== undefined) {
         popupContent += `<b>Path Distance:</b> ${distance.toFixed(2)} km<br> `;
