@@ -64,38 +64,6 @@
                 <Button Ghost @onclick="ToggleLoadingTrails">Dynamic trail loading: @_loadingSetting</Button>
             </SubMenu>
             @{
-                RenderFragment PlotMenu =
-                    @<span>
-                        <Icon Type="@IconType.Outline.Highlight" />
-                        <span>Plotting</span>
-                    </span>;
-            }
-            <SubMenu Key="PlotOptions" TitleTemplate=PlotMenu>
-                @if (loggedIn)
-                {
-                    <Button Ghost @onclick="SubmitTrail">@saveTrailButtonText</Button>
-                    <Input @bind-Value="trailName" placeholder="Enter Trail Name"/>
-                }
-
-            </SubMenu>
-            @{
-                RenderFragment PointMenu =
-                    @<span>
-                        <Icon Type="@IconType.Outline.Crown" />
-                        <span>Points</span>
-                    </span>;
-            }
-            <SubMenu Key="PointOptions" TitleTemplate=PointMenu>
-                <AntDesign.InputNumber Step="0.000001" @bind-Value="_latitude" Max="90" Min="-90"/>
-                <AntDesign.InputNumber Step="0.000001" @bind-Value="_longitude" Max="180" Min="-180"/>
-                <Button Ghost @onclick="LoadMapLocation">Locate</Button>
-                
-                @if (loggedIn)
-                {
-                    <Button Ghost @onclick="GetPoints">Load Points</Button>
-                }
-            </SubMenu>
-            @{
                 RenderFragment UserTrailsMenu =
                 @<span>
                     <Icon Type="@IconType.Outline.UnorderedList" />
