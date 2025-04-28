@@ -40,6 +40,8 @@ namespace Wander.Client.Pages
                         loggedIn = true;
                         StateHasChanged();
                     }
+
+                    await GetUserLocation();
                 }
 
                 await LoadUserTrails();

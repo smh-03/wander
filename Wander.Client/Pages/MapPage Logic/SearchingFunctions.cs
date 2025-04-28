@@ -6,30 +6,50 @@ namespace Wander.Client.Pages
 {
     public partial class MapPage
     {
-        private double? userLatitude;
-        private double? userLongitude;
+        private double? _userLatitude;
+        private double? _userLongitude;
 
         private async Task GetUserLocation()
         {
-            if (userLatitude != null)
+            try
             {
-                Console.WriteLine($"User location: {userLatitude}, {userLongitude}");
+                var position = await _module.InvokeAsync<Wander.Client.Classes.LatLng>("getCurrentPosition");
+                _userLatitude = position.Lat;
+                _userLongitude = position.Lng;
+                Console.WriteLine($"User location: {_userLatitude}, {_userLongitude}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Failed to get user location: {ex.Message}");
+            }
+        }
+        private void PrintUserLocation()
+        {
+            if (_userLatitude != null && _userLongitude != null)
+            {
+                Console.WriteLine($"User location: {_userLatitude}, {_userLongitude}");
             }
             else
             {
-                try
-                {
-                    var position = await _module.InvokeAsync<Wander.Client.Classes.LatLng>("getCurrentPosition");
-                    userLatitude = position.Lat;
-                    userLongitude = position.Lng;
-                    Console.WriteLine($"User location: {userLatitude}, {userLongitude}");
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"Failed to get user location: {ex.Message}");
-                }
+                Console.WriteLine("User location not aquired");
             }
+        }
 
+        private async Task SearchAsync()
+        {
+            try
+            {
+                Console.WriteLine("Calling search {0} {1} {2}", _search_name, _search_min_len, _search_max_len);
+                results = await wayservice.SearchTrailsAsync(
+                    _search_name,
+                    _search_min_len,
+                    _search_max_len);
+                Console.WriteLine("Search returned {0} results", results.Count);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("Error Searching {0}", e.Message);
+            }
         }
     }
 }
