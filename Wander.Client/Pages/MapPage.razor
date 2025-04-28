@@ -31,7 +31,7 @@
                 Min="1" Max="20"
                 />
                 <Button Ghost @onclick="ToggleLoadingTrails">Dynamic trail loading: @_loadingSetting</Button>
-                <button @onclick="ToggleMilesKM"></button>
+                <Button OnClick="@ToggleMilesKM">Toggle Miles / KM</Button>
             </SubMenu>
             @{
                 RenderFragment PlotMenu =

@@ -55,6 +55,8 @@ namespace Wander.Client.Pages
         // For the list of custom trails
         private List<TrailSegment> _plotTrails = new List<TrailSegment>();
 
+        private bool _displayInMiles = false; // tracks if currently displaying in miles
+
         //******************************************************************
         private async void LoadSelectedPlot(int id)
         {

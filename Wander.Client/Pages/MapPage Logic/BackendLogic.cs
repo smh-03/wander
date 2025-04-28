@@ -203,9 +203,32 @@ namespace Wander.Client.Pages
 
         //*******************************************************************
         //allows user to toggle between km and m
-        void ToggleMilesKM()
+        private async Task ToggleMilesKM()
         {
+            if (_ways == null)
+                return;
 
+            _displayInMiles = !_displayInMiles;
+
+            foreach (var segment in _ways)
+            {
+                if (segment != null)
+                {
+                    if (_displayInMiles)
+                    {
+                        segment.Distance = segment.Distance * 0.621371;
+                    }
+                    else
+                    {
+                        segment.Distance = segment.Distance / 0.621371;
+                    }
+                }
+            }
+
+            // If your trails are already on the map, re-upload them to refresh
+            await UploadWays();
+
+            StateHasChanged();
         }
 
         //Data Transfer Object to send data to server as one paramter for trail submission
