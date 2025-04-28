@@ -39,11 +39,11 @@
                     <Button Ghost @onclick="PrintUserLocation">TEST</Button>
                 </div>
 
-                    @if (results.Any())
+                    @if (_searchResults.Any())
                     {
                         <div style="max-height: 300px; overflow-y: auto;">
 
-                            @foreach (var trail in results)
+                            @foreach (var trail in _searchResults)
                             {
                                 <Button Ghost @onclick="() => ZoomToTrail(trail)">
                                     @trail.TrailName (@trail.TrailLength km)

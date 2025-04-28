@@ -355,22 +355,6 @@ namespace Wander.Client.Pages
         private double _search_distance;
         private double? _search_elevation;
 
-        private List<Trail> results = new()
-        {
-            new Trail {
-                TrailName = "Sunset Ridge",
-                TrailLength = 4.2,
-            },
-            new Trail {
-                TrailName = "Mountain Loop",
-                TrailLength = 9.1,
-            },
-            new Trail {
-                TrailName = "Riverwalk Trail",
-                TrailLength = 2.5,
-            }
-        };
-
         private async Task ZoomToTrail(Trail trail)
         {
             Console.WriteLine("go to {0}", trail.TrailName);

@@ -1,11 +1,13 @@
 ﻿using LeafletForBlazor.RealTime.polygons;
 using Microsoft.JSInterop;
 using Wander.Client.Classes;
+using Wander.Shared.Models;
 
 namespace Wander.Client.Pages
 {
     public partial class MapPage
     {
+        private List<Trail> _searchResults = new List<Trail>();
         private double? _userLatitude;
         private double? _userLongitude;
 
@@ -40,11 +42,11 @@ namespace Wander.Client.Pages
             try
             {
                 Console.WriteLine("Calling search {0} {1} {2}", _search_name, _search_min_len, _search_max_len);
-                results = await wayservice.SearchTrailsAsync(
+                _searchResults = await wayservice.SearchTrailsAsync(
                     _search_name,
                     _search_min_len,
                     _search_max_len);
-                Console.WriteLine("Search returned {0} results", results.Count);
+                Console.WriteLine("Search returned {0} results", _searchResults.Count);
             }
             catch (Exception e)
             {
