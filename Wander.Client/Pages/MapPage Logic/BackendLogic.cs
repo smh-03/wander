@@ -56,35 +56,20 @@ namespace Wander.Client.Pages
         }
 
         //******************************************************************
-        // Adds trails to map
-        public async Task UploadWays()
-        {
-            // Ensure that the map is initialized before we try to add to it.
-            await InitMapIfNull();
-
-            List<string> ways = new List<string>();
-            if (_ways == null)
-                return;
-            foreach (var trail in _ways)
-            {
-                ways.Add(BuildGeoJsonForTrailSegment(trail));
-            }
-
-            if(_module != null)
-                _result = await _module.InvokeAsync<string>("addLines", ways);
-        }
-
-        //******************************************************************
+        // Add trails to the map
         public async Task UploadWaysPlot(List<TrailSegment> segs)
         {
             await InitMapIfNull();
 
-            List<string> ways = new List<string>();
+            List<List<List<double>>> ways = new List<List<List<double>>>();
             if (segs == null) return;
 
-            foreach (var trail in segs)
+            foreach (var seg in segs)
             {
-                ways.Add(BuildGeoJsonForTrailSegment(trail));
+                if(seg.PathArray != null)
+                {
+                    ways.Append(seg.PathArray);
+                }
             }
 
             if(_module != null)
@@ -92,90 +77,6 @@ namespace Wander.Client.Pages
                 _result = await _module.InvokeAsync<string>("addPlot", ways);
             }
         }
-
-        //******************************************************************
-        // Adds points to map
-        public async Task UploadWaypoints()
-        {
-            //Ensure that the map is initialized before we try to add to it.
-            await InitMapIfNull();
-
-            //Loop through every single point we received
-            List<string> points = new List<string>();
-            if (_points == null)
-                return;
-            foreach (var trail in _points)
-            {
-                points.Add(BuildGeoJsonForUserPoint(trail));
-            }
-
-            if (_module != null)
-                await _module.InvokeAsync<string>("addLines", points);
-        }
-
-        //*******************************************************************
-        // Constructs a Feature Collection so that each way may be added to the map
-        public string BuildGeoJsonForTrailSegment(TrailSegment segment)
-        {
-            if (segment.SegmentPath == null)
-                throw new InvalidDataException("Must provide segment path");
-
-            var feature = new GeoJsonFeature
-            {
-                Geometry = JsonDocument.Parse(segment.SegmentPath).RootElement,
-                Properties = new Dictionary<string, object>
-                {
-                    { "trailid", segment.TrailID },
-                    { "segmentid", segment.SegmentID },
-                    { "distance", segment.Distance }
-                }
-            };
-
-            var featureCollection = new GeoJsonFeatureCollection
-            {
-                Features = new List<GeoJsonFeature> { feature }
-            };
-
-            // Serialize the FeatureCollection to GeoJSON
-            var serialized = JsonSerializer.Serialize(featureCollection, new JsonSerializerOptions
-            {
-                WriteIndented = false // Optionally set true for pretty-print
-            });
-
-            return serialized;
-        }
-
-        //*******************************************************************
-        // Constructs a Feature Collection so that each UserPoint may be added to the map
-        public string BuildGeoJsonForUserPoint(UserPoint point)
-        {
-            if (string.IsNullOrWhiteSpace(point.Waypoint))
-                throw new InvalidDataException("Must provide a valid Waypoint GeoJSON");
-
-            var feature = new GeoJsonFeature
-            {
-                Geometry = JsonDocument.Parse(point.Waypoint).RootElement,
-                Properties = new Dictionary<string, object>
-        {
-            { "userid", point.UserID },
-            { "pointid", point.PointID },
-            { "name", point.PointName ?? "" }
-        }
-            };
-
-            var featureCollection = new GeoJsonFeatureCollection
-            {
-                Features = new List<GeoJsonFeature> { feature }
-            };
-
-            var serialized = JsonSerializer.Serialize(featureCollection, new JsonSerializerOptions
-            {
-                WriteIndented = false
-            });
-
-            return serialized;
-        }
-
 
         //******************************************************************
         // Disposes of the dotnet helper when the page is unloaded
