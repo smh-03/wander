@@ -20,4 +20,5 @@ export const mapVars = {
     isAddLinesToPlottingEnabled: false,
     isSplittingEnabled: false,
     isEraseEnabled: false,
+
 };

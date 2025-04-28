@@ -5,6 +5,13 @@
 
 import { mapVars } from './MapGlobalVariables.js';
 
+let displayInMiles = false; // Default
+
+function setDisplayUnit(isMiles) {
+    displayInMiles = isMiles;
+}
+
+
 //******************************************************************
 // Sets the current zoom level threshold for the map
 export function setZoomThreshold(threshold) {
@@ -41,7 +48,12 @@ function generateTrailPopup(feature) {
     let popupContent = "";
 
     if (distance !== undefined) {
-        popupContent += `<b>Path Distance:</b> ${distance.toFixed(2)} km<br> `;
+        if (displayInMiles) {
+
+            popupContent += `<b>Path Distance:</b> ${distance.toFixed(2)} miles<br>`
+        } else {
+            popupContent += `<b>Path Distance:</b> ${distance.toFixed(2)} km<br> `;
+        }
     }
 
     return popupContent || null; // Return null if no data to show

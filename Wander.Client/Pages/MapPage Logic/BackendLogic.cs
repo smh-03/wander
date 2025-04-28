@@ -217,32 +217,5 @@ namespace Wander.Client.Pages
             public double TrailLength { get; set; }
         }
 
-        void ToggleMilesKM()
-        {
-            if (_ways == null)
-                return;
-
-            _displayInMiles = !_displayInMiles;
-
-            foreach (var segment in _ways)
-            {
-                if (segment != null)
-                {
-                    if (_displayInMiles)
-                    {
-                        // Convert km to miles
-                        segment.Distance = segment.Distance * 0.621371;
-                    }
-                    else
-                    {
-                        // Convert miles back to km
-                        segment.Distance = segment.Distance / 0.621371;
-                    }
-                }
-            }
-
-            // Optionally reload trails to update display, if necessary
-            StateHasChanged();
-        }
     }
 }

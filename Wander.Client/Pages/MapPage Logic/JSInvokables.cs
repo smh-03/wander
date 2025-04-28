@@ -96,5 +96,40 @@ namespace Wander.Client.Pages
 
             await UploadWays();
         }
+
+        //toggles between miles and km
+        [JSInvokable]
+        private async Task ToggleMilesKM()
+        {
+            if (_ways == null)
+                return;
+
+            _displayInMiles = !_displayInMiles;
+
+            foreach (var segment in _ways)
+            {
+                if (segment != null)
+                {
+                    if (_displayInMiles)
+                    {
+                        segment.Distance = segment.Distance * 0.621371;
+                    }
+                    else
+                    {
+                        segment.Distance = segment.Distance / 0.621371;
+                    }
+                }
+            }
+
+        
+
+            // If trails are already on the map, re-upload them to refresh
+            await UploadWays();
+
+            StateHasChanged();
+
+            await JS.InvokeVoidAsync("setDisplayUnit", _displayInMiles);
+
+        }
     }
 }
