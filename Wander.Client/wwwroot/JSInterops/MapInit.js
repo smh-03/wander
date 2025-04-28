@@ -8,7 +8,7 @@
 import { mapVars } from './MapGlobalVariables.js';
 import { setupSearchControl } from './MapSearchAndMovement.js';
 import { loadOnStop, showLayer, hideLayer, splitTrail, RemovePlottedTrail } from './MapContent.js';
-import { getDistance, saveMarker } from './MapUtil.js';
+import { getDistance } from './MapUtil.js';
 
 // All global variables are reset on page load
 
@@ -328,69 +328,6 @@ function initializePlotting() {
             case "y": // Toggle erasing
                 toggleErasing();
                 break;
-        }
-    });
-
-    let currentPopup = null;
-
-    mapVars.map.on('pm:create', function (e) {
-        if (e.shape === 'Marker') {
-            const marker = e.layer;
-
-            marker.on('click', function () {
-                // Close existing popup if any
-                if (currentPopup) {
-                    mapVars.map.closePopup(currentPopup);
-                    currentPopup = null;
-                }
-
-                // Create container
-                const container = L.DomUtil.create('div');
-
-                const input = L.DomUtil.create('input', '', container);
-                input.type = 'text';
-                input.placeholder = 'Enter name';
-                input.style.marginRight = '5px';
-
-                const button = L.DomUtil.create('button', '', container);
-                button.innerText = 'Save';
-
-                // Prevent map click propagation
-                L.DomEvent.disableClickPropagation(container);
-
-                // Save action
-                button.onclick = () => {
-                    const name = input.value.trim();
-                    if (name) {
-                        saveMarker({
-                            name,
-                            lat: marker.getLatLng().lat,
-                            lng: marker.getLatLng().lng
-                        });
-                        mapVars.map.closePopup(currentPopup);
-                        currentPopup = null;
-                    }
-                };
-
-                // Create and show popup BELOW the marker
-                currentPopup = L.popup({
-                    offset: [0, 0],
-                    closeOnClick: false,
-                    autoClose: true,
-                    closeButton: false
-                })
-                    .setLatLng(marker.getLatLng())
-                    .setContent(container)
-                    .openOn(mapVars.map);
-            });
-        }
-    });
-
-    mapVars.map.on('click', function (e) {
-        // Close the popup if it's open
-        if (currentPopup) {
-            mapVars.map.closePopup(currentPopup);
-            currentPopup = null;
         }
     });
 
