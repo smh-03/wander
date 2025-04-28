@@ -85,9 +85,27 @@
                     <span>Your Trails</span>
                 </span>;
 
-            }       
+            }
+            <Modal @bind-Visible="helpVisible" Title="Website Navigation Help" Footer="null">
+                <p>Welcome to Wander!</p>
+                <ul>
+                    <li> Use the map to explore trails. Zoom and pan freely.</li>
+                    <li> Use the sidebar to search trails by name, length, or elevation.</li>
+                    <li> Click on a trail from search results to zoom to it.</li>
+                    <li> If logged in, you can save, edit, or delete your trails.</li>
+                    <li> Use the login button in the header to sign in or register.</li>
+                    <li> Adjust dynamic trail loading settings in the sidebar.</li>
+                </ul>
+            </Modal>
             @code 
             {
+                private bool helpVisible = false;
+
+                private void ShowHelp()
+                {
+                    helpVisible = true;
+                }
+
                 private HashSet<int> expandedTrails = new();
                 private HashSet<int> renamingTrails = new();
                 private HashSet<int> deletingTrails = new();
@@ -291,6 +309,7 @@
                 </Overlay>
                 <Unbound>
                     <div class="right-align">
+                          <Button class="help-button" OnClick="ShowHelp" Style="margin-left: 10px;">Help</Button>
                           <Button class="login-button" RefBack=@context>Log In <Icon Type="@IconType.Outline.Down"/></Button>
                     </div>
                  </Unbound>
@@ -300,6 +319,7 @@
             @if(loggedIn)
             {
                 <div class="right-align">
+                    <Button class="help-button" OnClick="ShowHelp" Style="margin-left: 10px;">Help</Button>
                     <text><span style="color: white;">Hello @currentUser.Username</span></text>
                     <Button class="login-button" OnClick="OnLogOut" Style="margin-left: 15px;">Log Out </Button>
                 </div>
@@ -350,5 +370,13 @@
     .login-button {
         margin-right: 10px;
         margin-top: 16px;
+    }
+
+    .help-button {
+        margin-right: 10px;
+        margin-top: 16px;
+        background-color: #377347;
+        color: white;
+        border: none;
     }
 </style>
