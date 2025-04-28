@@ -378,9 +378,7 @@ namespace Wander.Client.Pages
             {
                 Console.WriteLine("Error Searching {0}", e.Message);
             }
-
         }
-
 
         private async Task ZoomToTrail(Trail trail)
         {

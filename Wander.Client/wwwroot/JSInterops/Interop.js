@@ -3,7 +3,7 @@
  * 
  */
 
-import { initialMapLoad, clearCanvas } from './MapInit.js';
+import { initialMapLoad, clearCanvas, getCurrentPosition } from './MapInit.js';
 import { addLines, setZoomThreshold, GetPlotTrails, addPlot } from './MapContent.js';
 import { getMapBounds } from './MapUtil.js';
 import { loadMapLocation } from './MapSearchAndMovement.js'
@@ -18,4 +18,5 @@ export {
     GetPlotTrails,
     addPlot,
     clearCanvas,
+    getCurrentPosition,
 }

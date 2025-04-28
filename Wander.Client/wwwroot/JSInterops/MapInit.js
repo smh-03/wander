@@ -425,3 +425,22 @@ function initializePlotting() {
 export function clearCanvas() {
     mapVars.plottingLayer.clearLayers();
 }
+
+export function getCurrentPosition() {
+    return new Promise(function (resolve, reject) {
+        if (!navigator.geolocation) {
+            reject('Geolocation not supported.');
+        } else {
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    resolve({
+                        Lat: position.coords.latitude,
+                        Lng: position.coords.longitude
+                    });
+                },
+                function (error) {
+                    reject(error.message);
+                });
+        }
+    });
+}
