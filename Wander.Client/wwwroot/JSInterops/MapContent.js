@@ -32,18 +32,20 @@ export function showLayer() {
 // generates info popup
 function generateTrailPopup(feature) {
     if (!feature.properties) {
-        return "no data available";
+        return null;
     }
-    //console.log(feature.properties); // Add this to check the properties
 
-    let terrain = feature.properties.terrain || "Unknown Terrain";
-    //rounds the trail lengths to a more digestable number
-    let distance = feature.properties.distance
-        ? feature.properties.distance.toFixed(2)
-        : "Unknown Distance";
+    //console.log(feature.properties); 
 
-    return `<b>Path Type:</b> ${terrain}<br>
-            <b>Path Distance:</b> ${distance}<br>`;
+    let distance = feature.properties.distance;
+
+    let popupContent = "";
+
+    if (distance !== undefined) {
+        popupContent += `<b>Path Distance:</b> ${distance.toFixed(2)} km<br> `;
+    }
+
+    return popupContent || null; // Return null if no data to show
 }
 
 //****************************************
@@ -190,6 +192,42 @@ export function addLines(data) {
 }
 
 //******************************************************************
+// Adds lines contained in 'data' to the plotting layer
+export function addPlot(data) {
+    console.log("Adding plot");
+
+    // Initialization check
+    if (!mapVars.map || !mapVars.geojsonGroup) {
+        console.error("Map or geojsonGroup is not initialized. Call intialMapLoad() first.");
+        return "Map not initialized";
+    }
+
+    data.forEach(trail => {
+        let geojson_data = JSON.parse(String(trail));
+
+        // Create the GeoJSON layer group
+        let geoJSONGroup = L.geoJSON(geojson_data, {
+            pmIgnore: false,
+            style: {
+                color: '#ff5533'
+            }
+        });
+
+        // Extract the actual feature layer (similar to getLayers()[0] in your working example)
+        let newLine = geoJSONGroup.getLayers()[0];
+
+        // Now attach events to this specific line layer
+        newLine.on('click', function (event) {
+            splitTrail(newLine, event.latlng);
+            RemovePlottedTrail(newLine);
+        });
+
+        // Add the individual line to your plotting layer
+        mapVars.plottingLayer.addLayer(newLine);
+    });
+}
+
+//******************************************************************
 // Get plotting to c#
 export function GetPlotTrails() {
     let trailStrings = [];
@@ -201,8 +239,10 @@ export function GetPlotTrails() {
             console.log("Adding plotted trail");
             trailStrings.push(geoJsonString);
         }
+        console.log("Adding plotted trailfdsafsda");
     });
 
+    console.log("RETURNING FROM GETPLOTTRAILS");
     return trailStrings;
 }
 
@@ -247,19 +287,27 @@ export function splitTrail(layer, clickLatLng) {
     splitResult.features.forEach((f, index) => {
         const trailColor = index === 0 ? color : color2;
 
-        let newTrail = L.geoJSON(f, {
+        // Create the GeoJSON layer group
+        let geoJSONGroup = L.geoJSON(f, {
             style: { color: trailColor }
         });
+
+        // Extract the actual feature layer
+        let newTrail = geoJSONGroup.getLayers()[0];
+
+        // Transfer properties to the layer
         newTrail._color = trailColor;
         newTrail.feature = f;
 
+        // Add event listener
         newTrail.on('click', function (e) {
             splitTrail(newTrail, e.latlng);
-            RemovePlottedTrail(newTrail); // Removes the new trail, along with its split parts
+            RemovePlottedTrail(newTrail);
         });
 
+        // Add to plotting layer
         mapVars.plottingLayer.addLayer(newTrail);
-        newLayers.push(newTrail); // Storing the new layers
+        newLayers.push(newTrail);
     });
 
     // Storing the new layers in the original layer's reference
