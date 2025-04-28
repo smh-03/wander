@@ -274,7 +274,6 @@ namespace Wander.Client.Pages
                 return;
             }
             
-
             saveTrailButtonText = "Saving...";
             StateHasChanged();
 
@@ -340,6 +339,7 @@ namespace Wander.Client.Pages
                 await LoadMapLocation();
             }
         }
+
 		private async Task LoadUserTrails()
 		{
 			showTrails = !showTrails;
@@ -388,7 +388,6 @@ namespace Wander.Client.Pages
             }
 
         }
-
 
         private async Task ZoomToTrail(Trail trail)
         {
