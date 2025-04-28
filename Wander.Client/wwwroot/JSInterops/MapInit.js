@@ -8,7 +8,7 @@
 import { mapVars } from './MapGlobalVariables.js';
 import { setupSearchControl } from './MapSearchAndMovement.js';
 import { loadOnStop, showLayer, hideLayer, splitTrail, RemovePlottedTrail } from './MapContent.js';
-import { getDistance, saveMarker } from './MapUtil.js';
+import { getDistance } from './MapUtil.js';
 
 // All global variables are reset on page load
 
@@ -33,7 +33,9 @@ function mapAndLayerIntializations() {
 
     const openTopoMap = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
-        noWrap: true
+        noWrap: true,
+        reuseTiles: true,
+        keepBuffer: 2,
     });
 
     var satelliteMap = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
@@ -119,6 +121,13 @@ function mapControlIntializations() {
     //  Initialize almostOver
     mapVars.map.almostOver = new L.Handler.AlmostOver(mapVars.map);
     mapVars.map.almostOver.enable();
+
+    //Random string for the Arbitrary Query for initialization
+    var stringChars = "8ogbupip98y20©";
+
+    var finalString = new String(stringChars);
+
+    //userservice.ArbitraryTask(finalString);
 }
 
 //******************************************************************
@@ -158,24 +167,6 @@ function mapEventIntializations(dotNetHelper) {
 
     // Sets window events
     // Document events can be set here, but won't run on page changebacks
-    window.panToLocation = (lat, lon) => {
-        if (mapVars.map) {
-            const currentCenter = mapVars.map.getCenter();
-
-            const distance = getDistance(currentCenter.lat, currentCenter.lng, lat, lon);
-
-            if (distance < 50) {
-                // Very close: Pan slowly
-                mapVars.map.flyTo([lat, lon], 13, { duration: 2.5 });
-            } else if (distance < 200) {
-                // Medium distance: Pan quicker
-                mapVars.map.flyTo([lat, lon], 13, { duration: 1.5 });
-            } else {
-                // Far distance: Snap immediately
-                mapVars.map.setView([lat, lon], 13);
-            }
-        }
-    };
 }
 
 // Adds a function to window so it can be accessed globally.
@@ -189,6 +180,25 @@ window.addMoveEndHandler = function (helper) {
 window.addEventListener('DOMContentLoaded', () => {
     intialMapLoad();
 });
+
+export function panToLocation(lat, lon) {
+    if (mapVars.map) {
+        const currentCenter = mapVars.map.getCenter();
+
+        const distance = getDistance(currentCenter.lat, currentCenter.lng, lat, lon);
+
+        if (distance < 50) {
+            // Very close: Pan slowly
+            mapVars.map.flyTo([lat, lon], 13, { duration: 2.5 });
+        } else if (distance < 200) {
+            // Medium distance: Pan quicker
+            mapVars.map.flyTo([lat, lon], 13, { duration: 1.5 });
+        } else {
+            // Far distance: Snap immediately
+            mapVars.map.setView([lat, lon], 13);
+        }
+    }
+};
 
 //******************************************************************
 // Any functions involing the dotnet helper are set here
@@ -227,6 +237,7 @@ function initializePlotting() {
         toggle: false,
         onClick: eraseAllDrawings,
     });
+
     function eraseAllDrawings() {
         mapVars.plottingLayer.clearLayers();
     }
@@ -324,69 +335,6 @@ function initializePlotting() {
         }
     });
 
-    let currentPopup = null;
-
-    mapVars.map.on('pm:create', function (e) {
-        if (e.shape === 'Marker') {
-            const marker = e.layer;
-
-            marker.on('click', function () {
-                // Close existing popup if any
-                if (currentPopup) {
-                    mapVars.map.closePopup(currentPopup);
-                    currentPopup = null;
-                }
-
-                // Create container
-                const container = L.DomUtil.create('div');
-
-                const input = L.DomUtil.create('input', '', container);
-                input.type = 'text';
-                input.placeholder = 'Enter name';
-                input.style.marginRight = '5px';
-
-                const button = L.DomUtil.create('button', '', container);
-                button.innerText = 'Save';
-
-                // Prevent map click propagation
-                L.DomEvent.disableClickPropagation(container);
-
-                // Save action
-                button.onclick = () => {
-                    const name = input.value.trim();
-                    if (name) {
-                        saveMarker({
-                            name,
-                            lat: marker.getLatLng().lat,
-                            lng: marker.getLatLng().lng
-                        });
-                        mapVars.map.closePopup(currentPopup);
-                        currentPopup = null;
-                    }
-                };
-
-                // Create and show popup BELOW the marker
-                currentPopup = L.popup({
-                    offset: [0, 0],
-                    closeOnClick: false,
-                    autoClose: true,
-                    closeButton: false
-                })
-                    .setLatLng(marker.getLatLng())
-                    .setContent(container)
-                    .openOn(mapVars.map);
-            });
-        }
-    });
-
-    mapVars.map.on('click', function (e) {
-        // Close the popup if it's open
-        if (currentPopup) {
-            mapVars.map.closePopup(currentPopup);
-            currentPopup = null;
-        }
-    });
-
     // pan distance in pixels
     const panAmount = 200;
 
@@ -414,5 +362,7 @@ function initializePlotting() {
         const activeElement = document.activeElement;
         return activeElement.tagName === "INPUT" || activeElement.tagName === "TEXTAREA";
     }
-
+}
+export function clearCanvas() {
+    mapVars.plottingLayer.clearLayers();
 }

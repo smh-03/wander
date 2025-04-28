@@ -22,8 +22,6 @@ namespace Wander.Shared.Models
         [DatabaseGenerated(DatabaseGeneratedOption.None)]
         public int SegmentID { get; set; }
 
-        public string? Terrain { get; set; }
-
         public double Distance { get; set; }
 
         public string? SegmentPath { get; set; }

@@ -7,6 +7,7 @@ using Wander.Shared.Models;
 using Wander.Client.APIs;
 using NetTopologySuite.Geometries;
 using AntDesign;
+using Newtonsoft.Json.Linq;
 
 namespace Wander.Client.Pages
 {
@@ -126,7 +127,6 @@ namespace Wander.Client.Pages
                 {
                     { "trailid", segment.TrailID },
                     { "segmentid", segment.SegmentID },
-                    { "terrain", segment.Terrain ?? "" },
                     { "distance", segment.Distance }
                 }
             };
