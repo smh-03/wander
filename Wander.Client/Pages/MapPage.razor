@@ -10,6 +10,7 @@
 @inject Wander.Client.APIs.UserPointService waypointservice
 @inject Wander.Client.APIs.UserService userservice
 @inject Wander.Client.APIs.TrailSegmentService trailsegmentservice
+@inject Wander.Client.APIs.SessionTokenService sessionTokenService
 
 <Layout Class="overall-layout">
     <Sider Collapsible>
@@ -301,7 +302,7 @@
             {
                 <div class="right-align">
                     <text><span style="color: white;">Hello @currentUser.Username</span></text>
-                    <Button class="login-button" OnClick="OnLogOut" Style="margin-left: 15px;">Log Out </Button>
+                    <Button class="login-button" OnClick="LogOut" Style="margin-left: 15px;">Log Out </Button>
                 </div>
             }
         </Header>

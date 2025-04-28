@@ -11,21 +11,14 @@ namespace Wander.Client.Pages
 {
     public partial class MapPage
     {
+        private SessionToken session = new SessionToken();
         private User currentUser = new User();
         [Required] string confirmPassword = "";
         bool loggedIn = false;
-        [Parameter]
-        public bool LoggedIn
-        {
-            get => loggedIn;
-            set
-            {
-                loggedIn = value;
-                StateHasChanged();
-            }
-        }
+
         private bool stayLoggedIn = true;
         private bool registering = false;
+
         Form<User>? logInForm;
         Form<User>? registerForm;
         private string? passwordStrengthMessage;
@@ -79,8 +72,7 @@ namespace Wander.Client.Pages
                 registerForm?.SetValidationMessages("Password", ["Error creating account."]);
             else
             {
-                loggedIn = true;
-                StateHasChanged();
+                LogIn();
             }
         }
 
@@ -89,16 +81,6 @@ namespace Wander.Client.Pages
         // Currently not handled
         private void OnFinishFailedRegister()
         {
-        }
-
-        //******************************************************************
-        // Triggers if login form doesnt submit properly
-        // Currently not handled
-        private async void OnLogOut()
-        {
-            loggedIn = false;
-
-            await localStorage.SetItemAsync<User>("storedUser", null!);
         }
 
         //******************************************************************
@@ -144,6 +126,26 @@ namespace Wander.Client.Pages
                 passwordStrengthMessage += "- A digit\n";
             if ((score % 10) == 0)
                 passwordStrengthMessage += "- A special character\n";
+        }
+
+        private async void LogIn()
+        {
+
+        }
+
+        private async void LogOut()
+        {
+            await localStorage.SetItemAsync<SessionToken>("storedSession", null!);
+        }
+
+        private async Task<bool> ValidateSession()
+        {
+            bool valid = await sessionTokenService.ValidateSession(session);
+
+            if (!valid)
+                LogOut();
+
+            return valid;
         }
     }
 }

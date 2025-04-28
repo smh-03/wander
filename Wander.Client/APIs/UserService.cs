@@ -38,9 +38,9 @@ namespace Wander.Client.APIs
             return await _httpClient.GetFromJsonAsync<int>("api/user/userSignUp?name=" + user.Username + "&password=" + user.Password);
         }
 
-        public async Task<bool> VerifyUser(User user)
+        public async Task<User> GrabUserWithToken(SessionToken sessionToken)
         {
-            return await _httpClient.GetFromJsonAsync<bool>("api/user/verifyUser?name=" + user.Username + "&password=" + user.Password);
+            return await _httpClient.GetFromJsonAsync<User>("api/user/grabUserWithToken?user=" + sessionToken.UserID + "&token=" + sessionToken.Token);
         }
 
         public async Task<int> ArbitraryTask(string name)
@@ -63,17 +63,17 @@ namespace Wander.Client.APIs
         //*******************************************************************
         // Creates a session
         // Returns -1 on failure
-        public async Task<string> CreateSession(User user)
+        public async Task<string> CreateSession(int user)
         {
-            return await _httpClient.GetFromJsonAsync<string>("api/sessiontoken/createSession?user=" + user.UserID);
+            return await _httpClient.GetFromJsonAsync<string>("api/sessiontoken/createSession?user=" + user);
         }
 
         //*******************************************************************
         // Validates a session token
-        // Returns -1 if not found
-        public async Task<int> ValidateSession(SessionToken sessionToken)
+        // Returns false if not found
+        public async Task<bool> ValidateSession(SessionToken sessionToken)
         {
-            return await _httpClient.GetFromJsonAsync<int>("api/sessiontoken/validateSession?sessionToken=" + sessionToken);
+            return await _httpClient.GetFromJsonAsync<bool>("api/sessiontoken/validateSession?sessionToken=" + sessionToken);
         }
 
         //*******************************************************************

@@ -97,19 +97,6 @@ namespace Wander.Server.Controllers
             return Ok(userByName[0].UserID);
         }
 
-        [HttpGet("verifyUser")]
-        public async Task<ActionResult<bool>> VerifyUser(string name, string password)
-        {
-            var userByName = await _queryService.RunSelectUserByNameAsync(name);
-            string hashedProvidedPassword = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(password + userByName[0].Salt)));
-            var verify = await _queryService.RunVerification(name, hashedProvidedPassword);
-            if (userByName.Any())
-            {
-                return true;
-            }
-            return false;
-        }
-
         [HttpGet("arbitraryTask")]
         public async Task<ActionResult<int>> ArbitraryTask(string name)
         {
@@ -187,11 +174,11 @@ namespace Wander.Server.Controllers
         // Returns -1 on failure
         // Returns the id otherwise
         [HttpGet("validateSession")]
-        public async Task<ActionResult<int>> ValidateSession(SessionToken sessionToken)
+        public async Task<ActionResult<bool>> ValidateSession(SessionToken sessionToken)
         {
             var userid = await _queryService.ValidateSession(sessionToken);
 
-            return Ok(userid.Any() ? userid[0] : -1);
+            return Ok(userid.Any() ? true : false);
         }
 
         //******************************************************************************
