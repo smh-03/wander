@@ -276,4 +276,20 @@ public class QueryController
           AND traillength <= {maxLen}
         ").ToListAsync();
     }
+
+    public async Task<string> ValidateSessionToken(int user, string token)
+    {
+        return await _context.Trails.FromSqlInterpolated($@"
+        SELECT 
+            trailid, 
+            trailname, 
+            traillength, 
+            ST_AsGeoJSON(ST_Transform(trailhead, 4326)) AS trailhead
+        FROM trails
+        WHERE trailid < 228716
+          AND trailname ILIKE {'%' + name + '%'}
+          AND traillength >= {minLen}
+          AND traillength <= {maxLen}
+        ").ToListAsync();
+    }
 }

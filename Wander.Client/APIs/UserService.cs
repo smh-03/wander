@@ -48,4 +48,32 @@ namespace Wander.Client.APIs
             return await _httpClient.GetFromJsonAsync<int>("api/user/arbitraryTask?name=" + name);
         }
     }
+
+    public class SessionTokenService
+    {
+        private readonly HttpClient _httpClient;
+
+        //*******************************************************************
+        // Constructor that injects HttpClient for API communication.
+        public SessionTokenService(HttpClient httpClient)
+        {
+            this._httpClient = httpClient;
+        }
+
+        //*******************************************************************
+        // Creates a session
+        // Returns -1 on failure
+        public async Task<string> CreateSession(User user)
+        {
+            return await _httpClient.GetFromJsonAsync<string>("api/user/createSession?user=" + user.UserID);
+        }
+
+        //*******************************************************************
+        // Validates a session token
+        // Returns -1 if not found
+        public async Task<int> ValidateSession(SessionToken sessionToken)
+        {
+            return await _httpClient.GetFromJsonAsync<int>("api/user/validateSession?sessionToken=" + sessionToken);
+        }
+    }
 }

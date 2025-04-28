@@ -13,7 +13,17 @@ namespace Wander.Client.Pages
     {
         private User currentUser = new User();
         [Required] string confirmPassword = "";
-        private bool loggedIn = false;
+        bool loggedIn = false;
+        [Parameter]
+        public bool LoggedIn
+        {
+            get => loggedIn;
+            set
+            {
+                loggedIn = value;
+                StateHasChanged();
+            }
+        }
         private bool stayLoggedIn = true;
         private bool registering = false;
         Form<User>? logInForm;
@@ -33,7 +43,6 @@ namespace Wander.Client.Pages
             else
             {
                 loggedIn = true;
-                StateHasChanged();
 
                 if (stayLoggedIn)
                     await localStorage.SetItemAsync("storedUser", currentUser);

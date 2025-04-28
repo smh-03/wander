@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Wander.Shared.Models;
 using System.Security.Cryptography;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Wander.Server.Controllers
 {
@@ -118,6 +119,78 @@ namespace Wander.Server.Controllers
                 return 0;
             }
             return -2;
+        }
+    }
+
+    [Route("api/[controller]")]
+    [ApiController]
+    public class SessionTokenController : ControllerBase
+    {
+        private readonly ApplicationDbContext _context;
+        private readonly QueryController _queryService;
+        Random rand = new Random();
+
+        //******************************************************************************
+        public SessionTokenController(ApplicationDbContext context)
+        {
+            _context = context;
+            _queryService = new QueryController(context);
+        }
+
+        //******************************************************************************
+        // GET: api/createSession
+        // Attempts to create a session token
+        // Returns "" on failure
+        // Returns session token otherwise
+        [HttpGet("createSession")]
+        public async Task<ActionResult<string>> CreateSession(int user)
+        {
+            string token;
+
+            do
+            {
+                // Generate a token of random size
+                int stringlen = rand.Next(20, 26);
+                int randValue;
+                token = "";
+                char letter;
+                for (int i = 0; i < stringlen; i++)
+                {
+
+                    // Generating a random number. 
+                    randValue = rand.Next(0, 26);
+
+                    // Generating random character by converting 
+                    // the random number into character. 
+                    letter = Convert.ToChar(randValue + 65);
+
+                    // Appending the letter to string. 
+                    token = token + letter;
+                }  
+            }
+            while (await _queryService.CheckTokenUnique(token));
+
+            int rowsAffected = await _queryService.RunNonSelectQueryAsync(
+                $"INSERT INTO Users (username, password, salt) VALUES ({name}, {hashedPassword}, {salt});");
+
+            if (rowsAffected != 0)
+                return Ok("");
+
+
+            return Ok(token);
+        }
+
+        //******************************************************************************
+        // GET: api/validateSession
+        // Validates session token
+        // Returns -1 on failure
+        // Returns the id otherwise
+        [HttpGet("validateSession")]
+        public async Task<ActionResult<int>> ValidateSession(SessionToken sessionToken)
+        {
+            var userid = await _queryService.ValidateSession(sessionToken);
+
+            return Ok(userid == sessionToken.UserID ? userid : -1);
         }
     }
 }
