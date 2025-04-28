@@ -18,7 +18,7 @@ namespace Wander.Server
 
             //connection string, also enables geometry types
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseNpgsql("Host=janryser.org;" +
+                options.UseNpgsql("Host=localhost;" +
                     "Port=5432;" +
                     "Database=osm;" +
                     "Username=postgres;" +

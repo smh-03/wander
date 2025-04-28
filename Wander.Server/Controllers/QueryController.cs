@@ -70,7 +70,7 @@ public class QueryController
         double sw_lng, double sw_lat, double ne_lng, double ne_lat)
     {
         return await _context.TrailSegments.FromSqlInterpolated(@$"SELECT p.TrailID, p.SegmentID, p.Distance, 
-            ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath
+            ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath, p.PathArray 
             FROM TrailSegments AS p
             WHERE trailid < 228716 AND ST_Transform(p.SegmentPath, 3857) &&
             ST_Transform(ST_MakeEnvelope({sw_lng}, {sw_lat}, {ne_lng}, {ne_lat}, 4326), 3857);"
@@ -82,7 +82,7 @@ public class QueryController
     public async Task<List<TrailSegment>> GetCrossingTrailSegmentsAsync(string wayId)
     {
         return await _context.TrailSegments.FromSqlInterpolated(
-            $"SELECT p.TrailID, p.SegmentID, p.Distance, ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath FROM TrailSegments AS p WHERE ST_Crosses(ST_Transform(p.SegmentPath, 4326), ST_Transform((SELECT SegmentPath FROM TrailSegments WHERE SegmentID = {wayId}), 4326));"
+            $"SELECT p.TrailID, p.SegmentID, p.Distance, ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath, p.PathArray FROM TrailSegments AS p WHERE ST_Crosses(ST_Transform(p.SegmentPath, 4326), ST_Transform((SELECT SegmentPath FROM TrailSegments WHERE SegmentID = {wayId}), 4326));"
         ).ToListAsync();
     }
 
@@ -90,7 +90,7 @@ public class QueryController
     public async Task<List<TrailSegment>> GetPlotSegmentsAsync(int plotId)
     {
         return await _context.TrailSegments.FromSqlInterpolated(@$"SELECT p.TrailID, p.SegmentID, p.Distance, 
-	    ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath
+	    ST_AsGeoJSON(ST_Transform(p.SegmentPath, 4326)) AS SegmentPath, p.PathArray 
 	    FROM TrailSegments AS p
 	    WHERE trailid = {plotId};"
         ).ToListAsync();

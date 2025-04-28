@@ -159,30 +159,32 @@ export function addPlot(data) {
         console.error("Map or geojsonGroup is not initialized. Call intialMapLoad() first.");
         return "Map not initialized";
     }
+    let seglist = JSON.parse(data);
+    console.log("Received list:", seglist);
 
-    data.forEach(trail => {
-        let geojson_data = JSON.parse(String(trail));
+    //data.forEach(trail => {
+    //    let trail_data = JSON.parse(String(trail));
 
-        // Create the GeoJSON layer group
-        let geoJSONGroup = L.geoJSON(geojson_data, {
-            pmIgnore: false,
-            style: {
-                color: '#ff5533'
-            }
-        });
+    //    // Create the GeoJSON layer group
+    //    let geoJSONGroup = L.geoJSON(geojson_data, {
+    //        pmIgnore: false,
+    //        style: {
+    //            color: '#ff5533'
+    //        }
+    //    });
 
-        // Extract the actual feature layer (similar to getLayers()[0] in your working example)
-        let newLine = geoJSONGroup.getLayers()[0];
+    //    // Extract the actual feature layer (similar to getLayers()[0] in your working example)
+    //    let newLine = geoJSONGroup.getLayers()[0];
 
-        // Now attach events to this specific line layer
-        newLine.on('click', function (event) {
-            splitTrail(newLine, event.latlng);
-            RemovePlottedTrail(newLine);
-        });
+    //    // Now attach events to this specific line layer
+    //    newLine.on('click', function (event) {
+    //        splitTrail(newLine, event.latlng);
+    //        RemovePlottedTrail(newLine);
+    //    });
 
-        // Add the individual line to your plotting layer
-        mapVars.plottingLayer.addLayer(newLine);
-    });
+    //    // Add the individual line to your plotting layer
+    //    mapVars.plottingLayer.addLayer(newLine);
+    //});
 }
 
 //******************************************************************

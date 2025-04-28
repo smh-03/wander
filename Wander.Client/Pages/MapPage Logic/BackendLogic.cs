@@ -79,16 +79,20 @@ namespace Wander.Client.Pages
         {
             await InitMapIfNull();
 
-            List<string> ways = new List<string>();
+            List<List<List<double>>> ways = new List<List<List<double>>>();
             if (segs == null) return;
 
-            foreach (var trail in segs)
+            foreach (var seg in segs)
             {
-                ways.Add(BuildGeoJsonForTrailSegment(trail));
+                if(seg.PathArray != null)
+                {
+                    ways.Append(seg.PathArray);
+                }
             }
 
             if(_module != null)
             {
+                string jsonList = JsonSerializer.Serialize(ways);
                 _result = await _module.InvokeAsync<string>("addPlot", ways);
             }
         }
