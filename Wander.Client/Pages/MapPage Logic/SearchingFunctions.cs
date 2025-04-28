@@ -6,25 +6,30 @@ namespace Wander.Client.Pages
 {
     public partial class MapPage
     {
-        //[Inject] IJSRuntime JS { get; set; }
-
         private double? userLatitude;
         private double? userLongitude;
 
         private async Task GetUserLocation()
         {
-            try
+            if (userLatitude != null)
             {
-                // Remove the dotNetHelper as it's not used
-                var position = await _module.InvokeAsync<Wander.Client.Classes.LatLng>("getCurrentPosition");
-                userLatitude = position.Lat;
-                userLongitude = position.Lng;
                 Console.WriteLine($"User location: {userLatitude}, {userLongitude}");
             }
-            catch (Exception ex)
+            else
             {
-                Console.WriteLine($"Failed to get user location: {ex.Message}");
+                try
+                {
+                    var position = await _module.InvokeAsync<Wander.Client.Classes.LatLng>("getCurrentPosition");
+                    userLatitude = position.Lat;
+                    userLongitude = position.Lng;
+                    Console.WriteLine($"User location: {userLatitude}, {userLongitude}");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Failed to get user location: {ex.Message}");
+                }
             }
+
         }
     }
 }
