@@ -277,19 +277,24 @@ public class QueryController
         ").ToListAsync();
     }
 
-    public async Task<string> ValidateSessionToken(int user, string token)
+    public async Task<List<SessionToken>> ValidateSession(SessionToken sessiontoken)
     {
-        return await _context.Trails.FromSqlInterpolated($@"
+        return await _context.SessionTokens.FromSqlInterpolated($@"
         SELECT 
-            trailid, 
-            trailname, 
-            traillength, 
-            ST_AsGeoJSON(ST_Transform(trailhead, 4326)) AS trailhead
-        FROM trails
-        WHERE trailid < 228716
-          AND trailname ILIKE {'%' + name + '%'}
-          AND traillength >= {minLen}
-          AND traillength <= {maxLen}
+            userid
+        FROM sessiontokens
+        WHERE sessiontoken = {sessiontoken.Token}
+          AND userid = {sessiontoken.UserID}
+        ").ToListAsync();
+    }
+
+    public async Task<List<SessionToken>> CheckTokenUnique(string token)
+    {
+        return await _context.SessionTokens.FromSqlInterpolated($@"
+        SELECT 
+            sessiontoken
+        FROM sessiontokens
+        WHERE sessiontoken = {token}
         ").ToListAsync();
     }
 }

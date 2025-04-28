@@ -146,7 +146,7 @@ namespace Wander.Server.Controllers
         public async Task<ActionResult<string>> CreateSession(int user)
         {
             string token;
-
+            List<SessionToken> uniquetoken;
             do
             {
                 // Generate a token of random size
@@ -166,14 +166,15 @@ namespace Wander.Server.Controllers
 
                     // Appending the letter to string. 
                     token = token + letter;
-                }  
+                }
+                uniquetoken = await _queryService.CheckTokenUnique(token);
             }
-            while (await _queryService.CheckTokenUnique(token));
+            while (uniquetoken.Any());
 
             int rowsAffected = await _queryService.RunNonSelectQueryAsync(
-                $"INSERT INTO Users (username, password, salt) VALUES ({name}, {hashedPassword}, {salt});");
+                $"INSERT INTO SessionTokens (userid, sessiontoken) VALUES ({user}, {token});");
 
-            if (rowsAffected != 0)
+            if (rowsAffected == 0)
                 return Ok("");
 
 
@@ -190,7 +191,21 @@ namespace Wander.Server.Controllers
         {
             var userid = await _queryService.ValidateSession(sessionToken);
 
-            return Ok(userid == sessionToken.UserID ? userid : -1);
+            return Ok(userid.Any() ? userid[0] : -1);
+        }
+
+        //******************************************************************************
+        // GET: api/deleteSession
+        // Deletes session token
+        // Returns -1 on failure
+        // Returns 0 otherwise
+        [HttpGet("deleteSession")]
+        public async Task<ActionResult<int>> DeleteSession(SessionToken sessionToken)
+        {
+            int rowsAffected = await _queryService.RunNonSelectQueryAsync(
+                $"DELETE FROM SessionTokens WHERE sessiontoken = {sessionToken.Token});");
+
+            return Ok(rowsAffected > 0 ? 0 : -1);
         }
     }
 }

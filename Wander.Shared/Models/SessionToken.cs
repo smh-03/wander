@@ -8,23 +8,20 @@ using System.Threading.Tasks;
 
 namespace Wander.Shared.Models
 {
+    [Table("sessiontokens")]
+    /**************************
+     * pulls from Users table
+     * stores id as int _id and 
+     * username as string name
+     * password as string password
+     * passwordsalt as string salt
+     *************************/
     public class SessionToken
     {
-        [Table("sessiontokens")]
-        /**************************
-         * pulls from Users table
-         * stores id as int _id and 
-         * username as string name
-         * password as string password
-         * passwordsalt as string salt
-         *************************/
-        public class User
-        {
-            [Key]
-            public int UserID { get; set; }
+        [Key]
+        public int UserID { get; set; }
 
-            [Required]
-            public string SessionToken { get; set; }
-        }
+        [Required]
+        public string Token { get; set; }
     }
 }
