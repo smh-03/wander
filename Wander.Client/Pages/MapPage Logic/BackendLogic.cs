@@ -42,6 +42,9 @@ namespace Wander.Client.Pages
                     }
 
                     await GetUserLocation();
+
+                    if (_userLatitude != null)
+                        await _module.InvokeVoidAsync("loadMapLocation", _userLatitude, _userLongitude);
                 }
 
                 await LoadUserTrails();
