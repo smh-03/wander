@@ -87,14 +87,24 @@
 
             }
             <Modal @bind-Visible="helpVisible" Title="Website Navigation Help" Footer="null">
-                <p>Welcome to Wander!</p>
+                <p>Welcome to Wander! Need help with how to use this site? Here's a guide on our features and how to use them:</p>
                 <ul>
-                    <li> Use the map to explore trails. Zoom and pan freely.</li>
-                    <li> Use the sidebar to search trails by name, length, or elevation.</li>
+                    <li> Use the map to explore trails. Zoom and pan freely, either with the mouse, or using WASD key controls.</li>
+                    <li> Search Trails sidebar: Use the sidebar to search trails by name, length, and elevation. You can even use the bar to adjust the range of your search relative to where you are.</li>
+                    <li> Trail Loading sidebar: Press the button to toggle if Dynamic loading is on or off, so you can see the trails. Use the bar to determine the zoom threshold of seeing the trails.</li>
+                    <li> Plotting sidebar: NULL ERROR: "Not fully implemented."</li>
                     <li> Click on a trail from search results to zoom to it.</li>
-                    <li> If logged in, you can save, edit, or delete your trails.</li>
-                    <li> Use the login button in the header to sign in or register.</li>
-                    <li> Adjust dynamic trail loading settings in the sidebar.</li>
+                    <li> If you're logged in, you can save, edit, or delete your trails as you wish.</li>
+                    <li> Use the login button in the header to sign in or register. It's free and (mostly) painless.</li>
+                    <li> You can use the toolbar near the left of the map to edit or create trails. From top to bottom:
+                        <li> Draw a marker onto the map.</li>
+                        <li> Draw a line onto the map.</li>
+                        <li> Edit the layers of the line on the map.</li>
+                        <li> Drag the lines of the map.</li>
+                        <li> Erase all the lines and markers on the map. You can also press the key 'e' to do this too.</li>
+                        <li> Add existing trails to the plot. You can also press the key 'a' to do this too.</li>
+                        <li> Erase certain trails. You can also press the key 'd' to do this too.</li>
+                    </li>
                 </ul>
             </Modal>
             @code 
