@@ -154,7 +154,6 @@ namespace Wander.Client.Pages
                     {
                         var newTrailSegment = new TrailSegment
                         {
-                            Terrain = "",
                             SegmentPath = alltrails[i]
                         };
 
@@ -254,12 +253,18 @@ namespace Wander.Client.Pages
                 return;
             }
 
-            saveTrailButtonText = "Saving...";
-            StateHasChanged();
-
             // Check for unique trail name
             var existingTrails = await trailsegmentservice.GetTrailsAsync(currentUser.UserID);
-            if (existingTrails.Any(t => t.TrailName.Equals(trailName, StringComparison.OrdinalIgnoreCase)))
+            if (existingTrails.Count() > 50)
+            {
+                saveTrailButtonText = "Max of 50 saved trails per account";
+                StateHasChanged();
+                await Task.Delay(2000);
+                saveTrailButtonText = "Save Current Plot";
+                StateHasChanged();
+                return;
+            }
+            else if (existingTrails.Any(t => t.TrailName.Equals(trailName, StringComparison.OrdinalIgnoreCase)) )
             {
                 saveTrailButtonText = "Name Already Exists";
                 StateHasChanged();
@@ -268,6 +273,9 @@ namespace Wander.Client.Pages
                 StateHasChanged();
                 return;
             }
+            
+            saveTrailButtonText = "Saving...";
+            StateHasChanged();
 
             List<string> alltrails = await _module.InvokeAsync<List<string>>("GetPlotTrails");
             string head = "";
@@ -308,7 +316,6 @@ namespace Wander.Client.Pages
                     {
                         var newTrailSegment = new TrailSegment
                         {
-                            Terrain = "",
                             SegmentPath = alltrails[i]
                         };
 
@@ -332,6 +339,7 @@ namespace Wander.Client.Pages
                 await LoadMapLocation();
             }
         }
+
 		private async Task LoadUserTrails()
 		{
 			showTrails = !showTrails;
@@ -380,7 +388,6 @@ namespace Wander.Client.Pages
             }
 
         }
-
 
         private async Task ZoomToTrail(Trail trail)
         {

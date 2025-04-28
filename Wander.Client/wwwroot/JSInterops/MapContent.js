@@ -36,14 +36,9 @@ function generateTrailPopup(feature) {
 
     //console.log(feature.properties); 
 
-    let terrain = feature.properties.terrain;
     let distance = feature.properties.distance;
 
     let popupContent = "";
-
-    if (terrain) {
-        popupContent += `<b>Path Type:</b> ${terrain}<br>`;
-    }
 
     if (distance !== undefined) {
         popupContent += `<b>Path Distance:</b> ${distance.toFixed(2)} km<br> `;
@@ -51,7 +46,6 @@ function generateTrailPopup(feature) {
 
     return popupContent || null; // Return null if no data to show
 }
-
 
 //******************************************************************
 // Invokes UploadDataBounded() in blazor c# code
