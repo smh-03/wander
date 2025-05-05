@@ -48,7 +48,7 @@ namespace Wander.Client.Pages
                     _search_name,
                     _search_min_len,
                     _search_max_len,
-                    _search_distance > 0 ? _search_distance : 9999999,
+                    _search_distance > 0 ? _search_distance : null,
                     _search_distance > 0 ? _userLatitude : null,
                     _search_distance > 0 ? _userLongitude : null);
                 Console.WriteLine("Search returned {0} results", _searchResults.Count);
