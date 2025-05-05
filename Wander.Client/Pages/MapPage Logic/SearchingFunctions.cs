@@ -44,6 +44,7 @@ namespace Wander.Client.Pages
             try
             {
                 Console.WriteLine("Calling search {0} {1} {2} {3}", _search_name, _search_min_len, _search_max_len, _search_distance);
+                _searchResults.Clear();
                 _searchResults = await wayservice.SearchTrailsAsync(
                     _search_name,
                     _search_min_len,

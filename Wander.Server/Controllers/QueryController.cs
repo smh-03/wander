@@ -257,38 +257,53 @@ public class QueryController
         }
     }
 
-    public async Task<List<Trail>> SearchTrailsAsync(string? name, double? minLen, double? maxLen, double? distanceKm, double? lat, double? lng)
+    public async Task<List<Trail>> SearchTrailsAsync(
+        string? name,
+        double? minLen,
+        double? maxLen,
+        double? distanceKm,
+        double? lat,
+        double? lng)
     {
         name ??= "";
         minLen ??= 0;
         maxLen ??= 9999999;
-
-        var sql = $@"
+        var likeName = $"%{name}%";
+        if (distanceKm.HasValue && lat.HasValue && lng.HasValue)
+        {
+            var distanceMeters = distanceKm.Value * 1000;
+            return await _context.Trails.FromSqlInterpolated($@"
         SELECT 
             trailid, 
             trailname,  
             traillength, 
-            ST_AsGeoJSON(ST_Transform(trailhead, 4326)) AS trailhead
+            ST_AsGeoJSON(trailhead) AS trailhead
         FROM trails
         WHERE trailid < 228716
-          AND trailname ILIKE {'%' + name + '%'}
+          AND trailname ILIKE {likeName}
           AND traillength >= {minLen}
-          AND traillength <= {maxLen}";
-
-        if (distanceKm.HasValue && lat.HasValue && lng.HasValue)
-        {
-            // Convert distance to meters
-            var distanceMeters = distanceKm.Value * 1000;
-
-            sql += $@"
+          AND traillength <= {maxLen}
           AND ST_DWithin(
-              trailhead,
-              ST_Transform(ST_SetSRID(ST_MakePoint({lng.Value}, {lat.Value}), 4326), 3857),
+              geography(trailhead),
+              geography(ST_SetSRID(ST_MakePoint({lng.Value}, {lat.Value}), 4326)),
               {distanceMeters}
-          )";
+          )").ToListAsync();
         }
-
-        return await _context.Trails.FromSqlRaw(sql).ToListAsync();
+        else
+        {
+            return await _context.Trails.FromSqlInterpolated($@"
+            SELECT 
+                trailid, 
+                trailname,  
+                traillength, 
+                ST_AsGeoJSON(trailhead) AS trailhead
+            FROM trails
+            WHERE trailid < 228716
+              AND trailname ILIKE {likeName}
+              AND traillength >= {minLen}
+              AND traillength <= {maxLen}").ToListAsync();
+        }
     }
+
 
 }
