@@ -126,7 +126,7 @@ namespace Wander.Client.Pages
             passwordStrengthMessage = "Missing:\n";
 
             if ((score / 10000) % 10 == 0)
-                passwordStrengthMessage += "- At least 8 characters\n";
+                passwordStrengthMessage += "- At least 8\n  characters\n";
             if ((score / 1000) % 10 == 0)
                 passwordStrengthMessage += "- An uppercase letter\n";
             if ((score / 100) % 10 == 0)
