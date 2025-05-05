@@ -163,14 +163,18 @@ namespace Wander.Server.Controllers
 
         [HttpGet("search")]
         public async Task<ActionResult<IEnumerable<Trail>>> SearchTrails(
-        [FromQuery] string? name,
-        [FromQuery] double? minLen,
-        [FromQuery] double? maxLen)
+            [FromQuery] string? name,
+            [FromQuery] double? minLen,
+            [FromQuery] double? maxLen,
+            [FromQuery] double? distance,
+            [FromQuery] double? lat,
+            [FromQuery] double? lng)
         {
-            var results = await _queryService.SearchTrailsAsync(name ?? "", minLen, maxLen);
+            var results = await _queryService.SearchTrailsAsync(name ?? "", minLen, maxLen, distance, lat, lng);
             Console.WriteLine("Got {0} trails from search", results.Count);
             return Ok(results);
         }
+
 
         [HttpPost("edit")]
         public async Task<ActionResult> EditTrail([FromQuery] int trailid, [FromBody] TrailRequest request)

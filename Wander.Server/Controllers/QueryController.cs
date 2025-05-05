@@ -257,23 +257,38 @@ public class QueryController
         }
     }
 
-    public async Task<List<Trail>> SearchTrailsAsync(string? name, double? minLen, double? maxLen)
+    public async Task<List<Trail>> SearchTrailsAsync(string? name, double? minLen, double? maxLen, double? distanceKm, double? lat, double? lng)
     {
         name ??= "";
         minLen ??= 0;
-        maxLen ??= double.MaxValue;
+        maxLen ??= 9999999;
 
-        return await _context.Trails.FromSqlInterpolated($@"
+        var sql = $@"
         SELECT 
             trailid, 
-            trailname, 
+            trailname,  
             traillength, 
             ST_AsGeoJSON(ST_Transform(trailhead, 4326)) AS trailhead
         FROM trails
         WHERE trailid < 228716
           AND trailname ILIKE {'%' + name + '%'}
           AND traillength >= {minLen}
-          AND traillength <= {maxLen}
-        ").ToListAsync();
+          AND traillength <= {maxLen}";
+
+        if (distanceKm.HasValue && lat.HasValue && lng.HasValue)
+        {
+            // Convert distance to meters
+            var distanceMeters = distanceKm.Value * 1000;
+
+            sql += $@"
+          AND ST_DWithin(
+              trailhead,
+              ST_Transform(ST_SetSRID(ST_MakePoint({lng.Value}, {lat.Value}), 4326), 3857),
+              {distanceMeters}
+          )";
+        }
+
+        return await _context.Trails.FromSqlRaw(sql).ToListAsync();
     }
+
 }

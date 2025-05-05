@@ -21,37 +21,54 @@
                         <span>Trail Loading</span>
                     </span>;
             }
-            <SubMenu Key="SearchTrails" Title="Search Trails">
-                <div class="trail-search">
-                    <Input @bind-Value="_search_name" Placeholder="Trail name" />
-                    <AntDesign.InputNumber @bind-Value="_search_min_len" Placeholder="Min length (km)" />
-                    <AntDesign.InputNumber @bind-Value="_search_max_len" Placeholder="Max length (km)" />
-                    <AntDesign.InputNumber @bind-Value="_search_elevation" Placeholder="Max elevation gain (m)" />
-                    <Slider 
-                    TValue="double" 
-                    DefaultValue="400" 
-                    TooltipPlacement="Placement.Top" 
-                    OnAfterChange="SetZoomThreshold" 
-                    @bind-Value="_search_distance"  
-                    Min="5" Max="500"
-                    >Distance</Slider>
+            <div class="trail-search-container">
+                <h2 style="color: white;">Search Trails</h2>
+
+                <Input @bind-Value="_search_name" 
+                       Placeholder="Trail name" 
+                       class="search-main" />
+
+                <AntDesign.InputNumber @bind-Value="_search_min_len" 
+                                       Placeholder="Min length (km)" 
+                                       class="search-filter" />
+
+                <AntDesign.InputNumber @bind-Value="_search_max_len" 
+                                       Placeholder="Max length (km)" 
+                                       class="search-filter" />
+
+                <AntDesign.InputNumber @bind-Value="_search_elevation" 
+                                       Placeholder="Max elevation gain (m)" 
+                                       class="search-filter" />
+
+                @if (_userLongitude != null && _userLatitude != null)
+                {
+                    <label class="slider-label">Distance from current location</label>
+                    <Slider TValue="double"
+                            DefaultValue="400"
+                            TooltipPlacement="Placement.Top"
+                            OnAfterChange="SetZoomThreshold"
+                            @bind-Value="_search_distance"
+                            Min="0" Max="500"
+                            class="search-slider" />
+                }
+
+                <div class="search-buttons">
                     <Button Ghost @onclick="SearchAsync">Search</Button>
                     <Button Ghost @onclick="PrintUserLocation">TEST</Button>
                 </div>
+            </div>
 
-                    @if (_searchResults.Any())
+            @if (_searchResults.Any())
+            {
+                <div style="max-height: 300px; overflow-y: auto;">
+                    @foreach (var trail in _searchResults)
                     {
-                        <div style="max-height: 300px; overflow-y: auto;">
-
-                            @foreach (var trail in _searchResults)
-                            {
-                                <Button Ghost @onclick="() => ZoomToTrail(trail)">
-                                    @trail.TrailName (@trail.TrailLength km)
-                                </Button>
-                            }
-                        </div>
+                        <Button Ghost @onclick="() => ZoomToTrail(trail)">
+                            @trail.TrailName (@trail.TrailLength km)
+                        </Button>
                     }
-            </SubMenu>
+                </div>
+            }
 
             <SubMenu Key="LoadOptions" TitleTemplate=LoadMenu>
                 <Slider 
