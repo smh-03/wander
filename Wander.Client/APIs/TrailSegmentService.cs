@@ -53,6 +53,14 @@ namespace Wander.Client.APIs
         }
 
         //*******************************************************************
+        // Returns trails in plot id
+        public async Task<List<TrailSegment>> GetPlotTrailsAsync(int plotId)
+        {
+            return await _httpClient.GetFromJsonAsync<List<TrailSegment>>(
+                $"api/trailsegment/customPlot?plotId={plotId}");
+        }
+
+        //*******************************************************************
         // Fetches a specific way by ID from the API.
         public async Task<TrailSegment> GetWayAsync(int id)
         {
@@ -71,6 +79,48 @@ namespace Wander.Client.APIs
             };
 
             await _httpClient.PostAsJsonAsync("api/trailsegment", request);
+        }
+
+        public async Task<List<TrailDto>> GetTrailsAsync(int userid)
+        {
+            return await _httpClient.GetFromJsonAsync<List<TrailDto>>($"api/trailsegment/user?userid={userid}");
+        }
+
+        public async Task<string> GetTrailName(int userid, int trailid)
+        {
+            return await _httpClient.GetFromJsonAsync<string>($"api/trail/name?userid={userid}&trailid={trailid}");
+        }
+
+        public async Task RenameTrail(int trailid, string name)
+        {
+            await _httpClient.PostAsJsonAsync($"api/trail/rename?trailid={trailid}&name={name}", new { });
+        }
+
+        public async Task DeleteTrail(int trailid, int userid)
+        {
+            await _httpClient.PostAsJsonAsync($"api/trail/delete?trailid={trailid}&userid={userid}", new { });
+        }
+
+        public async Task<Trail> GetTrail(int trailid)
+        {
+            return await _httpClient.GetFromJsonAsync<Trail>($"api/trail/{trailid}");
+        }
+
+        public async Task EditTrail(int trailid, Trail _trail, List<TrailSegment> _segs)
+        {
+            TrailRequest request = new TrailRequest
+            {
+                trail = _trail,
+                way = _segs,
+            };
+
+            await _httpClient.PostAsJsonAsync($"api/trailsegment/edit?trailid={trailid}", request);
+        }
+
+        public async Task<List<Trail>> SearchTrailsAsync(string? name, double? min, double? max)
+        {
+            var url = $"api/trailsegment/search?name={Uri.EscapeDataString(name ?? "")}&minLen={min}&maxLen={max}";
+            return await _httpClient.GetFromJsonAsync<List<Trail>>(url) ?? new();
         }
     }
 }

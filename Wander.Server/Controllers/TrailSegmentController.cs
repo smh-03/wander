@@ -62,6 +62,15 @@ namespace Wander.Server.Controllers
         }
 
         //******************************************************************************
+        [HttpGet("customPlot")]
+        public async Task<ActionResult<IEnumerable<TrailSegment>>> GetPlotTrails(int plotId)
+        {
+            var ways = await _queryService.GetPlotSegmentsAsync(plotId);
+
+            return Ok(ways);
+        }
+
+        //******************************************************************************
         // GET: api/Ways/5
         // Retrieves a specific way by its ID. Returns 404 if the way is not found.
         [HttpGet("{id}")]
@@ -142,6 +151,33 @@ namespace Wander.Server.Controllers
             await _queryService.PostNewPlot(request);
 
             return CreatedAtAction("GetWay", new { id = request.way[0].SegmentID }, request.way);
+        }
+
+        [HttpGet("user")]
+        public async Task<IActionResult> GetUserTrails([FromQuery] int userid)
+        {
+            var trails = await _queryService.GetUserTrails(userid);
+
+            return Ok(trails);
+        }
+
+        [HttpGet("search")]
+        public async Task<ActionResult<IEnumerable<Trail>>> SearchTrails(
+        [FromQuery] string? name,
+        [FromQuery] double? minLen,
+        [FromQuery] double? maxLen)
+        {
+            var results = await _queryService.SearchTrailsAsync(name ?? "", minLen, maxLen);
+            Console.WriteLine("Got {0} trails from search", results.Count);
+            return Ok(results);
+        }
+
+        [HttpPost("edit")]
+        public async Task<ActionResult> EditTrail([FromQuery] int trailid, [FromBody] TrailRequest request)
+        {
+            await _queryService.EditTrail(trailid, request);
+
+            return CreatedAtAction("EditTrail", new { id = request.way[0].SegmentID });
         }
     }
 }

@@ -1,0 +1,4 @@
+--Clear all user data from the trail tables
+DELETE FROM Trails WHERE TrailID > 228715;
+DELETE FROM TrailSegments WHERE TrailID > 228715;
+DELETE FROM UserTrails;

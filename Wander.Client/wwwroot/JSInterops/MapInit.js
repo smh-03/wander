@@ -27,21 +27,34 @@ function mapAndLayerIntializations() {
     mapVars.plottingLayer = L.layerGroup();
 
     const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19
+        maxZoom: 19,
+        noWrap: true
     });
 
     const openTopoMap = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19
+        maxZoom: 19,
+        noWrap: true,
+        reuseTiles: true,
+        keepBuffer: 2,
     });
 
     var satelliteMap = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
+        noWrap: true
     });
+
+    const bounds = L.latLngBounds(
+        L.latLng(-85, -180),
+        L.latLng(85, 180)
+    );
 
     // Initialize map with layers
     mapVars.map = L.map('map', {
         center: [42.9446, -122.1090],
         zoom: 12,
+        minZoom: 3,
+        maxBounds: bounds,
+        maxBoundsViscosity: 1.0,
         layers: [osm, mapVars.geojsonGroup, mapVars.geojsonGroupBuffer, mapVars.markerGroup, mapVars.plottingLayer],
         pmIgnore: false
     });
@@ -102,9 +115,19 @@ function mapControlIntializations() {
     //Set up the custom search bar
     setupSearchControl();
 
-    // Initialize almostOver
+    //Load the trails around the starting location
+    //mapVars.map.dotNetHelper.invokeMethodAsync('AddInitialTrails');
+
+    //  Initialize almostOver
     mapVars.map.almostOver = new L.Handler.AlmostOver(mapVars.map);
     mapVars.map.almostOver.enable();
+
+    //Random string for the Arbitrary Query for initialization
+    var stringChars = "8ogbupip98y20©";
+
+    var finalString = new String(stringChars);
+
+    //userservice.ArbitraryTask(finalString);
 }
 
 //******************************************************************
@@ -144,24 +167,6 @@ function mapEventIntializations(dotNetHelper) {
 
     // Sets window events
     // Document events can be set here, but won't run on page changebacks
-    window.panToLocation = (lat, lon) => {
-        if (mapVars.map) {
-            const currentCenter = mapVars.map.getCenter();
-
-            const distance = getDistance(currentCenter.lat, currentCenter.lng, lat, lon);
-
-            if (distance < 50) {
-                // Very close: Pan slowly
-                mapVars.map.flyTo([lat, lon], 13, { duration: 2.5 });
-            } else if (distance < 200) {
-                // Medium distance: Pan quicker
-                mapVars.map.flyTo([lat, lon], 13, { duration: 1.5 });
-            } else {
-                // Far distance: Snap immediately
-                mapVars.map.setView([lat, lon], 13);
-            }
-        }
-    };
 }
 
 // Adds a function to window so it can be accessed globally.
@@ -175,6 +180,25 @@ window.addMoveEndHandler = function (helper) {
 window.addEventListener('DOMContentLoaded', () => {
     intialMapLoad();
 });
+
+export function panToLocation(lat, lon) {
+    if (mapVars.map) {
+        const currentCenter = mapVars.map.getCenter();
+
+        const distance = getDistance(currentCenter.lat, currentCenter.lng, lat, lon);
+
+        if (distance < 50) {
+            // Very close: Pan slowly
+            mapVars.map.flyTo([lat, lon], 13, { duration: 2.5 });
+        } else if (distance < 200) {
+            // Medium distance: Pan quicker
+            mapVars.map.flyTo([lat, lon], 13, { duration: 1.5 });
+        } else {
+            // Far distance: Snap immediately
+            mapVars.map.setView([lat, lon], 13);
+        }
+    }
+};
 
 //******************************************************************
 // Any functions involing the dotnet helper are set here
@@ -213,6 +237,7 @@ function initializePlotting() {
         toggle: false,
         onClick: eraseAllDrawings,
     });
+
     function eraseAllDrawings() {
         mapVars.plottingLayer.clearLayers();
     }
@@ -257,11 +282,27 @@ function initializePlotting() {
         color: 'red'
     });
 
-    //Runs when you finish plotting a line
+    // Runs when you finish plotting a line
     mapVars.map.on('pm:create', function (e) {
-        // Check if the created shape is a line
         if (e.shape === 'Line' || e.shape === 'Polyline') {
             const newLine = e.layer;
+
+            // add geojson feature so splitting is possible
+            const coordinates = newLine.getLatLngs().map(latlng => [latlng.lng, latlng.lat]);
+            newLine.feature = {
+                type: "Feature",
+                geometry: {
+                    type: "LineString",
+                    coordinates: coordinates
+                },
+                properties: {}
+            };
+
+            // prevent nested coords
+            if (!(coordinates.length > 0 && Array.isArray(coordinates[0]) && coordinates[0].length > 0 && !isNaN(coordinates[0][0]))) {
+                const flatCoordinates = coordinates[0].map(latlng => [latlng.lng, latlng.lat]);
+                newLine.feature.geometry.coordinates = flatCoordinates;
+            }
 
             newLine.on('click', function (event) {
                 splitTrail(newLine, event.latlng);
@@ -272,19 +313,52 @@ function initializePlotting() {
 
     // Keyboard shortcuts actual key events
     document.addEventListener("keydown", function (event) {
+        if (isTypingInInput()) return;
+
         switch (event.key.toLowerCase()) {
             case "e": // Erase all
                 eraseAllDrawings();
                 break;
-            case "a": // Add existing trails
+            case "r": // Add existing trails
                 toggleAddExistingTrails();
                 break;
-            case "s": // Toggle splitting
+            case "t": // Toggle splitting   
                 toggleSplitting();
                 break;
-            case "d": // Toggle erasing
+            case "y": // Toggle erasing
                 toggleErasing();
                 break;
         }
     });
+
+    // pan distance in pixels
+    const panAmount = 200;
+
+    //  WASD map movement
+    document.addEventListener('keydown', function (e) {
+        if (isTypingInInput()) return;
+
+        switch (e.key.toLowerCase()) {
+            case 'w':
+                mapVars.map.panBy([0, -panAmount]);
+                break;
+            case 'a':
+                mapVars.map.panBy([-panAmount, 0]);
+                break;
+            case 's':
+                mapVars.map.panBy([0, panAmount]);
+                break;
+            case 'd':
+                mapVars.map.panBy([panAmount, 0]);
+                break;
+        }
+    });
+
+    function isTypingInInput() {
+        const activeElement = document.activeElement;
+        return activeElement.tagName === "INPUT" || activeElement.tagName === "TEXTAREA";
+    }
+}
+export function clearCanvas() {
+    mapVars.plottingLayer.clearLayers();
 }

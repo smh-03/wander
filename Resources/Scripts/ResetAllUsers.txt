@@ -1,0 +1,3 @@
+--Reset all users data
+DELETE FROM Users;
+--Yes it is literally just this
