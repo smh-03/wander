@@ -33,12 +33,16 @@ namespace Wander.Client.Pages
                     _result = await _module.InvokeAsync<string>("initialMapLoad", dotNetHelper);
                     await JSRuntime.InvokeVoidAsync("addMoveEndHandler", _objRef);
 
-                    var storedUser = await localStorage.GetItemAsync<User>("storedUser");
-                    if (storedUser != null)
+                    var storedSession = await localStorage.GetItemAsync<SessionToken>("storedSession");
+                    
+                    if (storedSession != null)
                     {
-                        currentUser = storedUser;
-                        loggedIn = true;
-                        StateHasChanged();
+                        currentSession = storedSession;
+                        if(await ValidateSession())
+                        {
+                            currentUser = await userservice.GrabUserWithToken(currentSession);
+                            loggedIn = true;
+                        }
                     }
                 }
 
@@ -196,7 +200,7 @@ namespace Wander.Client.Pages
 
             if (!stayLoggedIn)
             {
-                await sessionTokenService.DeleteSession(session);
+                await sessionTokenService.DeleteSession(currentSession);
             }
         }
 

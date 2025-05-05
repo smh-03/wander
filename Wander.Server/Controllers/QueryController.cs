@@ -36,6 +36,13 @@ public class QueryController
             $"SELECT * FROM Users AS u WHERE u.Username = {name}").ToListAsync();
     }
 
+    // Executes SELECT queries and returns a list of results
+    public async Task<List<User>> RunSelectUserByIDAsync(int userid)
+    {
+        return await _context.Users.FromSqlInterpolated(
+            $"SELECT * FROM Users AS u WHERE u.UserID = {userid}").ToListAsync();
+    }
+
     // Executes a SELECT query to get the UserPoint
     public async Task<List<UserPoint>> GetUserPointAsync()
     {
@@ -273,10 +280,9 @@ public class QueryController
     public async Task<List<SessionToken>> ValidateSession(SessionToken sessiontoken)
     {
         return await _context.SessionTokens.FromSqlInterpolated($@"
-        SELECT 
-            userid
+        SELECT * 
         FROM sessiontokens
-        WHERE sessiontoken = {sessiontoken.Token}
+        WHERE token = {sessiontoken.Token}
           AND userid = {sessiontoken.UserID}
         ").ToListAsync();
     }
@@ -284,10 +290,9 @@ public class QueryController
     public async Task<List<SessionToken>> CheckTokenUnique(string token)
     {
         return await _context.SessionTokens.FromSqlInterpolated($@"
-        SELECT 
-            sessiontoken
+        SELECT * 
         FROM sessiontokens
-        WHERE sessiontoken = {token}
+        WHERE token = {token}
         ").ToListAsync();
     }
 }

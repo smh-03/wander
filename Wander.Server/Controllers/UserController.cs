@@ -107,6 +107,27 @@ namespace Wander.Server.Controllers
             }
             return -2;
         }
+
+        [HttpGet("grabUserWithToken")]
+        public async Task<ActionResult<User>> grabUserWithToken(SessionToken sessionToken)
+        {
+            var userByID = await _queryService.RunSelectUserByIDAsync(sessionToken.UserID);
+
+            if (!userByID.Any())
+            {
+                User user = new User();
+                user.UserID = -2;
+
+                return Ok(user);
+            }
+
+            // Sanitize before passing
+            User userReturn = userByID[0];
+            userReturn.Password = "";
+            userReturn.Salt = "";
+
+            return Ok(userReturn);
+        }
     }
 
     [Route("api/[controller]")]
@@ -159,7 +180,7 @@ namespace Wander.Server.Controllers
             while (uniquetoken.Any());
 
             int rowsAffected = await _queryService.RunNonSelectQueryAsync(
-                $"INSERT INTO SessionTokens (userid, sessiontoken) VALUES ({user}, {token});");
+                $"INSERT INTO SessionTokens (userid, token) VALUES ({user}, {token});");
 
             if (rowsAffected == 0)
                 return Ok("");

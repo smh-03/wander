@@ -11,10 +11,22 @@ namespace Wander.Client.Pages
 {
     public partial class MapPage
     {
-        private SessionToken session = new SessionToken();
+        private SessionToken currentSession = new SessionToken();
         private User currentUser = new User();
         [Required] string confirmPassword = "";
         bool loggedIn = false;
+        // Below parameter always calls StateHasChanged when loggedIn is changed
+        [Parameter]
+        public bool LoggedIn
+        {
+            get => loggedIn;
+            set
+            {
+                loggedIn = value;
+                StateHasChanged();
+            }
+        }
+
 
         private bool stayLoggedIn = true;
         private bool registering = false;
@@ -35,10 +47,7 @@ namespace Wander.Client.Pages
                 logInForm?.SetValidationMessages("Password", ["Incorrect Password."]);
             else
             {
-                loggedIn = true;
-
-                if (stayLoggedIn)
-                    await localStorage.SetItemAsync("storedUser", currentUser);
+                StartNewSession();
             }
         }
 
@@ -49,6 +58,8 @@ namespace Wander.Client.Pages
         {
         }
 
+        //******************************************************************
+        // Triggers when the register form is completed
         private async void OnFinishRegister()
         {
             if(confirmPassword != currentUser.Password)
@@ -72,7 +83,7 @@ namespace Wander.Client.Pages
                 registerForm?.SetValidationMessages("Password", ["Error creating account."]);
             else
             {
-                LogIn();
+                StartNewSession();
             }
         }
 
@@ -112,6 +123,9 @@ namespace Wander.Client.Pages
             CheckPasswordStrength(currentUser.Password);
         }
 
+        //******************************************************************
+        // Messages for what the password needs
+        // Each digit cooresponds to a different message
         private void MissingMessage(int score)
         {
             passwordStrengthMessage = "Missing:\n";
@@ -128,19 +142,38 @@ namespace Wander.Client.Pages
                 passwordStrengthMessage += "- A special character\n";
         }
 
-        private async void LogIn()
+        //******************************************************************
+        // Creates a new session
+        // Triggers after register or login, not startup
+        private async void StartNewSession()
         {
+            currentSession.Token = await sessionTokenService.CreateSession(currentUser.UserID);
+            currentUser.Password = "";
+            loggedIn = true;
 
+            if (stayLoggedIn)
+                await localStorage.SetItemAsync("currentSession", currentSession);
         }
 
+        //******************************************************************
+        // Session log out
         private async void LogOut()
         {
             await localStorage.SetItemAsync<SessionToken>("storedSession", null!);
+            currentSession.UserID = -1;
+            currentSession.Token = "";
+            currentUser.UserID = -1;
+            currentUser.Username = "";
+
+            loggedIn = false;
         }
 
+        //******************************************************************
+        // Validates that the SessionToken is valid
+        // Call before writing
         private async Task<bool> ValidateSession()
         {
-            bool valid = await sessionTokenService.ValidateSession(session);
+            bool valid = await sessionTokenService.ValidateSession(currentSession);
 
             if (!valid)
                 LogOut();
