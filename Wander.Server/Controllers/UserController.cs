@@ -109,16 +109,16 @@ namespace Wander.Server.Controllers
         }
 
         [HttpGet("grabUserWithToken")]
-        public async Task<ActionResult<User>> grabUserWithToken(SessionToken sessionToken)
+        public async Task<ActionResult<User>> grabUserWithToken(int user, string token)
         {
-            var userByID = await _queryService.RunSelectUserByIDAsync(sessionToken.UserID);
+            var userByID = await _queryService.RunSelectUserByIDAsync(user);
 
             if (!userByID.Any())
             {
-                User user = new User();
-                user.UserID = -2;
+                User failUser = new User();
+                failUser.UserID = -2;
 
-                return Ok(user);
+                return Ok(failUser);
             }
 
             // Sanitize before passing
@@ -127,93 +127,6 @@ namespace Wander.Server.Controllers
             userReturn.Salt = "";
 
             return Ok(userReturn);
-        }
-    }
-
-    [Route("api/[controller]")]
-    [ApiController]
-    public class SessionTokenController : ControllerBase
-    {
-        private readonly ApplicationDbContext _context;
-        private readonly QueryController _queryService;
-        Random rand = new Random();
-
-        //******************************************************************************
-        public SessionTokenController(ApplicationDbContext context)
-        {
-            _context = context;
-            _queryService = new QueryController(context);
-        }
-
-        //******************************************************************************
-        // GET: api/createSession
-        // Attempts to create a session token
-        // Returns "" on failure
-        // Returns session token otherwise
-        [HttpGet("createSession")]
-        public async Task<ActionResult<string>> CreateSession(int user)
-        {
-            string token;
-            List<SessionToken> uniquetoken;
-            do
-            {
-                // Generate a token of random size
-                int stringlen = rand.Next(20, 26);
-                int randValue;
-                token = "";
-                char letter;
-                for (int i = 0; i < stringlen; i++)
-                {
-
-                    // Generating a random number. 
-                    randValue = rand.Next(0, 26);
-
-                    // Generating random character by converting 
-                    // the random number into character. 
-                    letter = Convert.ToChar(randValue + 65);
-
-                    // Appending the letter to string. 
-                    token = token + letter;
-                }
-                uniquetoken = await _queryService.CheckTokenUnique(token);
-            }
-            while (uniquetoken.Any());
-
-            int rowsAffected = await _queryService.RunNonSelectQueryAsync(
-                $"INSERT INTO SessionTokens (userid, token) VALUES ({user}, {token});");
-
-            if (rowsAffected == 0)
-                return Ok("");
-
-
-            return Ok(token);
-        }
-
-        //******************************************************************************
-        // GET: api/validateSession
-        // Validates session token
-        // Returns -1 on failure
-        // Returns the id otherwise
-        [HttpGet("validateSession")]
-        public async Task<ActionResult<bool>> ValidateSession(SessionToken sessionToken)
-        {
-            var userid = await _queryService.ValidateSession(sessionToken);
-
-            return Ok(userid.Any() ? true : false);
-        }
-
-        //******************************************************************************
-        // GET: api/deleteSession
-        // Deletes session token
-        // Returns -1 on failure
-        // Returns 0 otherwise
-        [HttpGet("deleteSession")]
-        public async Task<ActionResult<int>> DeleteSession(SessionToken sessionToken)
-        {
-            int rowsAffected = await _queryService.RunNonSelectQueryAsync(
-                $"DELETE FROM SessionTokens WHERE sessiontoken = {sessionToken.Token});");
-
-            return Ok(rowsAffected > 0 ? 0 : -1);
         }
     }
 }

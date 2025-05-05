@@ -13,6 +13,7 @@ using Microsoft.AspNetCore;
 using Newtonsoft.Json;
 using Microsoft.AspNetCore.Mvc;
 using System.Text;
+using static Azure.Core.HttpHeader;
 
 public class QueryController
 {
@@ -277,13 +278,13 @@ public class QueryController
         ").ToListAsync();
     }
 
-    public async Task<List<SessionToken>> ValidateSession(SessionToken sessiontoken)
+    public async Task<List<SessionToken>> ValidateSession(int user, string token)
     {
         return await _context.SessionTokens.FromSqlInterpolated($@"
         SELECT * 
         FROM sessiontokens
-        WHERE token = {sessiontoken.Token}
-          AND userid = {sessiontoken.UserID}
+        WHERE userid = {user}
+        AND token ILIKE {'%' + token + '%'}
         ").ToListAsync();
     }
 
@@ -292,7 +293,7 @@ public class QueryController
         return await _context.SessionTokens.FromSqlInterpolated($@"
         SELECT * 
         FROM sessiontokens
-        WHERE token = {token}
+        WHERE token ILIKE {'%' + token + '%'}
         ").ToListAsync();
     }
 }

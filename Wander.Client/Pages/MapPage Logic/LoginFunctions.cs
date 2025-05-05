@@ -15,17 +15,6 @@ namespace Wander.Client.Pages
         private User currentUser = new User();
         [Required] string confirmPassword = "";
         bool loggedIn = false;
-        // Below parameter always calls StateHasChanged when loggedIn is changed
-        [Parameter]
-        public bool LoggedIn
-        {
-            get => loggedIn;
-            set
-            {
-                loggedIn = value;
-                StateHasChanged();
-            }
-        }
 
 
         private bool stayLoggedIn = true;
@@ -47,6 +36,7 @@ namespace Wander.Client.Pages
                 logInForm?.SetValidationMessages("Password", ["Incorrect Password."]);
             else
             {
+                currentSession.UserID = currentUser.UserID;
                 StartNewSession();
             }
         }
@@ -83,7 +73,8 @@ namespace Wander.Client.Pages
                 registerForm?.SetValidationMessages("Password", ["Error creating account."]);
             else
             {
-                StartNewSession();
+                registering = false;
+                StateHasChanged();
             }
         }
 
@@ -151,8 +142,10 @@ namespace Wander.Client.Pages
             currentUser.Password = "";
             loggedIn = true;
 
+            StateHasChanged();
+
             if (stayLoggedIn)
-                await localStorage.SetItemAsync("currentSession", currentSession);
+                await localStorage.SetItemAsync("storedSession", currentSession);
         }
 
         //******************************************************************
@@ -160,12 +153,15 @@ namespace Wander.Client.Pages
         private async void LogOut()
         {
             await localStorage.SetItemAsync<SessionToken>("storedSession", null!);
+            await sessionTokenService.DeleteSession(currentSession);
             currentSession.UserID = -1;
             currentSession.Token = "";
             currentUser.UserID = -1;
             currentUser.Username = "";
 
             loggedIn = false;
+
+            StateHasChanged();
         }
 
         //******************************************************************

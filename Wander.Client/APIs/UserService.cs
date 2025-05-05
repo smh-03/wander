@@ -73,15 +73,16 @@ namespace Wander.Client.APIs
         // Returns false if not found
         public async Task<bool> ValidateSession(SessionToken sessionToken)
         {
-            return await _httpClient.GetFromJsonAsync<bool>("api/sessiontoken/validateSession?sessionToken=" + sessionToken);
+            Console.WriteLine("Service");
+            return await _httpClient.GetFromJsonAsync<bool>("api/sessiontoken/validateSession?user=" + sessionToken.UserID + "&token=" + sessionToken.Token);
         }
 
         //*******************************************************************
-        // Validates a session token
+        // Deletes a session token
         // Returns -1 if not found
         public async Task<int> DeleteSession(SessionToken sessionToken)
         {
-            return await _httpClient.GetFromJsonAsync<int>("api/sessiontoken/deleteSession?sessionToken=" + sessionToken);
+            return await _httpClient.GetFromJsonAsync<int>("api/sessiontoken/deleteSession?token=" + sessionToken.Token);
         }
     }
 }

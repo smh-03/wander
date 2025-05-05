@@ -33,15 +33,20 @@ namespace Wander.Client.Pages
                     _result = await _module.InvokeAsync<string>("initialMapLoad", dotNetHelper);
                     await JSRuntime.InvokeVoidAsync("addMoveEndHandler", _objRef);
 
+                    Console.WriteLine("Fetching user data...");
                     var storedSession = await localStorage.GetItemAsync<SessionToken>("storedSession");
-                    
+                    Console.WriteLine(storedSession);
                     if (storedSession != null)
                     {
+                        Console.WriteLine("Existing session found, validating...");
                         currentSession = storedSession;
                         if(await ValidateSession())
                         {
+                            Console.WriteLine("Session found!");
                             currentUser = await userservice.GrabUserWithToken(currentSession);
+                            Console.WriteLine("User ID: " + currentUser.UserID);
                             loggedIn = true;
+                            StateHasChanged();
                         }
                     }
                 }
