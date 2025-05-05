@@ -278,6 +278,13 @@ function initializePlotting() {
         mapVars.isEraseEnabled = !mapVars.isEraseEnabled;
     }
 
+    function cancelFunctions() {
+        mapVars.isEraseEnabled = false;
+        mapVars.isSplittingEnabled = false;
+        mapVars.isAddLinesToPlottingEnabled = false;
+        mapVars.map.pm.disableDraw();
+    }
+
     mapVars.map.pm.setPathOptions({
         color: 'red'
     });
@@ -315,7 +322,7 @@ function initializePlotting() {
     document.addEventListener("keydown", function (event) {
         if (isTypingInInput()) return;
 
-        switch (event.key.toLowerCase()) {
+        switch (event.key) {
             case "e": // Erase all
                 eraseAllDrawings();
                 break;
@@ -328,8 +335,8 @@ function initializePlotting() {
             case "y": // Toggle erasing
                 toggleErasing();
                 break;
-            case "Esc": //Toggle plotting cancel
-                mapVars.map.pm.disableDraw();
+            case "Escape": //Toggle plotting cancel
+                cancelFunctions();
                 break;
 
         }
