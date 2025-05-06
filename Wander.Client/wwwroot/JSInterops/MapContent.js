@@ -296,14 +296,13 @@ export function RemovePlottedTrail(layer) {
  * @param {L.LatLng} clickLatLng - The point where the split should occur
  * @param {number} gapSize - Size of the gap in meters (default: 5)
  */
-export function splitTrail(layer, clickLatLng, gapSize = 5) {
+export function splitTrail(layer, clickLatLng, gapSize = 40) {
     if (!mapVars.isSplittingEnabled) return;
     console.log("splitting started");
 
     // Get the feature from the layer
     let feature = layer.feature;
     let color = layer._color || layer.options.color;
-    let color2 = chroma(color).brighten(1).hex();
 
     // Check for geometry errors
     if (!feature || !feature.geometry || feature.geometry.type !== "LineString") {
@@ -366,7 +365,7 @@ export function splitTrail(layer, clickLatLng, gapSize = 5) {
             }
         };
 
-        const trailColor = index === 0 ? color : color2;
+        const trailColor = index === 0 ? color : color;
 
         // Create the GeoJSON layer group
         let geoJSONGroup = L.geoJSON(newFeature, {
