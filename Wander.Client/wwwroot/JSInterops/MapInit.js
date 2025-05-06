@@ -83,7 +83,7 @@ function mapControlIntializations() {
     if (!mapVars.map) return;
 
     // Add layer control
-    L.control.layers(mapVars.baseMaps, mapVars.overlayMaps, { position: 'bottomleft' }).addTo(mapVars.map);
+    let layerControl = new L.control.layers(mapVars.baseMaps, mapVars.overlayMaps, { position: 'bottomleft', collapsed: false }).addTo(mapVars.map);
 
     // Add zoom display control
     L.Control.zoomValue = L.Control.extend({
