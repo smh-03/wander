@@ -327,7 +327,20 @@ export function splitTrail(layer, clickLatLng, gapSize = 5) {
 
     // Create a gap at the nearest point
     const { segmentIndex, nearestPoint, distance } = closestSegmentInfo;
-    const segmentsWithGap = createGapAtPoint(coordinates, segmentIndex, nearestPoint, gapSize);
+
+    // For very short trails, make sure our gap size is proportional
+    let adjustedGapSize = gapSize;
+    if (coordinates.length === 2) {
+        // Calculate the total length of the line
+        const start = coordinates[0];
+        const end = coordinates[1];
+        const totalLength = calculateDistance(start, end);
+
+        // Ensure the gap doesn't exceed 20% of the total length
+        adjustedGapSize = Math.min(gapSize, totalLength * 0.2);
+    }
+
+    const segmentsWithGap = createGapAtPoint(coordinates, segmentIndex, nearestPoint, adjustedGapSize);
 
     if (segmentsWithGap.length !== 2) {
         console.error("Failed to create gap in trail");
@@ -427,27 +440,36 @@ function findClosestSegment(coordinates, point) {
  * @returns {Array} Array containing two segments (each an array of coordinates)
  */
 function createGapAtPoint(coordinates, segmentIndex, splitPoint, gapSize) {
-    // First segment: from start to split point (exclusive of split point)
-    const firstSegment = coordinates.slice(0, segmentIndex + 1);
+    // First segment: from start to near split point
+    let firstSegment = [];
 
-    // Add the split point to the first segment (but shift it away from the actual point)
+    // Add all coordinates up to the segment where split occurs
+    firstSegment = firstSegment.concat(coordinates.slice(0, segmentIndex));
+
+    // Add the segment start point
+    firstSegment.push(coordinates[segmentIndex]);
+
+    // Create a point at the exact split location minus half the gap size
     const gapPointA = createGapPoint(
-        coordinates[segmentIndex],
         splitPoint,
+        coordinates[segmentIndex + 1], // Direction away from end point
         gapSize / 2
     );
     firstSegment.push(gapPointA);
 
-    // Second segment: from split point to end (exclusive of split point)
-    const secondSegment = coordinates.slice(segmentIndex + 1);
+    // Second segment: from after split point to end
+    let secondSegment = [];
 
-    // Add the split point to the second segment (but shift it away from the actual point)
+    // Create a point at the exact split location plus half the gap size
     const gapPointB = createGapPoint(
-        coordinates[segmentIndex + 1],
         splitPoint,
+        coordinates[segmentIndex], // Direction away from start point
         gapSize / 2
     );
-    secondSegment.unshift(gapPointB);
+    secondSegment.push(gapPointB);
+
+    // Add remaining coordinates starting from the end of split segment
+    secondSegment = secondSegment.concat(coordinates.slice(segmentIndex + 1));
 
     return [firstSegment, secondSegment];
 }
@@ -489,6 +511,33 @@ function createGapPoint(basePoint, targetPoint, distance) {
         basePoint[0] + moveX,
         basePoint[1] + moveY
     ];
+}
+
+/**
+ * Calculates distance between two points in meters
+ * @param {Array} point1 - [lng, lat] array of first point
+ * @param {Array} point2 - [lng, lat] array of second point
+ * @returns {number} Distance in meters
+ */
+function calculateDistance(point1, point2) {
+    // Earth radius in meters
+    const earthRadius = 6371000;
+
+    // Convert coordinates from degrees to radians
+    const lat1 = point1[1] * Math.PI / 180;
+    const lon1 = point1[0] * Math.PI / 180;
+    const lat2 = point2[1] * Math.PI / 180;
+    const lon2 = point2[0] * Math.PI / 180;
+
+    // Haversine formula
+    const dLat = lat2 - lat1;
+    const dLon = lon2 - lon1;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1) * Math.cos(lat2) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+    return earthRadius * c;
 }
 
 /**
