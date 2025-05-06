@@ -1,4 +1,5 @@
 ﻿using LeafletForBlazor.RealTime.polygons;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 using Wander.Client.Classes;
 using Wander.Shared.Models;
@@ -57,6 +58,15 @@ namespace Wander.Client.Pages
             catch (Exception e)
             {
                 Console.WriteLine("Error Searching {0}", e.Message);
+            }
+        }
+
+        private async Task HandleKeyPress(KeyboardEventArgs e)
+        {
+            if (e.Key == "Enter")
+            {
+                //_search_name = e.Value;
+                await SearchAsync();
             }
         }
     }

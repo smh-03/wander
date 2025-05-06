@@ -26,6 +26,8 @@
 
                 <Input @bind-Value="_search_name" 
                        Placeholder="Trail name" 
+                       OnKeyDown="HandleKeyPress"
+                       OnInput="@(e => _search_name = e.Value?.ToString())"
                        class="search-main" />
 
                 <AntDesign.InputNumber @bind-Value="_search_min_len" 
