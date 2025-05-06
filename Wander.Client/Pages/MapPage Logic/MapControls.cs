@@ -246,7 +246,7 @@ namespace Wander.Client.Pages
         // Adds a new trail to the database
         public async Task SubmitTrail()
         {
-            if (!(await userservice.VerifyUser(currentUser)))
+            if (!(await ValidateSession()))
             {
                 loggedIn = false;
                 StateHasChanged();
@@ -323,7 +323,7 @@ namespace Wander.Client.Pages
                     }
                 }
 
-                if (await userservice.VerifyUser(currentUser))
+                if (await ValidateSession())
                 {
                     await trailsegmentservice.AddWayAsync(newTrail, trailsegs, currentUser.UserID);
                 }

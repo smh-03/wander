@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Wander.Shared.Models;
 using System.Security.Cryptography;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Wander.Server.Controllers
 {
@@ -96,19 +97,6 @@ namespace Wander.Server.Controllers
             return Ok(userByName[0].UserID);
         }
 
-        [HttpGet("verifyUser")]
-        public async Task<ActionResult<bool>> VerifyUser(string name, string password)
-        {
-            var userByName = await _queryService.RunSelectUserByNameAsync(name);
-            string hashedProvidedPassword = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(password + userByName[0].Salt)));
-            var verify = await _queryService.RunVerification(name, hashedProvidedPassword);
-            if (userByName.Any())
-            {
-                return true;
-            }
-            return false;
-        }
-
         [HttpGet("arbitraryTask")]
         public async Task<ActionResult<int>> ArbitraryTask(string name)
         {
@@ -118,6 +106,27 @@ namespace Wander.Server.Controllers
                 return 0;
             }
             return -2;
+        }
+
+        [HttpGet("grabUserWithToken")]
+        public async Task<ActionResult<User>> grabUserWithToken(int user, string token)
+        {
+            var userByID = await _queryService.RunSelectUserByIDAsync(user);
+
+            if (!userByID.Any())
+            {
+                User failUser = new User();
+                failUser.UserID = -2;
+
+                return Ok(failUser);
+            }
+
+            // Sanitize before passing
+            User userReturn = userByID[0];
+            userReturn.Password = "";
+            userReturn.Salt = "";
+
+            return Ok(userReturn);
         }
     }
 }

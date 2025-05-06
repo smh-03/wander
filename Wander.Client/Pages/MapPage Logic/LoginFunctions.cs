@@ -11,11 +11,15 @@ namespace Wander.Client.Pages
 {
     public partial class MapPage
     {
+        private SessionToken currentSession = new SessionToken();
         private User currentUser = new User();
         [Required] string confirmPassword = "";
-        private bool loggedIn = false;
+        bool loggedIn = false;
+
+
         private bool stayLoggedIn = true;
         private bool registering = false;
+
         Form<User>? logInForm;
         Form<User>? registerForm;
         private string? passwordStrengthMessage;
@@ -32,11 +36,8 @@ namespace Wander.Client.Pages
                 logInForm?.SetValidationMessages("Password", ["Incorrect Password."]);
             else
             {
-                loggedIn = true;
-                StateHasChanged();
-
-                if (stayLoggedIn)
-                    await localStorage.SetItemAsync("storedUser", currentUser);
+                currentSession.UserID = currentUser.UserID;
+                StartNewSession();
             }
         }
 
@@ -47,6 +48,8 @@ namespace Wander.Client.Pages
         {
         }
 
+        //******************************************************************
+        // Triggers when the register form is completed
         private async void OnFinishRegister()
         {
             if(confirmPassword != currentUser.Password)
@@ -70,7 +73,7 @@ namespace Wander.Client.Pages
                 registerForm?.SetValidationMessages("Password", ["Error creating account."]);
             else
             {
-                loggedIn = true;
+                registering = false;
                 StateHasChanged();
             }
         }
@@ -80,16 +83,6 @@ namespace Wander.Client.Pages
         // Currently not handled
         private void OnFinishFailedRegister()
         {
-        }
-
-        //******************************************************************
-        // Triggers if login form doesnt submit properly
-        // Currently not handled
-        private async void OnLogOut()
-        {
-            loggedIn = false;
-
-            await localStorage.SetItemAsync<User>("storedUser", null!);
         }
 
         //******************************************************************
@@ -121,6 +114,9 @@ namespace Wander.Client.Pages
             CheckPasswordStrength(currentUser.Password);
         }
 
+        //******************************************************************
+        // Messages for what the password needs
+        // Each digit cooresponds to a different message
         private void MissingMessage(int score)
         {
             passwordStrengthMessage = "Missing:\n";
@@ -135,6 +131,50 @@ namespace Wander.Client.Pages
                 passwordStrengthMessage += "- A digit\n";
             if ((score % 10) == 0)
                 passwordStrengthMessage += "- A special character\n";
+        }
+
+        //******************************************************************
+        // Creates a new session
+        // Triggers after register or login, not startup
+        private async void StartNewSession()
+        {
+            currentSession.Token = await sessionTokenService.CreateSession(currentUser.UserID);
+            currentUser.Password = "";
+            loggedIn = true;
+
+            StateHasChanged();
+
+            if (stayLoggedIn)
+                await localStorage.SetItemAsync("storedSession", currentSession);
+        }
+
+        //******************************************************************
+        // Session log out
+        private async void LogOut()
+        {
+            await localStorage.SetItemAsync<SessionToken>("storedSession", null!);
+            await sessionTokenService.DeleteSession(currentSession);
+            currentSession.UserID = -1;
+            currentSession.Token = "";
+            currentUser.UserID = -1;
+            currentUser.Username = "";
+
+            loggedIn = false;
+
+            StateHasChanged();
+        }
+
+        //******************************************************************
+        // Validates that the SessionToken is valid
+        // Call before writing
+        private async Task<bool> ValidateSession()
+        {
+            bool valid = await sessionTokenService.ValidateSession(currentSession);
+
+            if (!valid)
+                LogOut();
+
+            return valid;
         }
     }
 }
