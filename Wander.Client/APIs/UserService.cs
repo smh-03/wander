@@ -38,14 +38,51 @@ namespace Wander.Client.APIs
             return await _httpClient.GetFromJsonAsync<int>("api/user/userSignUp?name=" + user.Username + "&password=" + user.Password);
         }
 
-        public async Task<bool> VerifyUser(User user)
+        public async Task<User> GrabUserWithToken(SessionToken sessionToken)
         {
-            return await _httpClient.GetFromJsonAsync<bool>("api/user/verifyUser?name=" + user.Username + "&password=" + user.Password);
+            return await _httpClient.GetFromJsonAsync<User>("api/user/grabUserWithToken?user=" + sessionToken.UserID + "&token=" + sessionToken.Token);
         }
 
         public async Task<int> ArbitraryTask(string name)
         {
             return await _httpClient.GetFromJsonAsync<int>("api/user/arbitraryTask?name=" + name);
+        }
+    }
+
+    public class SessionTokenService
+    {
+        private readonly HttpClient _httpClient;
+
+        //*******************************************************************
+        // Constructor that injects HttpClient for API communication.
+        public SessionTokenService(HttpClient httpClient)
+        {
+            this._httpClient = httpClient;
+        }
+
+        //*******************************************************************
+        // Creates a session
+        // Returns -1 on failure
+        public async Task<string> CreateSession(int user)
+        {
+            return await _httpClient.GetFromJsonAsync<string>("api/sessiontoken/createSession?user=" + user);
+        }
+
+        //*******************************************************************
+        // Validates a session token
+        // Returns false if not found
+        public async Task<bool> ValidateSession(SessionToken sessionToken)
+        {
+            Console.WriteLine("Service");
+            return await _httpClient.GetFromJsonAsync<bool>("api/sessiontoken/validateSession?user=" + sessionToken.UserID + "&token=" + sessionToken.Token);
+        }
+
+        //*******************************************************************
+        // Deletes a session token
+        // Returns -1 if not found
+        public async Task<int> DeleteSession(SessionToken sessionToken)
+        {
+            return await _httpClient.GetFromJsonAsync<int>("api/sessiontoken/deleteSession?token=" + sessionToken.Token);
         }
     }
 }

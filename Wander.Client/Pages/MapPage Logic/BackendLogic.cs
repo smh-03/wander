@@ -32,13 +32,23 @@ namespace Wander.Client.Pages
                     var dotNetHelper = DotNetObjectReference.Create(this);
                     _result = await _module.InvokeAsync<string>("initialMapLoad", dotNetHelper);
                     await JSRuntime.InvokeVoidAsync("addMoveEndHandler", _objRef);
+                    await AddAllTrailsBounded();
 
-                    var storedUser = await localStorage.GetItemAsync<User>("storedUser");
-                    if (storedUser != null)
+                    Console.WriteLine("Fetching user data...");
+                    var storedSession = await localStorage.GetItemAsync<SessionToken>("storedSession");
+                    Console.WriteLine(storedSession);
+                    if (storedSession != null)
                     {
-                        currentUser = storedUser;
-                        loggedIn = true;
-                        StateHasChanged();
+                        Console.WriteLine("Existing session found, validating...");
+                        currentSession = storedSession;
+                        if(await ValidateSession())
+                        {
+                            Console.WriteLine("Session found!");
+                            currentUser = await userservice.GrabUserWithToken(currentSession);
+                            Console.WriteLine("User ID: " + currentUser.UserID);
+                            loggedIn = true;
+                            StateHasChanged();
+                        }
                     }
 
                     await GetUserLocation();
@@ -191,11 +201,17 @@ namespace Wander.Client.Pages
 
         //******************************************************************
         // Ensures the _module is disposed of when no longer needed.
+        // Deletes the session token when no longer needed
         async ValueTask IAsyncDisposable.DisposeAsync()
         {
             if (_module != null)
             {
                 await _module.DisposeAsync();
+            }
+
+            if (!stayLoggedIn)
+            {
+                await sessionTokenService.DeleteSession(currentSession);
             }
         }
 
