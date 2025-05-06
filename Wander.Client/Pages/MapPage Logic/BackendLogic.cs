@@ -32,6 +32,7 @@ namespace Wander.Client.Pages
                     var dotNetHelper = DotNetObjectReference.Create(this);
                     _result = await _module.InvokeAsync<string>("initialMapLoad", dotNetHelper);
                     await JSRuntime.InvokeVoidAsync("addMoveEndHandler", _objRef);
+                    await AddAllTrailsBounded();
 
                     var storedUser = await localStorage.GetItemAsync<User>("storedUser");
                     if (storedUser != null)
