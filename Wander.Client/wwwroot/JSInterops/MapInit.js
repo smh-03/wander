@@ -83,7 +83,7 @@ function mapControlIntializations() {
     if (!mapVars.map) return;
 
     // Add layer control
-    L.control.layers(mapVars.baseMaps, mapVars.overlayMaps, { position: 'bottomleft' }).addTo(mapVars.map);
+    let layerControl = new L.control.layers(mapVars.baseMaps, mapVars.overlayMaps, { position: 'bottomleft', collapsed: false }).addTo(mapVars.map);
 
     // Add zoom display control
     L.Control.zoomValue = L.Control.extend({
@@ -278,6 +278,13 @@ function initializePlotting() {
         mapVars.isEraseEnabled = !mapVars.isEraseEnabled;
     }
 
+    function cancelFunctions() {
+        mapVars.isEraseEnabled = false;
+        mapVars.isSplittingEnabled = false;
+        mapVars.isAddLinesToPlottingEnabled = false;
+        mapVars.map.pm.disableDraw();
+    }
+
     mapVars.map.pm.setPathOptions({
         color: 'red'
     });
@@ -315,7 +322,7 @@ function initializePlotting() {
     document.addEventListener("keydown", function (event) {
         if (isTypingInInput()) return;
 
-        switch (event.key.toLowerCase()) {
+        switch (event.key) {
             case "e": // Erase all
                 eraseAllDrawings();
                 break;
@@ -328,6 +335,10 @@ function initializePlotting() {
             case "y": // Toggle erasing
                 toggleErasing();
                 break;
+            case "Escape": //Toggle plotting cancel
+                cancelFunctions();
+                break;
+
         }
     });
 

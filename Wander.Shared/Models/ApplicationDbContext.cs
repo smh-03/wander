@@ -18,6 +18,7 @@ namespace Wander.Shared.Models
         public DbSet<UserTrail> UserTrails { get; set; } = null!;
         public DbSet<TrailSegment> TrailSegments { get; set; } = null!;
         public DbSet<UserPoint> UserPoints { get; set; } = null!;
+        public DbSet<SessionToken> SessionTokens { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -65,6 +66,8 @@ namespace Wander.Shared.Models
                 .WithMany(u => u.Points)
                 .HasForeignKey(p => p.UserID)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<SessionToken>();
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)

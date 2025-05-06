@@ -13,6 +13,7 @@ using Microsoft.AspNetCore;
 using Newtonsoft.Json;
 using Microsoft.AspNetCore.Mvc;
 using System.Text;
+using static Azure.Core.HttpHeader;
 
 public class QueryController
 {
@@ -34,6 +35,13 @@ public class QueryController
     {
         return await _context.Users.FromSqlInterpolated(
             $"SELECT * FROM Users AS u WHERE u.Username = {name}").ToListAsync();
+    }
+
+    // Executes SELECT queries and returns a list of results
+    public async Task<List<User>> RunSelectUserByIDAsync(int userid)
+    {
+        return await _context.Users.FromSqlInterpolated(
+            $"SELECT * FROM Users AS u WHERE u.UserID = {userid}").ToListAsync();
     }
 
     // Executes a SELECT query to get the UserPoint
@@ -94,13 +102,6 @@ public class QueryController
 	    FROM TrailSegments AS p
 	    WHERE trailid = {plotId};"
         ).ToListAsync();
-    }
-
-    // Executes a SELECT query to verify if the user is the right user with the right hashed password
-    public async Task<List<User>> RunVerification(string name, string hashedPassword)
-    {
-        return await _context.Users.FromSqlInterpolated(
-            $"SELECT * FROM Users AS u WHERE u.Username = {name} AND u.Password = {hashedPassword}").ToListAsync();
     }
 
     //Executes an INSERT query to add a brand new trail
@@ -303,6 +304,25 @@ public class QueryController
               AND traillength >= {minLen}
               AND traillength <= {maxLen}").ToListAsync();
         }
+    }
+
+    public async Task<List<SessionToken>> ValidateSession(int user, string token)
+    {
+        return await _context.SessionTokens.FromSqlInterpolated($@"
+        SELECT * 
+        FROM sessiontokens
+        WHERE userid = {user}
+        AND token ILIKE {'%' + token + '%'}
+        ").ToListAsync();
+    }
+
+    public async Task<List<SessionToken>> CheckTokenUnique(string token)
+    {
+        return await _context.SessionTokens.FromSqlInterpolated($@"
+        SELECT * 
+        FROM sessiontokens
+        WHERE token ILIKE {'%' + token + '%'}
+        ").ToListAsync();
     }
 
 

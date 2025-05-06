@@ -48,12 +48,8 @@ namespace Wander.Client.Pages
         // Adds a new point to database
         public async Task SubmitPoint(double lat, double lng, string name)
         {
-            if (!(await userservice.VerifyUser(currentUser)))
-            {
-                loggedIn = false;
-                StateHasChanged();
-                return;
-            }            
+            if (!await ValidateSession())  
+                return;          
             
             // Create a Point using NetTopologySuite
             var geomPoint = new Point(lng, lat)
@@ -73,7 +69,7 @@ namespace Wander.Client.Pages
                 Waypoint = geoJson
             };
 
-            if (await userservice.VerifyUser(currentUser))
+            if (await ValidateSession())
             {
                 await waypointservice.PostPointAsync(newPoint);
             }
