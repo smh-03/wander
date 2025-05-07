@@ -355,40 +355,6 @@ namespace Wander.Client.Pages
         private double _search_distance;
         private double? _search_elevation;
 
-        private List<Trail> results = new()
-        {
-            new Trail {
-                TrailName = "Sunset Ridge",
-                TrailLength = 4.2,
-            },
-            new Trail {
-                TrailName = "Mountain Loop",
-                TrailLength = 9.1,
-            },
-            new Trail {
-                TrailName = "Riverwalk Trail",
-                TrailLength = 2.5,
-            }
-        };
-
-        private async Task SearchAsync()
-        {
-            try
-            {
-                Console.WriteLine("Calling search {0} {1} {2}", _search_name, _search_min_len, _search_max_len);
-                results = await wayservice.SearchTrailsAsync(
-                    _search_name,
-                    _search_min_len,
-                    _search_max_len);
-                Console.WriteLine("Search returned {0} results", results.Count);
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine("Error Searching {0}", e.Message);
-            }
-
-        }
-
         private async Task ZoomToTrail(Trail trail)
         {
             Console.WriteLine("go to {0}", trail.TrailName);

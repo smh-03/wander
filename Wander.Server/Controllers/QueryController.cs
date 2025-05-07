@@ -258,24 +258,52 @@ public class QueryController
         }
     }
 
-    public async Task<List<Trail>> SearchTrailsAsync(string? name, double? minLen, double? maxLen)
+    public async Task<List<Trail>> SearchTrailsAsync(
+        string? name,
+        double? minLen,
+        double? maxLen,
+        double? distanceKm,
+        double? lat,
+        double? lng)
     {
         name ??= "";
         minLen ??= 0;
-        maxLen ??= double.MaxValue;
-
-        return await _context.Trails.FromSqlInterpolated($@"
+        maxLen ??= 9999999;
+        var likeName = $"%{name}%";
+        if (distanceKm.HasValue && lat.HasValue && lng.HasValue)
+        {
+            var distanceMeters = distanceKm.Value * 1000;
+            return await _context.Trails.FromSqlInterpolated($@"
         SELECT 
             trailid, 
-            trailname, 
+            trailname,  
             traillength, 
-            ST_AsGeoJSON(ST_Transform(trailhead, 4326)) AS trailhead
+            ST_AsGeoJSON(trailhead) AS trailhead
         FROM trails
         WHERE trailid < 228716
-          AND trailname ILIKE {'%' + name + '%'}
+          AND trailname ILIKE {likeName}
           AND traillength >= {minLen}
           AND traillength <= {maxLen}
-        ").ToListAsync();
+          AND ST_DWithin(
+              geography(trailhead),
+              geography(ST_SetSRID(ST_MakePoint({lng.Value}, {lat.Value}), 4326)),
+              {distanceMeters}
+          )").ToListAsync();
+        }
+        else
+        {
+            return await _context.Trails.FromSqlInterpolated($@"
+            SELECT 
+                trailid, 
+                trailname,  
+                traillength, 
+                ST_AsGeoJSON(trailhead) AS trailhead
+            FROM trails
+            WHERE trailid < 228716
+              AND trailname ILIKE {likeName}
+              AND traillength >= {minLen}
+              AND traillength <= {maxLen}").ToListAsync();
+        }
     }
 
     public async Task<List<SessionToken>> ValidateSession(int user, string token)
@@ -296,4 +324,6 @@ public class QueryController
         WHERE token ILIKE {'%' + token + '%'}
         ").ToListAsync();
     }
+
+
 }

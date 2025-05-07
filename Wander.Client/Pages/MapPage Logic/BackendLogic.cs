@@ -50,6 +50,11 @@ namespace Wander.Client.Pages
                             StateHasChanged();
                         }
                     }
+
+                    await GetUserLocation();
+
+                    if (_userLatitude != null)
+                        await _module.InvokeVoidAsync("loadMapLocation", _userLatitude, _userLongitude);
                 }
 
                 await LoadUserTrails();
