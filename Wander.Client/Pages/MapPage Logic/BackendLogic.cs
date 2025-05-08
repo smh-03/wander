@@ -156,7 +156,8 @@ namespace Wander.Client.Pages
                 {
                     { "trailid", segment.TrailID },
                     { "segmentid", segment.SegmentID },
-                    { "distance", segment.Distance }
+                    { "distance", segment.Distance },
+                    { "name", names == null ? "none" : names[segment.TrailID] }
                 }
             };
 
