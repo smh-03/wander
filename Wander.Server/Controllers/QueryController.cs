@@ -88,38 +88,23 @@ public class QueryController
     // used for getting a bunch of names based on trailids
     public async Task<Dictionary<int, string?>> GetTrailNamesFromIds(List<int> trailIds)
     {
-        try
+        string idList = string.Join(", ", trailIds);
+        Console.WriteLine(idList);
+
+        // Execute the raw SQL query and fetch all columns
+        var result = await _context.Database.SqlQueryRaw<Trail>($@"
+        SELECT TrailID, TrailName, TrailLength, ST_AsGeoJSON(ST_Transform(TrailHead, 4326)) as TrailHead
+        FROM trails
+        WHERE trailid IN (" + idList + ")").ToListAsync();
+
+        // Manually build the dictionary
+        var trailDictionary = new Dictionary<int, string?>();
+        foreach (var trail in result)
         {
-            string idList = string.Join(", ", trailIds);
-            Console.WriteLine(idList);
-
-            // Execute the raw SQL query and fetch all columns
-            var result = await _context.Database.SqlQueryRaw<Trail>($@"
-            SELECT TrailID, TrailName, TrailLength, ST_AsGeoJSON(ST_Transform(TrailHead, 4326)) as TrailHead
-            FROM trails
-            WHERE trailid IN (" + idList + ")").ToListAsync();
-
-            // Manually build the dictionary
-            var trailDictionary = new Dictionary<int, string?>();
-            foreach (var trail in result)
-            {
-                trailDictionary[trail.TrailID] = trail.TrailName ?? "Unknown";
-            }
-
-            return trailDictionary;
+            trailDictionary[trail.TrailID] = trail.TrailName ?? "Unknown";
         }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Database error in GetTrailNamesFromIds: {ex.Message}");
 
-            // For debugging, let's examine the EF Core generated SQL if possible
-            if (ex.InnerException != null)
-            {
-                Console.WriteLine($"Inner exception: {ex.InnerException.Message}");
-            }
-
-            throw; // Re-throw to let the controller handle it
-        }
+        return trailDictionary;
     }
 
     // Executes a SELECT query to get the trail segment that crosses a given segment

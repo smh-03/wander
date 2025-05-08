@@ -125,61 +125,15 @@ namespace Wander.Client.APIs
 
         public async Task<Dictionary<int, string?>> GetTrailNamesAsync(List<int> trailIds)
         {
-            try
+            var response = await _httpClient.PostAsJsonAsync("api/trail/getNames", trailIds);
+
+            if (response.IsSuccessStatusCode)
             {
-                Console.WriteLine($"Calling API with {trailIds.Count} trail IDs: {string.Join(", ", trailIds)}");
-
-                var response = await _httpClient.PostAsJsonAsync("api/trail/getNames", trailIds);
-
-                // Get response details for debugging
-                string responseBody = await response.Content.ReadAsStringAsync();
-                Console.WriteLine($"API Response Status: {response.StatusCode}");
-                Console.WriteLine($"API Response Body: {responseBody}");
-
-                if (response.IsSuccessStatusCode)
-                {
-                    try
-                    {
-                        var result = await response.Content.ReadFromJsonAsync<Dictionary<int, string>>();
-                        if (result == null)
-                        {
-                            Console.WriteLine("Deserialized result was null");
-                            return new Dictionary<int, string>();
-                        }
-                        Console.WriteLine($"Successfully retrieved {result.Count} trail names");
-                        return result;
-                    }
-                    catch (JsonException ex)
-                    {
-                        Console.WriteLine($"JSON deserialization error: {ex.Message}");
-                        Console.WriteLine($"Response content: {responseBody}");
-                        throw new Exception($"Error parsing trail names response: {ex.Message}", ex);
-                    }
-                }
-                else
-                {
-                    Console.WriteLine($"API returned error status code: {response.StatusCode}");
-                    Console.WriteLine($"Response content: {responseBody}");
-                    throw new Exception($"Failed to fetch trail names. Status code: {response.StatusCode}, Response: {responseBody}");
-                }
+                return await response.Content.ReadFromJsonAsync<Dictionary<int, string>>();
             }
-            catch (HttpRequestException ex)
+            else
             {
-                Console.WriteLine($"HTTP request error: {ex.Message}");
-                if (ex.InnerException != null)
-                {
-                    Console.WriteLine($"Inner exception: {ex.InnerException.Message}");
-                }
-                throw new Exception($"Network error when fetching trail names: {ex.Message}", ex);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Unexpected error in GetTrailNamesAsync: {ex.GetType().Name}: {ex.Message}");
-                if (ex.InnerException != null)
-                {
-                    Console.WriteLine($"Inner exception: {ex.InnerException.Message}");
-                }
-                throw new Exception($"Failed to fetch trail names: {ex.Message}", ex);
+                throw new Exception("Failed to fetch trail names.");
             }
         }
     }
