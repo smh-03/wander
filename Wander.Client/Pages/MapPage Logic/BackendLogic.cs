@@ -79,20 +79,24 @@ namespace Wander.Client.Pages
 
             List<string> ways = new List<string>();
             List<int> trailIds = new List<int>();
-            Dictionary<int, string> names;
+            Dictionary<int, string?> names;
 
             if (_ways == null)
                 return;
+
+            // get all ids
             foreach (var trail in _ways)
             {
                 trailIds.Add(trail.TrailID);
-                ways.Add(BuildGeoJsonForTrailSegment(trail));
             }
-            Console.WriteLine("GOT {0} IDS IN A LIST", trailIds.Count);
 
+            // get a dictionary of ids and names
             names = await wayservice.GetTrailNamesAsync(trailIds);
 
-            Console.WriteLine("GOT {0} IDS IN DICTIONARY", names.Count);
+            foreach (var trail in _ways)
+            {
+                ways.Add(BuildGeoJsonForTrailSegment(trail, names));
+            }
 
 
             if (_module != null)
@@ -109,7 +113,7 @@ namespace Wander.Client.Pages
 
             foreach (var trail in segs)
             {
-                ways.Add(BuildGeoJsonForTrailSegment(trail));
+                ways.Add(BuildGeoJsonForTrailSegment(trail, null));
             }
 
             if(_module != null)
@@ -140,7 +144,7 @@ namespace Wander.Client.Pages
 
         //*******************************************************************
         // Constructs a Feature Collection so that each way may be added to the map
-        public string BuildGeoJsonForTrailSegment(TrailSegment segment)
+        public string BuildGeoJsonForTrailSegment(TrailSegment segment, Dictionary<int, string?>? names)
         {
             if (segment.SegmentPath == null)
                 throw new InvalidDataException("Must provide segment path");
