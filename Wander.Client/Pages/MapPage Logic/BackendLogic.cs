@@ -78,14 +78,24 @@ namespace Wander.Client.Pages
             await InitMapIfNull();
 
             List<string> ways = new List<string>();
+            List<int> trailIds = new List<int>();
+            Dictionary<int, string> names;
+
             if (_ways == null)
                 return;
             foreach (var trail in _ways)
             {
+                trailIds.Add(trail.TrailID);
                 ways.Add(BuildGeoJsonForTrailSegment(trail));
             }
+            Console.WriteLine("GOT {0} IDS IN A LIST", trailIds.Count);
 
-            if(_module != null)
+            names = await wayservice.GetTrailNamesAsync(trailIds);
+
+            Console.WriteLine("GOT {0} IDS IN DICTIONARY", names.Count);
+
+
+            if (_module != null)
                 _result = await _module.InvokeAsync<string>("addLines", ways);
         }
 

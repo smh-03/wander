@@ -63,5 +63,13 @@ namespace Wander.Server.Controllers
         {
             return await _queryService.GetTrail(trailid);
         }
+
+        [HttpPost("getNames")]
+        public async Task<ActionResult<Dictionary<int, string?>>> GetTrailNames([FromBody] List<int> trailIds)
+        {
+            Console.WriteLine("GOT HERE");
+            var trailNames = await _queryService.GetTrailNamesFromIds(trailIds);
+            return Ok(trailNames);
+        }
     }
 }
