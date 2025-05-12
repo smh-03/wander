@@ -7,7 +7,7 @@
 
 import { mapVars } from './MapGlobalVariables.js';
 import { setupSearchControl } from './MapSearchAndMovement.js';
-import { loadOnStop, showLayer, hideLayer, splitTrail, RemovePlottedTrail } from './MapContent.js';
+import { loadOnStop, showLayer, hideLayer, splitTrail, RemovePlottedTrail, createDistanceUnitControl } from './MapContent.js';
 import { getDistance } from './MapUtil.js';
 
 // All global variables are reset on page load
@@ -71,6 +71,10 @@ function mapAndLayerIntializations() {
         "Markers": mapVars.markerGroup,
         "Plotting": mapVars.plottingLayer,
     };
+
+    // Add the distance unit toggle control
+    const distanceUnitControl = createDistanceUnitControl();
+    distanceUnitControl.addTo(mapVars.map);
 
     return mapVars.map;
 }
