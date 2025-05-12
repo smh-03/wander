@@ -27,6 +27,8 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL.NetTopologySuite" Version="9.0.2" />
     <PackageReference Include="Npgsql.Json.NET" Version="9.0.2" />
     <PackageReference Include="Npgsql.NetTopologySuite" Version="9.0.2" />
+    <PackageReference Include="SharpKml.Core" Version="6.1.0" />
+    <PackageReference Include="SharpKml.Core-Wkt" Version="0.1.1" />
   </ItemGroup>
 
   <ItemGroup>

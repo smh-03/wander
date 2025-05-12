@@ -15,6 +15,9 @@ using Newtonsoft.Json.Linq;
 using Microsoft.AspNetCore.Components;
 using System.Text.Json.Nodes;
 using System.Net.Http.Json;
+using SharpKml.Base;
+using SharpKml.Dom;
+using SharpKml.Engine;
 
 namespace Wander.Client.Pages
 {
@@ -330,6 +333,26 @@ namespace Wander.Client.Pages
             }
 
             saveTrailButtonText = "Save Current Plot";
+        }
+
+        //******************************************************************
+        // Adds a new trail to the database
+        public async Task DownloadTrail()
+        {
+            // This will be the location of the Placemark.
+            var point = new SharpKml.Dom.Point();
+            point.Coordinate = new Vector(-13.163959, -72.545992);
+
+            // This is the Element we are going to save to the Kml file.
+            var placemark = new Placemark
+            {
+                Geometry = point,
+                Name = "Machu Picchu",
+            };
+
+            // This allows us to save and Element easily.
+            KmlFile kml = KmlFile.Create(placemark, false);
+            await JSRuntime.InvokeAsync<object>("saveFile", "trail", kml);
         }
 
         private async Task LocateEnterKeyEvent(KeyboardEventArgs e)
