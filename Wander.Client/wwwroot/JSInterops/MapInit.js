@@ -9,6 +9,7 @@ import { mapVars } from './MapGlobalVariables.js';
 import { setupSearchControl } from './MapSearchAndMovement.js';
 import { loadOnStop, showLayer, hideLayer, splitTrail, RemovePlottedTrail } from './MapContent.js';
 import { getDistance } from './MapUtil.js';
+import './SmoothWheelZoom.js';
 
 // All global variables are reset on page load
 
@@ -54,6 +55,8 @@ function mapAndLayerIntializations() {
         zoom: 12,
         minZoom: 3,
         scrollWheelZoom: false,
+        smoothScrollZoom: true,
+        smoothSensitivity: 1,
         maxBounds: bounds,
         maxBoundsViscosity: 1.0,
         layers: [osm, mapVars.geojsonGroup, mapVars.geojsonGroupBuffer, mapVars.markerGroup, mapVars.plottingLayer],
