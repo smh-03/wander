@@ -53,14 +53,14 @@ function mapAndLayerIntializations() {
         center: [42.9446, -122.1090],
         zoom: 12,
         minZoom: 3,
-        scrollWheelZoom: false, // disable original zoom function
-        smoothWheelZoom: true,  // enable smooth zoom 
-        smoothSensitivity: 1,   // zoom speed. default is 1
+        scrollWheelZoom: true,
         maxBounds: bounds,
         maxBoundsViscosity: 1.0,
         layers: [osm, mapVars.geojsonGroup, mapVars.geojsonGroupBuffer, mapVars.markerGroup, mapVars.plottingLayer],
         pmIgnore: false
     });
+
+    mapVars.map.smoothWheelZoom.enable();
 
     // Setup layer controls
     mapVars.baseMaps = {
