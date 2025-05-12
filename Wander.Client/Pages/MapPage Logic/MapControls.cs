@@ -329,7 +329,9 @@ namespace Wander.Client.Pages
                 }
             }
 
+            await LoadUserTrails(forceRefresh: true);
             saveTrailButtonText = "Save Current Plot";
+            StateHasChanged();
         }
 
         private async Task LocateEnterKeyEvent(KeyboardEventArgs e)
@@ -340,14 +342,16 @@ namespace Wander.Client.Pages
             }
         }
 
-		private async Task LoadUserTrails()
-		{
-			showTrails = !showTrails;
-			if (showTrails && usersTrails.Count == 0)
-			{
-				usersTrails = await trailsegmentservice.GetTrailsAsync(currentUser.UserID);
-			}
-		}
+        private async Task LoadUserTrails(bool forceRefresh = false)
+        {
+            showTrails = true;
+            if (forceRefresh || usersTrails.Count == 0)
+            {
+                usersTrails = await trailsegmentservice.GetTrailsAsync(currentUser.UserID);
+                StateHasChanged();
+            }
+        }
+
 
         private string? _search_name;
         private double? _search_min_len;
