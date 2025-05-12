@@ -78,14 +78,28 @@ namespace Wander.Client.Pages
             await InitMapIfNull();
 
             List<string> ways = new List<string>();
+            List<int> trailIds = new List<int>();
+            Dictionary<int, string?> names;
+
             if (_ways == null)
                 return;
+
+            // get all ids
             foreach (var trail in _ways)
             {
-                ways.Add(BuildGeoJsonForTrailSegment(trail));
+                trailIds.Add(trail.TrailID);
             }
 
-            if(_module != null)
+            // get a dictionary of ids and names
+            names = await wayservice.GetTrailNamesAsync(trailIds);
+
+            foreach (var trail in _ways)
+            {
+                ways.Add(BuildGeoJsonForTrailSegment(trail, names));
+            }
+
+
+            if (_module != null)
                 _result = await _module.InvokeAsync<string>("addLines", ways);
         }
 
@@ -99,7 +113,7 @@ namespace Wander.Client.Pages
 
             foreach (var trail in segs)
             {
-                ways.Add(BuildGeoJsonForTrailSegment(trail));
+                ways.Add(BuildGeoJsonForTrailSegment(trail, null));
             }
 
             if(_module != null)
@@ -130,7 +144,7 @@ namespace Wander.Client.Pages
 
         //*******************************************************************
         // Constructs a Feature Collection so that each way may be added to the map
-        public string BuildGeoJsonForTrailSegment(TrailSegment segment)
+        public string BuildGeoJsonForTrailSegment(TrailSegment segment, Dictionary<int, string?>? names)
         {
             if (segment.SegmentPath == null)
                 throw new InvalidDataException("Must provide segment path");
@@ -142,7 +156,8 @@ namespace Wander.Client.Pages
                 {
                     { "trailid", segment.TrailID },
                     { "segmentid", segment.SegmentID },
-                    { "distance", segment.Distance }
+                    { "distance", segment.Distance },
+                    { "name", names == null ? "none" : names[segment.TrailID] }
                 }
             };
 
