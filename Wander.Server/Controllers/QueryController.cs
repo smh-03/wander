@@ -83,7 +83,28 @@ public class QueryController
             WHERE trailid < 228716 AND ST_Transform(p.SegmentPath, 3857) &&
             ST_Transform(ST_MakeEnvelope({sw_lng}, {sw_lat}, {ne_lng}, {ne_lat}, 4326), 3857);"
             ).ToListAsync();
+    }
 
+    // used for getting a bunch of names based on trailids
+    public async Task<Dictionary<int, string?>> GetTrailNamesFromIds(List<int> trailIds)
+    {
+        string idList = string.Join(", ", trailIds);
+        Console.WriteLine(idList);
+
+        // Execute the raw SQL query and fetch all columns
+        var result = await _context.Database.SqlQueryRaw<Trail>($@"
+        SELECT TrailID, TrailName, TrailLength, ST_AsGeoJSON(ST_Transform(TrailHead, 4326)) as TrailHead
+        FROM trails
+        WHERE trailid IN (" + idList + ")").ToListAsync();
+
+        // Manually build the dictionary
+        var trailDictionary = new Dictionary<int, string?>();
+        foreach (var trail in result)
+        {
+            trailDictionary[trail.TrailID] = trail.TrailName ?? "Unknown";
+        }
+
+        return trailDictionary;
     }
 
     // Executes a SELECT query to get the trail segment that crosses a given segment

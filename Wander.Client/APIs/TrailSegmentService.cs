@@ -122,5 +122,19 @@ namespace Wander.Client.APIs
             var url = $"api/trailsegment/search?name={Uri.EscapeDataString(name ?? "")}&minLen={min}&maxLen={max}&distance={distance}&lat={lat}&lng={lng}";
             return await _httpClient.GetFromJsonAsync<List<Trail>>(url) ?? new();
         }
+
+        public async Task<Dictionary<int, string?>> GetTrailNamesAsync(List<int> trailIds)
+        {
+            var response = await _httpClient.PostAsJsonAsync("api/trail/getNames", trailIds);
+
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<Dictionary<int, string>>();
+            }
+            else
+            {
+                throw new Exception("Failed to fetch trail names.");
+            }
+        }
     }
 }

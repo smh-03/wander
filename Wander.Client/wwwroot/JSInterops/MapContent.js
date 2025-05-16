@@ -37,11 +37,16 @@ function generateTrailPopup(feature) {
     //console.log(feature.properties); 
 
     let distance = feature.properties.distance;
+    let name = feature.properties.name;
 
     let popupContent = "";
 
+    if (name !== "none") {
+        popupContent += `<b>Trail Name:</b> ${name}<br>`;
+    }
+
     if (distance !== undefined) {
-        popupContent += `<b>Path Distance:</b> ${distance.toFixed(2)} km<br> `;
+        popupContent += `<b>Trail Length:</b> ${distance.toFixed(2)} km<br> `;
     }
 
     return popupContent || null; // Return null if no data to show
