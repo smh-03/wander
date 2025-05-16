@@ -223,7 +223,6 @@
                                         gap: 5px;
                                         margin-top: 5px;
                                     ">
-                                    <Button Size="ButtonSize.Small" @onclick="() => ViewTrail(trail.TrailID)">View</Button>
                                     <Button Size="ButtonSize.Small"
                                         OnClick="@(() => ToggleEdit(trail.TrailID))">
                                         @(editingTrails.Contains(trail.TrailID) ? "Cancel" : "Edit")
@@ -232,6 +231,7 @@
                                         OnClick="@(() => ToggleRename(trail.TrailID))">
                                         @(renamingTrails.Contains(trail.TrailID) ? "Cancel" : "Rename")
                                     </Button>
+                                    <Button Size="ButtonSize.Small">Download</Button>
                                     <Button Size="ButtonSize.Small" Danger="true" @onclick="() => ToggleDelete(trail.TrailID)">Delete</Button>
                                     </div>
 
