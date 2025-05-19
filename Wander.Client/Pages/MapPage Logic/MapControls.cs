@@ -15,12 +15,21 @@ using Newtonsoft.Json.Linq;
 using Microsoft.AspNetCore.Components;
 using System.Text.Json.Nodes;
 using System.Net.Http.Json;
+using NetTopologySuite.Triangulate;
+using Blazor.DownloadFileFast.Interfaces;
+using Newtonsoft.Json;
+using System;
+using NetTopologySuite.IO.KML;
+using System.Text;
 
 namespace Wander.Client.Pages
 {
     // Functions here should directly relate to some html element on the map
     public partial class MapPage
     {
+        [Inject]
+        IBlazorDownloadFileService BlazorDownloadFileService { get; set; }
+
         // Holds reference to the JS module for map-related functions.
         private IJSObjectReference? _module;
         private DotNetObjectReference<MapPage>? _objRef;
@@ -78,6 +87,36 @@ namespace Wander.Client.Pages
             JsonNode coordinatesNode = geometryNode["coordinates"];
 
             await _module.InvokeVoidAsync("loadMapLocation", (double)coordinatesNode[0], (double)coordinatesNode[1]);
+        }
+
+        private async void DownloadTrail(int id)
+        {
+            var trail = await wayservice.GetTrail(id);
+            _plotTrails = await wayservice.GetPlotTrailsAsync(id);
+
+            // KML header
+            string kml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+                "<kml xmlns=\"http://www.opengis.next/kml/2.2\">\n" +
+                "\t<Placemark>\n" +
+                "\t\t<name>" + trail.TrailName + "</name>\n";
+
+            // Deserialize into Linestring, then Reserialize into KML
+            GeoJsonReader geoJsonReader = new GeoJsonReader();
+            KMLWriter kMLWriter = new KMLWriter();
+
+            // Iterate through each line
+            foreach (var segment in _plotTrails)
+            {
+
+                kml += kMLWriter.Write(geoJsonReader.Read<LineString>(segment.SegmentPath));
+            }
+
+            // Close the KML
+            kml += "\t</Placemark>\n" +
+                "</kml>";
+
+            Console.WriteLine(kml);
+            await BlazorDownloadFileService.DownloadFileAsync(trail.TrailName + ".kml", Encoding.ASCII.GetBytes(kml));
         }
 
         //******************************************************************

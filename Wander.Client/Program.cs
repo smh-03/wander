@@ -25,7 +25,8 @@ namespace Wander.Client
             builder.Services.AddScoped<UserPointService>();
             builder.Services.AddScoped<SessionTokenService>();
             builder.Services.AddBlazoredLocalStorage();
-            
+            builder.Services.AddBlazorDownloadFile();
+
             // Build and run the app
             await builder.Build().RunAsync();
         }

@@ -233,6 +233,7 @@
                                         @(renamingTrails.Contains(trail.TrailID) ? "Cancel" : "Rename")
                                     </Button>
                                     <Button Size="ButtonSize.Small" Danger="true" @onclick="() => ToggleDelete(trail.TrailID)">Delete</Button>
+                                    <Button Size="ButtonSize.Small" @onclick="() => DownloadTrail(trail.TrailID)">Download</Button>
                                     </div>
 
                                     @if (IsRenaming(trail.TrailID))
