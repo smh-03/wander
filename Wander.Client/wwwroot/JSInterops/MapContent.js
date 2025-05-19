@@ -27,6 +27,66 @@ export function showLayer() {
     }
 }
 
+//******************************************************************
+// Toggle between kilometers and miles
+export function toggleDistanceUnit() {
+    // Toggle the unit
+    mapVars.distanceUnit = mapVars.distanceUnit === 'km' ? 'mi' : 'km';
+
+    console.log("Distance unit toggled to:", mapVars.distanceUnit);
+
+    // If we have trails loaded, refresh them to update the popups
+    if (mapVars.has_data) {
+        // Force a refresh of the data to update all popups
+        mapVars.map.dotNetHelper.invokeMethodAsync('AddAllTrailsBounded');
+    }
+
+    // Return the current unit for UI updates
+    return mapVars.distanceUnit;
+}
+
+//******************************************************************
+// Get current distance unit
+export function getCurrentDistanceUnit() {
+    return mapVars.distanceUnit;
+}
+
+//*******************************************************************
+//Creates the toggle
+export function createDistanceUnitControl() {
+    L.Control.DistanceUnit = L.Control.extend({
+        options: {
+            position: 'bottomright'
+        },
+
+        onAdd: function (map) {
+            // Create control container
+            const container = L.DomUtil.create('div', 'leaflet-control leaflet-control-distance-unit');
+            container.style.backgroundColor = 'white';
+            container.style.padding = '5px 10px';
+            container.style.borderRadius = '4px';
+            container.style.boxShadow = '0 1px 5px rgba(0,0,0,0.4)';
+            container.style.cursor = 'pointer';
+
+            // Initial text value
+            container.innerHTML = `Distance unit: <b>${mapVars.distanceUnit === 'km' ? 'kilometers' : 'miles'}</b>`;
+
+            // Add click event
+            L.DomEvent.on(container, 'click', function (e) {
+                L.DomEvent.stopPropagation(e);
+                // Toggle the unit
+                const newUnit = toggleDistanceUnit();
+                // Update the display text
+                container.innerHTML = `Distance unit: <b>${newUnit === 'km' ? 'kilometers' : 'miles'}</b>`;
+            });
+
+            return container;
+        }
+    });
+
+    return new L.Control.DistanceUnit();
+}
+
 //****************************************
 // generates info popup
 function generateTrailPopup(feature) {
@@ -46,7 +106,13 @@ function generateTrailPopup(feature) {
     }
 
     if (distance !== undefined) {
-        popupContent += `<b>Trail Length:</b> ${distance.toFixed(2)} km<br> `;
+        if (mapVars.distanceUnit === 'mi') {
+            // Convert km to miles
+            const distanceMiles = distance * 0.621371;
+            popupContent += `<b>Trail Length:</b> ${distanceMiles.toFixed(2)} mi<br> `;
+        } else {
+            popupContent += `<b>Trail Length:</b> ${distance.toFixed(2)} km<br> `;
+        }
     }
 
     return popupContent || null; // Return null if no data to show
