@@ -379,8 +379,8 @@ namespace Wander.Client.Pages
 
         private async void SubmitTrailFromList(List<string> alltrails, string name = null)
         {
-            if (name != null)
-                trailName = name;
+            if (name == null)
+                name = trailName;
 
             string head = "";
 
