@@ -21,6 +21,12 @@ using Newtonsoft.Json;
 using System;
 using NetTopologySuite.IO.KML;
 using System.Text;
+using AntDesign;
+using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.VisualBasic.FileIO;
+using static System.Net.Mime.MediaTypeNames;
+using System.IO;
+using AntDesign.Core.JsInterop.ObservableApi;
 
 namespace Wander.Client.Pages
 {
@@ -107,7 +113,6 @@ namespace Wander.Client.Pages
             // Iterate through each line
             foreach (var segment in _plotTrails)
             {
-
                 kml += kMLWriter.Write(geoJsonReader.Read<LineString>(segment.SegmentPath));
             }
 
@@ -115,8 +120,60 @@ namespace Wander.Client.Pages
             kml += "\t</Placemark>\n" +
                 "</kml>";
 
-            Console.WriteLine(kml);
+            // Download the completed file
             await BlazorDownloadFileService.DownloadFileAsync(trail.TrailName + ".kml", Encoding.ASCII.GetBytes(kml));
+        }
+
+        private async void UploadTrail(InputFileChangeEventArgs e)
+        {
+            var browserFiles = e.GetMultipleFiles();
+
+            foreach (var browserFile in browserFiles)
+            {
+                if (browserFile != null)
+                {
+                    try
+                    {
+                        var buffer = new byte[browserFile.Size];
+                        await browserFile.OpenReadStream().ReadAsync(buffer);
+                        string kml = System.Text.Encoding.UTF8.GetString(buffer);
+
+                        // get the name
+                        var nameStart = kml.IndexOf("<name>") + "<name>".Length;
+                        var nameEnd = kml.IndexOf("</name>");
+                        string name = kml.Substring(nameStart, nameEnd - nameStart);
+
+                        //loop through and grab all the strings
+                        int linestringStart = kml.IndexOf("<LineString>");
+                        KMLReader kMLReader = new KMLReader();
+                        GeoJsonWriter geoJsonWriter = new GeoJsonWriter();
+                        List<string> trailsegs = new List<string>();
+                        while(linestringStart != -1)
+                        {
+                            var linestringEnd = kml.IndexOf("</LineString>") + "</LineString>".Length;
+
+                            //Get the linestring substring
+                            string linestringString = kml.Substring(linestringStart, linestringEnd - linestringStart);
+
+                            //Convert between formats, add to list
+                            LineString convertedString = (LineString)kMLReader.Read(linestringString);
+                            trailsegs.Add(geoJsonWriter.Write(convertedString));
+
+                            // Crop string
+                            kml = kml[(linestringEnd)..];
+
+                            // Advance
+                            linestringStart = kml.IndexOf("<LineString>");
+                        }
+
+                        SubmitTrailFromList(trailsegs, name);
+                    }
+                    catch (Exception exception)
+                    {
+                        Console.WriteLine(exception.Message);
+                    }
+                }
+            }
         }
 
         //******************************************************************
@@ -317,6 +374,14 @@ namespace Wander.Client.Pages
             StateHasChanged();
 
             List<string> alltrails = await _module.InvokeAsync<List<string>>("GetPlotTrails");
+            SubmitTrailFromList(alltrails);
+        }
+
+        private async void SubmitTrailFromList(List<string> alltrails, string name = null)
+        {
+            if (name != null)
+                trailName = name;
+
             string head = "";
 
             List<TrailSegment> trailsegs = new List<TrailSegment>();
@@ -345,7 +410,7 @@ namespace Wander.Client.Pages
 
                 var newTrail = new Trail
                 {
-                    TrailName = trailName,
+                    TrailName = name,
                     TrailHead = head
                 };
 
