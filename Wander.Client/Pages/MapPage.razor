@@ -120,12 +120,27 @@
                            OnInput="@(e => _search_name = e.Value?.ToString())"
                            class="search-main" />
 
+                           <div class="units-toggle">
+                                <Button Ghost 
+                                    Type="@(useMetric ? ButtonType.Primary : ButtonType.Default)"
+                                    OnClick="@(() => ToggleUnits(true))"
+                                    class="unit-button">
+                                    km
+                                </Button>
+                                <Button Ghost 
+                                    Type="@(!useMetric ? ButtonType.Primary : ButtonType.Default)"
+                                    OnClick="@(() => ToggleUnits(false))"
+                                    class="unit-button">
+                                    mi
+                                </Button>
+                           </div>
+
                     <AntDesign.InputNumber @bind-Value="_search_min_len" 
-                                           Placeholder="Min length (km)" 
+                                           Placeholder="@($"Min length ({(useMetric ? "km" : "mi")}")" 
                                            class="search-filter" />
 
                     <AntDesign.InputNumber @bind-Value="_search_max_len" 
-                                           Placeholder="Max length (km)" 
+                                           Placeholder="@($"Max length ({(useMetric ? "km" : "mi")}")" 
                                            class="search-filter" />
 
                     <AntDesign.InputNumber @bind-Value="_search_elevation" 
@@ -151,22 +166,22 @@
 
                 @if (_searchResults.Any())
                 {
-                   <div class="search-results sidebar-section">
+                    <div class="search-results sidebar-section">
                         @foreach (var trail in _searchResults)
                         {
                             <div class="search-result-item">
-                                 <Button Ghost 
-                                          @onclick="() => ZoomToTrail(trail)" 
-                                          Block 
-                                          style="height: auto; padding: 4px 6px; text-align: left;">
-                                     <div style="white-space: normal; word-wrap: break-word;">
-                                         <span>@trail.TrailName</span>
-                                         <span class="trail-info">@Math.Round(trail.TrailLength, 2) km</span>
-                                     </div>
-                                 </Button>
+                                <Button Ghost 
+                                        @onclick="() => ZoomToTrail(trail)" 
+                                        Block 
+                                        style="height: auto; padding: 4px 6px; text-align: left;">
+                                   <div style="white-space: normal; word-wrap: break-word;">
+                                        <span>@trail.TrailName</span>
+                                        <span class="trail-info">@Math.Round(trail.TrailLength, 2) @(useMetric ? "km" : "mi")</span>
+                                   </div>
+                                </Button>
                             </div>
                         }
-                   </div>
+                    </div>
                 }
             </SubMenu>
 
@@ -532,6 +547,28 @@
     color: rgba(255, 255, 255, 0.85);
     margin-top: 3px;
     }
+
+    .units-toggle {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 10px;
+    gap: 5px;
+}
+
+.unit-button {
+    flex: 1;
+    max-width: 60px;
+}
+
+.unit-button:global(.ant-btn-ghost) {
+    color: white;
+    border-color: white;
+}
+
+.unit-button:global(.ant-btn-ghost.ant-btn-primary) {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
 
     /* SubMenu styling */
     .sidebar-submenu {
