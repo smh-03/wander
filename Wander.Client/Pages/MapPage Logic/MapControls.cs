@@ -15,12 +15,27 @@ using Newtonsoft.Json.Linq;
 using Microsoft.AspNetCore.Components;
 using System.Text.Json.Nodes;
 using System.Net.Http.Json;
+using NetTopologySuite.Triangulate;
+using Blazor.DownloadFileFast.Interfaces;
+using Newtonsoft.Json;
+using System;
+using NetTopologySuite.IO.KML;
+using System.Text;
+using AntDesign;
+using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.VisualBasic.FileIO;
+using static System.Net.Mime.MediaTypeNames;
+using System.IO;
+using AntDesign.Core.JsInterop.ObservableApi;
 
 namespace Wander.Client.Pages
 {
     // Functions here should directly relate to some html element on the map
     public partial class MapPage
     {
+        [Inject]
+        IBlazorDownloadFileService BlazorDownloadFileService { get; set; }
+
         // Holds reference to the JS module for map-related functions.
         private IJSObjectReference? _module;
         private DotNetObjectReference<MapPage>? _objRef;
@@ -78,6 +93,87 @@ namespace Wander.Client.Pages
             JsonNode coordinatesNode = geometryNode["coordinates"];
 
             await _module.InvokeVoidAsync("loadMapLocation", (double)coordinatesNode[0], (double)coordinatesNode[1]);
+        }
+
+        private async void DownloadTrail(int id)
+        {
+            var trail = await wayservice.GetTrail(id);
+            _plotTrails = await wayservice.GetPlotTrailsAsync(id);
+
+            // KML header
+            string kml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+                "<kml xmlns=\"http://www.opengis.next/kml/2.2\">\n" +
+                "\t<Placemark>\n" +
+                "\t\t<name>" + trail.TrailName + "</name>\n";
+
+            // Deserialize into Linestring, then Reserialize into KML
+            GeoJsonReader geoJsonReader = new GeoJsonReader();
+            KMLWriter kMLWriter = new KMLWriter();
+
+            // Iterate through each line
+            foreach (var segment in _plotTrails)
+            {
+                kml += kMLWriter.Write(geoJsonReader.Read<LineString>(segment.SegmentPath));
+            }
+
+            // Close the KML
+            kml += "\t</Placemark>\n" +
+                "</kml>";
+
+            // Download the completed file
+            await BlazorDownloadFileService.DownloadFileAsync(trail.TrailName + ".kml", Encoding.ASCII.GetBytes(kml));
+        }
+
+        private async void UploadTrail(InputFileChangeEventArgs e)
+        {
+            var browserFiles = e.GetMultipleFiles();
+
+            foreach (var browserFile in browserFiles)
+            {
+                if (browserFile != null)
+                {
+                    try
+                    {
+                        var buffer = new byte[browserFile.Size];
+                        await browserFile.OpenReadStream().ReadAsync(buffer);
+                        string kml = System.Text.Encoding.UTF8.GetString(buffer);
+
+                        // get the name
+                        var nameStart = kml.IndexOf("<name>") + "<name>".Length;
+                        var nameEnd = kml.IndexOf("</name>");
+                        string name = kml.Substring(nameStart, nameEnd - nameStart);
+
+                        //loop through and grab all the strings
+                        int linestringStart = kml.IndexOf("<LineString>");
+                        KMLReader kMLReader = new KMLReader();
+                        GeoJsonWriter geoJsonWriter = new GeoJsonWriter();
+                        List<string> trailsegs = new List<string>();
+                        while(linestringStart != -1)
+                        {
+                            var linestringEnd = kml.IndexOf("</LineString>") + "</LineString>".Length;
+
+                            //Get the linestring substring
+                            string linestringString = kml.Substring(linestringStart, linestringEnd - linestringStart);
+
+                            //Convert between formats, add to list
+                            LineString convertedString = (LineString)kMLReader.Read(linestringString);
+                            trailsegs.Add(geoJsonWriter.Write(convertedString));
+
+                            // Crop string
+                            kml = kml[(linestringEnd)..];
+
+                            // Advance
+                            linestringStart = kml.IndexOf("<LineString>");
+                        }
+
+                        SubmitTrailFromList(trailsegs, name);
+                    }
+                    catch (Exception exception)
+                    {
+                        Console.WriteLine(exception.Message);
+                    }
+                }
+            }
         }
 
         //******************************************************************
@@ -278,6 +374,14 @@ namespace Wander.Client.Pages
             StateHasChanged();
 
             List<string> alltrails = await _module.InvokeAsync<List<string>>("GetPlotTrails");
+            SubmitTrailFromList(alltrails);
+        }
+
+        private async void SubmitTrailFromList(List<string> alltrails, string name = null)
+        {
+            if (name == null)
+                name = trailName;
+
             string head = "";
 
             List<TrailSegment> trailsegs = new List<TrailSegment>();
@@ -306,7 +410,7 @@ namespace Wander.Client.Pages
 
                 var newTrail = new Trail
                 {
-                    TrailName = trailName,
+                    TrailName = name,
                     TrailHead = head
                 };
 
