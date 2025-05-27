@@ -7,8 +7,9 @@
 
 import { mapVars } from './MapGlobalVariables.js';
 import { setupSearchControl } from './MapSearchAndMovement.js';
-import { loadOnStop, showLayer, hideLayer, splitTrail, RemovePlottedTrail } from './MapContent.js';
+import { loadOnStop, showLayer, hideLayer, splitTrail, RemovePlottedTrail, createDistanceUnitControl } from './MapContent.js';
 import { getDistance } from './MapUtil.js';
+import './SmoothWheelZoom.js';
 
 // All global variables are reset on page load
 
@@ -53,6 +54,9 @@ function mapAndLayerIntializations() {
         center: [42.9446, -122.1090],
         zoom: 12,
         minZoom: 3,
+        scrollWheelZoom: false,
+        smoothScrollZoom: true,
+        smoothSensitivity: 10,
         maxBounds: bounds,
         maxBoundsViscosity: 1.0,
         layers: [osm, mapVars.geojsonGroup, mapVars.geojsonGroupBuffer, mapVars.markerGroup, mapVars.plottingLayer],
@@ -71,6 +75,11 @@ function mapAndLayerIntializations() {
         "Markers": mapVars.markerGroup,
         "Plotting": mapVars.plottingLayer,
     };
+    mapVars.map.smoothWheelZoom.enable();
+
+    // Add the distance unit toggle control
+    const distanceUnitControl = createDistanceUnitControl();
+    distanceUnitControl.addTo(mapVars.map);
 
     return mapVars.map;
 }
@@ -168,6 +177,16 @@ function mapEventIntializations(dotNetHelper) {
     // Sets window events
     // Document events can be set here, but won't run on page changebacks
 }
+
+// Prevents the web page itself from being zoomed into
+document.addEventListener('wheel', function (e) {
+    const mapContainer = mapVars.map.getContainer();
+
+    // Check if the cursor is over the map
+    if (!mapContainer.contains(e.target)) {
+        e.preventDefault();
+    }
+}, { passive: false });
 
 // Adds a function to window so it can be accessed globally.
 // Helper is an object (a MapPage instance), so it can be remembered.

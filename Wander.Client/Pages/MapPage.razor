@@ -233,8 +233,16 @@
 
             @if (loggedIn)
             {
-                <SubMenu Key="UserTrailDataOptions" TitleTemplate=UserTrailsMenu Class="sidebar-submenu">
-                    <div class="trail-list sidebar-section">
+                <SubMenu Key="UserTrailDataOptions" TitleTemplate=UserTrailsMenu>
+                    <InputFile id="fileInput" OnChange="UploadTrail" hidden multiple accept=".kml"/>
+
+                    <Upload>
+                        <label class="ant-btn" for="fileInput">
+                            <Icon Type="@IconType.Outline.Upload" />
+                            Click to Upload
+                        </label>
+                    </Upload>
+                    <div class="trail-list" style="max-height: 300px; overflow-y: auto;">
                         @foreach (var trail in usersTrails)
                         {
                             <div class="trail-dropdown">
@@ -246,17 +254,23 @@
 
                                 @if (IsExpanded(trail.TrailID))
                                 {
-                                    <div class="trail-actions-grid">
-                                        <Button Size="ButtonSize.Small" @onclick="() => ViewTrail(trail.TrailID)">View</Button>
-                                        <Button Size="ButtonSize.Small"
-                                            OnClick="@(() => ToggleEdit(trail.TrailID))">
-                                            @(editingTrails.Contains(trail.TrailID) ? "Cancel" : "Edit")
-                                        </Button>
-                                        <Button Size="ButtonSize.Small"
-                                            OnClick="@(() => ToggleRename(trail.TrailID))">
-                                            @(renamingTrails.Contains(trail.TrailID) ? "Cancel" : "Rename")
-                                        </Button>
-                                        <Button Size="ButtonSize.Small" Danger="true" @onclick="() => ToggleDelete(trail.TrailID)">Delete</Button>
+                                    <div class="trail-actions-grid" style="
+                                        display: grid;
+                                        grid-template-columns: repeat(2, 1fr);
+                                        gap: 5px;
+                                        margin-top: 5px;
+                                    ">
+                                    <Button Size="ButtonSize.Small" @onclick="() => ViewTrail(trail.TrailID)">View</Button>
+                                    <Button Size="ButtonSize.Small"
+                                        OnClick="@(() => ToggleEdit(trail.TrailID))">
+                                        @(editingTrails.Contains(trail.TrailID) ? "Cancel" : "Edit")
+                                    </Button>
+                                    <Button Size="ButtonSize.Small"
+                                        OnClick="@(() => ToggleRename(trail.TrailID))">
+                                        @(renamingTrails.Contains(trail.TrailID) ? "Cancel" : "Rename")
+                                    </Button>
+                                    <Button Size="ButtonSize.Small" Danger="true" @onclick="() => ToggleDelete(trail.TrailID)">Delete</Button>
+                                    <Button Size="ButtonSize.Small" @onclick="() => DownloadTrail(trail.TrailID)">Download</Button>
                                     </div>
 
                                     @if (IsRenaming(trail.TrailID))
