@@ -72,6 +72,10 @@ namespace Wander.Client.Pages
         // For the list of custom trails
         private List<TrailSegment> _plotTrails = new List<TrailSegment>();
 
+        private bool useMetric = true;
+        private double MilesToKm(double miles) => miles * 1.60934;
+        private double KmToMiles(double km) => km / 1.60934;
+
         //******************************************************************
         private async void ViewTrail(int id)
         {
