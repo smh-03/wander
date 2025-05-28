@@ -16,7 +16,8 @@
     <header class="top-bar">
         <div class="top-bar-content">
             <div class="app-title">
-                <h2>Wander</h2>
+                <img src="/images/WanderLogo2.png" alt="Logo" class="app-logo" />
+                <h2 class="app-heading">Wander</h2>
             </div>
             <div class="top-bar-actions">
                 @if (!loggedIn)
@@ -402,7 +403,14 @@
     }
 
     .app-title {
-        flex-shrink: 0; /* Prevents the title from shrinking */
+        display: flex;
+        align-items: center;
+        gap: 0.5rem; /* space between image and h2 */
+    }
+
+    .app-logo {
+        height: 50px; /* or whatever size works best */
+        width: auto;
     }
 
     .top-bar-actions {
@@ -415,6 +423,17 @@
         display: flex;
         align-items: center;
         gap: 0.5rem;
+    }
+    
+    .app-heading {
+        font-weight: bold;
+        color: #90ee90; /* light green */
+        text-shadow:
+            -2px -2px 0 #5c4033, /* dark brown outline */
+             2px -2px 0 #5c4033,
+            -2px  2px 0 #5c4033,
+             2px  2px 0 #5c4033;
+        margin: 0; /* optional: removes default h2 spacing */
     }
 
     /* Map */
