@@ -122,7 +122,7 @@ function mapControlIntializations() {
 
 
     //Set up the custom search bar
-    setupSearchControl();
+    //setupSearchControl();
 
     //Load the trails around the starting location
     //mapVars.map.dotNetHelper.invokeMethodAsync('AddInitialTrails');
