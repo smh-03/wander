@@ -6,7 +6,6 @@
  ***********************************************/
 
 import { mapVars } from './MapGlobalVariables.js';
-import { setupSearchControl } from './MapSearchAndMovement.js';
 import { loadOnStop, showLayer, hideLayer, splitTrail, RemovePlottedTrail, createDistanceUnitControl } from './MapContent.js';
 import { getDistance } from './MapUtil.js';
 import './SmoothWheelZoom.js';
@@ -120,10 +119,6 @@ function mapControlIntializations() {
         option1: "value",     // Replace with actual options if needed
     });
 
-
-    //Set up the custom search bar
-    setupSearchControl();
-
     //Load the trails around the starting location
     //mapVars.map.dotNetHelper.invokeMethodAsync('AddInitialTrails');
 
@@ -155,15 +150,6 @@ function mapEventIntializations(dotNetHelper) {
             else {
                 showLayer();
             }
-        }
-    });
-
-    mapVars.map.on('geosearch/showlocation', function (event) {
-        if (event.location.isCustom) {
-            console.log("Selected a custom trail:", event.location.label);
-            // Use x and y properties
-        } else {
-            console.log("Selected a default result:", event.location.label);
         }
     });
 
