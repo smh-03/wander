@@ -5,8 +5,6 @@
  */
 
 import { mapVars } from './MapGlobalVariables.js'
-import { CustomSearchProvider } from './JSClasses.js';
-
 
 //******************************************************************
 // Gets the coordinates from user input and sets map location to that area
