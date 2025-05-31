@@ -191,27 +191,6 @@
                     </div>
                 }
             </SubMenu>
-
-            @{
-                RenderFragment LoadMenu =
-                    @<span>
-                        <Icon Type="@IconType.Outline.Stock"/>
-                        <span>Trail Loading</span>
-                    </span>;
-            }
-            <SubMenu Key="LoadOptions" TitleTemplate=LoadMenu Class="sidebar-submenu">
-                <div class="sidebar-section">
-                    <Slider 
-                    TValue="double" 
-                    DefaultValue="12" 
-                    TooltipPlacement="Placement.Top" 
-                    OnAfterChange="SetZoomThreshold" 
-                    @bind-Value="_zoomThreshold" 
-                    Min="1" Max="20"
-                    />
-                    <Button Ghost @onclick="ToggleLoadingTrails" class="submenu-button">Dynamic trail loading: @_loadingSetting</Button>
-                </div>
-            </SubMenu>
             
             @{
                 RenderFragment PlotMenu =
