@@ -196,13 +196,15 @@
                 </div>
             }
             
-            @{
+
+
+            @if (loggedIn)
+            {
                 RenderFragment PlotMenu =
                     @<span>
                         <Icon Type="@IconType.Outline.Highlight" />
                         <span>Plotting</span>
                     </span>;
-            }
             <SubMenu Key="PlotOptions" TitleTemplate=PlotMenu Class="sidebar-submenu">
                 <div class="sidebar-section">
                     @if (loggedIn)
@@ -213,16 +215,12 @@
                 </div>
             </SubMenu>
             
-            @{
                 RenderFragment UserTrailsMenu =
                 @<span>
                     <Icon Type="@IconType.Outline.UnorderedList" />
                     <span>Your Trails</span>
                 </span>;
-            }
 
-            @if (loggedIn)
-            {
                 <SubMenu Key="UserTrailDataOptions" TitleTemplate=UserTrailsMenu>
                     <InputFile id="fileInput" OnChange="UploadTrail" hidden multiple accept=".kml"/>
 
