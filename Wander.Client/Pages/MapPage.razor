@@ -119,78 +119,82 @@
                         <span>Search Trails</span>
                     </span>;
             }
-            <SubMenu Key="SearchOptions" TitleTemplate=SearchMenu Class="sidebar-submenu">
-                <div class="trail-search-container sidebar-section">
-                    <Input @bind-Value="_search_name" 
-                           Placeholder="Trail name" 
-                           OnKeyDown="HandleKeyPress"
-                           OnInput="@(e => _search_name = e.Value?.ToString())"
-                           class="search-main" />
-
-                           <div class="units-toggle">
-                                <Button Ghost 
-                                    Type="@(useMetric ? ButtonType.Primary : ButtonType.Default)"
-                                    OnClick="@(() => ToggleUnits(true))"
-                                    class="unit-button">
-                                    km
-                                </Button>
-                                <Button Ghost 
-                                    Type="@(!useMetric ? ButtonType.Primary : ButtonType.Default)"
-                                    OnClick="@(() => ToggleUnits(false))"
-                                    class="unit-button">
-                                    mi
-                                </Button>
-                           </div>
-
-                    <AntDesign.InputNumber @bind-Value="_search_min_len" 
-                                           Placeholder="@($"Min length ({(useMetric ? "km" : "mi")}")" 
-                                           class="search-filter" />
-
-                    <AntDesign.InputNumber @bind-Value="_search_max_len" 
-                                           Placeholder="@($"Max length ({(useMetric ? "km" : "mi")}")" 
-                                           class="search-filter" />
-
-                    <AntDesign.InputNumber @bind-Value="_search_elevation" 
-                                           Placeholder="Max elevation gain (m)" 
-                                           class="search-filter" />
-
-                    @if (_userLongitude != null && _userLatitude != null)
-                    {
-                        <label class="slider-label">Distance from current location</label>
-                        <Slider TValue="double"
-                                DefaultValue="400"
-                                TooltipPlacement="Placement.Top"
-                                OnAfterChange="SetZoomThreshold"
-                                @bind-Value="_search_distance"
-                                Min="0" Max="500"
-                                class="search-slider" />
-                    }
-
-                    <div class="search-buttons">
-                        <Button Ghost @onclick="SearchAsync">Search</Button>
-                    </div>
+            <div class="trail-search-container sidebar-section">
+                <div class="search-container">
+                    <svg class="search-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M12.9 14.32a8 8 0 111.414-1.414l4.387 4.387-1.414 1.414-4.387-4.387zM8 14a6 6 0 100-12 6 6 0 000 12z" clip-rule="evenodd" />
+                    </svg>
+                    <h5>Search Trails</h5>
                 </div>
+                <Input @bind-Value="_search_name" 
+                        Placeholder="Trail name" 
+                        OnKeyDown="HandleKeyPress"
+                        OnInput="@(e => _search_name = e.Value?.ToString())"
+                        class="search-main" />
 
-                @if (_searchResults.Any())
+                        <div class="units-toggle">
+                            <Button Ghost 
+                                Type="@(useMetric ? ButtonType.Primary : ButtonType.Default)"
+                                OnClick="@(() => ToggleUnits(true))"
+                                class="unit-button">
+                                km
+                            </Button>
+                            <Button Ghost 
+                                Type="@(!useMetric ? ButtonType.Primary : ButtonType.Default)"
+                                OnClick="@(() => ToggleUnits(false))"
+                                class="unit-button">
+                                mi
+                            </Button>
+                        </div>
+
+                <AntDesign.InputNumber @bind-Value="_search_min_len" 
+                                        Placeholder="@($"Min length ({(useMetric ? "km" : "mi")}")" 
+                                        class="search-filter" />
+
+                <AntDesign.InputNumber @bind-Value="_search_max_len" 
+                                        Placeholder="@($"Max length ({(useMetric ? "km" : "mi")}")" 
+                                        class="search-filter" />
+
+                <AntDesign.InputNumber @bind-Value="_search_elevation" 
+                                        Placeholder="Max elevation gain (m)" 
+                                        class="search-filter" />
+
+                @if (_userLongitude != null && _userLatitude != null)
                 {
-                    <div class="search-results sidebar-section">
-                        @foreach (var trail in _searchResults)
-                        {
-                            <div class="search-result-item">
-                                <Button Ghost 
-                                        @onclick="() => ZoomToTrail(trail)" 
-                                        Block 
-                                        style="height: auto; padding: 4px 6px; text-align: left;">
-                                   <div style="white-space: normal; word-wrap: break-word;">
-                                        <span>@trail.TrailName</span>
-                                        <span class="trail-info">@Math.Round(trail.TrailLength, 2) @(useMetric ? "km" : "mi")</span>
-                                   </div>
-                                </Button>
-                            </div>
-                        }
-                    </div>
+                    <label class="slider-label">Distance from current location</label>
+                    <Slider TValue="double"
+                            DefaultValue="400"
+                            TooltipPlacement="Placement.Top"
+                            OnAfterChange="SetZoomThreshold"
+                            @bind-Value="_search_distance"
+                            Min="0" Max="500"
+                            class="search-slider" />
                 }
-            </SubMenu>
+
+                <div class="search-buttons">
+                    <Button Ghost @onclick="SearchAsync">Search</Button>
+                </div>
+            </div>
+
+            @if (_searchResults.Any())
+            {
+                <div class="search-results sidebar-section">
+                    @foreach (var trail in _searchResults)
+                    {
+                        <div class="search-result-item">
+                            <Button Ghost 
+                                    @onclick="() => ZoomToTrail(trail)" 
+                                    Block 
+                                    style="height: auto; padding: 4px 6px; text-align: left;">
+                                <div style="white-space: normal; word-wrap: break-word;">
+                                    <span>@trail.TrailName</span>
+                                    <span class="trail-info">@Math.Round(trail.TrailLength, 2) @(useMetric ? "km" : "mi")</span>
+                                </div>
+                            </Button>
+                        </div>
+                    }
+                </div>
+            }
             
             @{
                 RenderFragment PlotMenu =
@@ -344,8 +348,7 @@
 
     .sidebar-green {
         width: 250px;
-        background-color: #a5d6a7;
-        /* padding: 1rem; -- REMOVED THIS LINE */
+        background-color: #516272;
         overflow-y: auto;
         flex-shrink: 0;
     }
@@ -362,7 +365,7 @@
         left: 0;
         right: 0;
         height: 60px;
-        background-color: #2e7d32;
+        background-color: #001529;
         z-index: 1000;
     }
 
@@ -398,6 +401,31 @@
         gap: 1rem; /* Space between login and help buttons */
     }
 
+        .search-container {
+        display: flex;
+        align-items: flex-start;
+        justify-content: flex-start;
+        color: white;
+        padding-top: 20px;
+    }
+
+        .search-container h5 {
+        color: white;
+        font-size: 15px;
+        text-align: left;
+    }
+
+    .search-results {
+    max-height: 200px; /* or any height you want */
+    overflow-y: auto;  /* enables scrolling if content exceeds max-height */
+}
+
+    .search-icon {
+        width: 20px;
+        height: 20px;
+        margin-right: 8px;
+    }
+
     .user-info {
         display: flex;
         align-items: center;
@@ -406,12 +434,12 @@
     
     .app-heading {
         font-weight: bold;
-        color: #90ee90; /* light green */
+        color: #FFFFFF; /* light green */
         text-shadow:
-            -2px -2px 0 #5c4033, /* dark brown outline */
-             2px -2px 0 #5c4033,
-            -2px  2px 0 #5c4033,
-             2px  2px 0 #5c4033;
+            -2px -2px 0 #001529, /* dark brown outline */
+             2px -2px 0 #001529,
+            -2px  2px 0 #001529,
+             2px  2px 0 #001529;
         margin: 0; /* optional: removes default h2 spacing */
     }
 
