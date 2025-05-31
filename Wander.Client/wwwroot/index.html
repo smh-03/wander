@@ -48,6 +48,29 @@
     <script src="Leaflet.RevealOSM.js"></script>
     <script src="https://unpkg.com/leaflet-geosearch@latest/dist/bundle.min.js"></script>
     <script src="https://unpkg.com/chroma-js@2.1.0/chroma.min.js"></script>
+    <style>
+        /* Custom icon for erase all control */
+        .custom-erase-all-icon {
+            background-image: url('/images/trash.png') !important;
+            background-size: 16px 16px !important; /* Adjust size as needed */
+            background-repeat: no-repeat !important;
+            background-position: center !important;
+            width: 30px !important;
+            height: 30px !important;
+            cursor: pointer !important;
+        }
+
+            /* Remove any default background or icon */
+            .custom-erase-all-icon::before {
+                content: '' !important;
+            }
+
+            /* Hover effect (optional) */
+            .custom-erase-all-icon:hover {
+                background-color: rgba(0, 0, 0, 0.1) !important;
+            }
+    </style>
 </body>
+
 
 </html>
