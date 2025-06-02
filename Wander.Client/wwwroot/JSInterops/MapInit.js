@@ -63,11 +63,13 @@ function mapAndLayerIntializations() {
     });
 
     // Adds ruler to map
-    L.control.scale({
+    const scaleControl = L.control.scale({
         position: 'bottomleft',
         metric: true,
         imperial: true
     }).addTo(mapVars.map);
+
+    scaleControl.getContainer().classList.add('custom-scale-control');
 
     // Setup layer controls
     mapVars.baseMaps = {

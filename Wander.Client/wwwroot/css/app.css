@@ -122,3 +122,18 @@ button {
     font-size: 1.5rem;
     color: #555;
 }
+
+.custom-scale-control {
+    font-size: 18px !important;
+    height: 40px !important;
+    min-width: 150px !important;
+    max-width: 150px !important;
+    padding: 5px 10px !important;
+    white-space: nowrap;
+}
+
+.custom-scale-control .leaflet-control-scale-line {
+    height: 8px !important;
+    background: black !important;
+    border-top: 3px solid black !important;
+}
