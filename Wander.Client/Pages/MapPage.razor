@@ -13,98 +13,105 @@
 @inject Wander.Client.APIs.SessionTokenService sessionTokenService
 
 <Layout Class="overall-layout">
-    <Sider Collapsible Class="sidebar-green">
-        <!-- Login Section at the top of the sidebar -->
-        <div class="sidebar-header">
-            @if (!loggedIn)
-            {
-                <Dropdown Trigger="@(new Trigger[] { Trigger.Click })">
-                    <Overlay>
-                        @if (!registering)
-                        {
-                            <Form 
-                                  Class="login-form"
-                                  Model="@currentUser"
-                                  @ref="logInForm"
-                                  OnFinish="OnFinishLogIn"
-                                  OnFinishFailed="OnFinishFailedLogIn"
-                                  LabelColSpan="12"
-                                  WrapperColSpan="16">
-                                <FormItem Label="User Name">
-                                    <Input @bind-Value="@context.Username" />
-                                </FormItem>
-                                <FormItem Label="Password">
-                                    <InputPassword @bind-Value="@context.Password" />
-                                </FormItem>
-                                <FormItem WrapperColOffset="8" WrapperColSpan="16">
-                                    <Checkbox @bind-Value="stayLoggedIn">Remember me</Checkbox>
-                                </FormItem>
-                                <FormItem WrapperColOffset="8" WrapperColSpan="16">
-                                    <Button Type="ButtonType.Primary" HtmlType="submit">
-                                        Submit
-                                    </Button>
-                                </FormItem>
-                                <FormItem WrapperColOffset="8" WrapperColSpan="16">
-                                    <Button Type="ButtonType.Link" OnClick="@(e => registering = true)">
-                                        Don't have an account?
-                                    </Button>
-                                </FormItem>
-                            </Form>
-                        }
+    <header class="top-bar">
+        <div class="top-bar-content">
+            <div class="app-title">
+                <img src="/images/WanderLogo2.png" alt="Logo" class="app-logo" />
+                <h2 class="app-heading">Wander</h2>
+            </div>
+            <div class="top-bar-actions">
+                @if (!loggedIn)
+                {
+                    <Dropdown Trigger="@(new Trigger[] { Trigger.Click })">
+                        <Overlay>
+                            @if (!registering)
+                            {
+                                <Form 
+                                      Class="login-form"
+                                      Model="@currentUser"
+                                      @ref="logInForm"
+                                      OnFinish="OnFinishLogIn"
+                                      OnFinishFailed="OnFinishFailedLogIn"
+                                      LabelColSpan="12"
+                                      WrapperColSpan="16">
+                                    <FormItem Label="User Name">
+                                        <Input @bind-Value="@context.Username" />
+                                    </FormItem>
+                                    <FormItem Label="Password">
+                                        <InputPassword @bind-Value="@context.Password" />
+                                    </FormItem>
+                                    <FormItem WrapperColOffset="8" WrapperColSpan="16">
+                                        <Checkbox @bind-Value="stayLoggedIn">Remember me</Checkbox>
+                                    </FormItem>
+                                    <FormItem WrapperColOffset="8" WrapperColSpan="16">
+                                        <Button Type="ButtonType.Primary" HtmlType="submit">
+                                            Submit
+                                        </Button>
+                                    </FormItem>
+                                    <FormItem WrapperColOffset="8" WrapperColSpan="16">
+                                        <Button Type="ButtonType.Link" OnClick="@(e => registering = true)">
+                                            Don't have an account?
+                                        </Button>
+                                    </FormItem>
+                                </Form>
+                            }
                         
-                        @if (registering)
-                        {
-                            <Form
-                                Class="register-form"
-                                @ref="registerForm"
-                                Model="@currentUser"
-                                OnFinish="OnFinishRegister"
-                                OnFinishFailed="OnFinishFailedRegister"
-                                LabelColSpan="12"
-                                WrapperColSpan="16">
-                                <FormItem Label="User Name">
-                                    <Input @bind-Value="@context.Username" />
-                                </FormItem>
-                                <FormItem Label="Password">
-                                    <InputPassword @bind-Value="@currentUser.Password" @oninput="UpdatePasswordStrength"/>
-                                    <pre>@passwordStrengthMessage</pre>
-                                </FormItem>
-                                <FormItem Label="Retype Password">
-                                    <InputPassword @bind-Value="@confirmPassword" />
-                                </FormItem>
-                                <FormItem WrapperColOffset="8" WrapperColSpan="16">
-                                    <Button Type="ButtonType.Primary" HtmlType="submit">
-                                        Register
-                                    </Button>
-                                </FormItem>
-                                <FormItem WrapperColOffset="8" WrapperColSpan="16">
-                                    <Button Type="ButtonType.Link" OnClick="@(e => registering = false)">
-                                        Already have an account?
-                                    </Button>
-                                </FormItem>
-                            </Form>
-                        }
-                    </Overlay>
-                    <Unbound>
-                        <Button class="login-sidebar-button" RefBack=@context>
-                            <Icon Type="@IconType.Outline.User" /> @(loggedIn ? currentUser.Username : "Log In") <Icon Type="@IconType.Outline.Down"/>
-                        </Button>
-                    </Unbound>
-                </Dropdown>
-            }
-            @if(loggedIn)
-            {
-                <div class="user-info">
-                    <span class="welcome-text">Hello, @currentUser.Username</span>
-                    <Button class="logout-sidebar-button" OnClick="LogOut">Log Out</Button>
-                </div>
-            }
-            <Button class="help-sidebar-button" OnClick="ShowHelp">
-                <Icon Type="@IconType.Outline.QuestionCircle" /> Help
-            </Button>
+                            @if (registering)
+                            {
+                                <Form
+                                    Class="login-form"
+                                    @ref="registerForm"
+                                    Model="@currentUser"
+                                    OnFinish="OnFinishRegister"
+                                    OnFinishFailed="OnFinishFailedRegister"
+                                    LabelColSpan="12"
+                                    WrapperColSpan="16">
+                                    <FormItem Label="User Name">
+                                        <Input @bind-Value="@context.Username" />
+                                    </FormItem>
+                                    <FormItem Label="Password">
+                                        <InputPassword @bind-Value="@currentUser.Password" @oninput="UpdatePasswordStrength"/>
+                                        <pre>@passwordStrengthMessage</pre>
+                                    </FormItem>
+                                    <FormItem Label="Retype Password">
+                                        <InputPassword @bind-Value="@confirmPassword" />
+                                    </FormItem>
+                                    <FormItem WrapperColOffset="8" WrapperColSpan="16">
+                                        <Button Type="ButtonType.Primary" HtmlType="submit">
+                                            Register
+                                        </Button>
+                                    </FormItem>
+                                    <FormItem WrapperColOffset="8" WrapperColSpan="16">
+                                        <Button Type="ButtonType.Link" OnClick="@(e => registering = false)">
+                                            Already have an account?
+                                        </Button>
+                                    </FormItem>
+                                </Form>
+                            }
+                        </Overlay>
+                        <Unbound>
+                            <Button class="login-sidebar-button" RefBack=@context>
+                                <Icon Type="@IconType.Outline.User" /> @(loggedIn ? currentUser.Username : "Log In") <Icon Type="@IconType.Outline.Down"/>
+                            </Button>
+                        </Unbound>
+                    </Dropdown>
+                }
+                @if(loggedIn)
+                {
+                    <div class="user-info">
+                        <span class="welcome-text">Hello, @currentUser.Username</span>
+                        <Button class="logout-sidebar-button" OnClick="LogOut">Log Out</Button>
+                    </div>
+                }
+                <Button class="help-sidebar-button" OnClick="ShowHelp">
+                    <Icon Type="@IconType.Outline.QuestionCircle" /> Help
+                </Button>
+            </div>
         </div>
-
-        <Menu Theme="MenuTheme.Dark" DefaultSelectedKeys=@(new[]{"1"}) DefaultOpenKeys=@(new[]{"SearchOptions"}) Mode="MenuMode.Inline" Class="sidebar-menu">
+    </header>
+    <div class="main-body">
+        <Sider Collapsible Class="sidebar-green">
+                    <Menu Theme="MenuTheme.Dark" DefaultSelectedKeys=@(new[]{"1"}) DefaultOpenKeys=@(new[]{"SearchOptions"}) Mode="MenuMode.Inline" Class="sidebar-menu">
             @{
                 RenderFragment SearchMenu =
                     @<span>
@@ -112,136 +119,113 @@
                         <span>Search Trails</span>
                     </span>;
             }
-            <SubMenu Key="SearchOptions" TitleTemplate=SearchMenu Class="sidebar-submenu">
-                <div class="trail-search-container sidebar-section">
-                    <Input @bind-Value="_search_name" 
-                           Placeholder="Trail name" 
-                           OnKeyDown="HandleKeyPress"
-                           OnInput="@(e => _search_name = e.Value?.ToString())"
-                           class="search-main" />
-
-                           <div class="units-toggle">
-                                <Button Ghost 
-                                    Type="@(useMetric ? ButtonType.Primary : ButtonType.Default)"
-                                    OnClick="@(() => ToggleUnits(true))"
-                                    class="unit-button">
-                                    km
-                                </Button>
-                                <Button Ghost 
-                                    Type="@(!useMetric ? ButtonType.Primary : ButtonType.Default)"
-                                    OnClick="@(() => ToggleUnits(false))"
-                                    class="unit-button">
-                                    mi
-                                </Button>
-                           </div>
-
-                    <AntDesign.InputNumber @bind-Value="_search_min_len" 
-                                           Placeholder="@($"Min length ({(useMetric ? "km" : "mi")}")" 
-                                           class="search-filter" />
-
-                    <AntDesign.InputNumber @bind-Value="_search_max_len" 
-                                           Placeholder="@($"Max length ({(useMetric ? "km" : "mi")}")" 
-                                           class="search-filter" />
-
-                    <AntDesign.InputNumber @bind-Value="_search_elevation" 
-                                           Placeholder="Max elevation gain (m)" 
-                                           class="search-filter" />
-
-                    @if (_userLongitude != null && _userLatitude != null)
-                    {
-                        <label class="slider-label">Distance from current location</label>
-                        <Slider TValue="double"
-                                DefaultValue="400"
-                                TooltipPlacement="Placement.Top"
-                                OnAfterChange="SetZoomThreshold"
-                                @bind-Value="_search_distance"
-                                Min="0" Max="500"
-                                class="search-slider" />
-                    }
-
-                    <div class="search-buttons">
-                        <Button Ghost @onclick="SearchAsync">Search</Button>
+            <div class="trail-search-container sidebar-section">
+                <div class="search-container">
+                    <div class="search-icon">
+                        <Icon Type="@IconType.Outline.Search"/>
                     </div>
+                    <h5>Search Trails</h5>
                 </div>
+                <Input @bind-Value="_search_name" 
+                        Placeholder="Trail name" 
+                        OnKeyDown="HandleKeyPress"
+                        OnInput="@(e => _search_name = e.Value?.ToString())"
+                        class="search-main" />
 
-                @if (_searchResults.Any())
+                        <div class="units-toggle">
+                            <Button Ghost 
+                                Type="@(useMetric ? ButtonType.Primary : ButtonType.Default)"
+                                OnClick="@(() => ToggleUnits(true))"
+                                class="unit-button">
+                                km
+                            </Button>
+                            <Button Ghost 
+                                Type="@(!useMetric ? ButtonType.Primary : ButtonType.Default)"
+                                OnClick="@(() => ToggleUnits(false))"
+                                class="unit-button">
+                                mi
+                            </Button>
+                        </div>
+
+                <AntDesign.InputNumber @bind-Value="_search_min_len" 
+                                        Placeholder="@($"Min length ({(useMetric ? "km" : "mi")}")" 
+                                        class="search-filter" />
+
+                <AntDesign.InputNumber @bind-Value="_search_max_len" 
+                                        Placeholder="@($"Max length ({(useMetric ? "km" : "mi")}")" 
+                                        class="search-filter" />
+
+                <AntDesign.InputNumber @bind-Value="_search_elevation" 
+                                        Placeholder="Max elevation gain (m)" 
+                                        class="search-filter" />
+
+                @if (_userLongitude != null && _userLatitude != null)
                 {
-                    <div class="search-results sidebar-section">
-                        @foreach (var trail in _searchResults)
-                        {
-                            <div class="search-result-item">
-                                <Button Ghost 
-                                        @onclick="() => ZoomToTrail(trail)" 
-                                        Block 
-                                        style="height: auto; padding: 4px 6px; text-align: left;">
-                                   <div style="white-space: normal; word-wrap: break-word;">
-                                        <span>@trail.TrailName</span>
-                                        <span class="trail-info">@Math.Round(trail.TrailLength, 2) @(useMetric ? "km" : "mi")</span>
-                                   </div>
-                                </Button>
-                            </div>
-                        }
-                    </div>
+                    <label class="slider-label">Distance from current location</label>
+                    <Slider TValue="double"
+                            DefaultValue="400"
+                            TooltipPlacement="Placement.Top"
+                            OnAfterChange="SetZoomThreshold"
+                            @bind-Value="_search_distance"
+                            Min="0" Max="500"
+                            class="search-slider" />
                 }
-            </SubMenu>
 
-            @{
-                RenderFragment LoadMenu =
-                    @<span>
-                        <Icon Type="@IconType.Outline.Stock"/>
-                        <span>Trail Loading</span>
-                    </span>;
-            }
-            <SubMenu Key="LoadOptions" TitleTemplate=LoadMenu Class="sidebar-submenu">
-                <div class="sidebar-section">
-                    <Slider 
-                    TValue="double" 
-                    DefaultValue="12" 
-                    TooltipPlacement="Placement.Top" 
-                    OnAfterChange="SetZoomThreshold" 
-                    @bind-Value="_zoomThreshold" 
-                    Min="1" Max="20"
-                    />
-                    <Button Ghost @onclick="ToggleLoadingTrails" class="submenu-button">Dynamic trail loading: @_loadingSetting</Button>
+                <div class="search-buttons">
+                    <Button Ghost @onclick="SearchAsync">Search</Button>
                 </div>
-            </SubMenu>
-            
-            @{
-                RenderFragment PlotMenu =
-                    @<span>
-                        <Icon Type="@IconType.Outline.Highlight" />
-                        <span>Plotting</span>
-                    </span>;
-            }
-            <SubMenu Key="PlotOptions" TitleTemplate=PlotMenu Class="sidebar-submenu">
-                <div class="sidebar-section">
-                    @if (loggedIn)
+            </div>
+
+            @if (_searchResults.Any())
+            {
+                <div class="search-results sidebar-section">
+                    @foreach (var trail in _searchResults)
                     {
-                        <Button Ghost @onclick="SubmitTrail" class="submenu-button">@saveTrailButtonText</Button>
-                        <Input @bind-Value="trailName" placeholder="Enter Trail Name" class="trail-name-input"/>
+                        <div class="search-result-item">
+                            <Button Ghost 
+                                    @onclick="() => ZoomToTrail(trail)" 
+                                    Block 
+                                    style="height: auto; padding: 4px 6px; text-align: left;">
+                                <div style="white-space: normal; word-wrap: break-word;">
+                                    <span>@trail.TrailName</span>
+                                    <span class="trail-info">@Math.Round(trail.TrailLength, 2) @(useMetric ? "km" : "mi")</span>
+                                </div>
+                            </Button>
+                        </div>
                     }
                 </div>
-            </SubMenu>
-            
-            @{
-                RenderFragment UserTrailsMenu =
-                @<span>
-                    <Icon Type="@IconType.Outline.UnorderedList" />
-                    <span>Your Trails</span>
-                </span>;
             }
 
             @if (loggedIn)
             {
-                <SubMenu Key="UserTrailDataOptions" TitleTemplate=UserTrailsMenu>
+            RenderFragment PlotMenu =
+                @<span>
+                    <Icon Type="@IconType.Outline.Highlight" />
+                    <span>Plotting</span>
+                </span>;
+            <SubMenu Key="PlotOptions" TitleTemplate=PlotMenu Class="sidebar-submenu">
+                <div class="sidebar-section">
+                    <Input @bind-Value="trailName" placeholder="Enter Trail Name" class="trail-name-input"/>
+                    <Button Ghost @onclick="SubmitTrail" class="submenu-button">@saveTrailButtonText</Button>
                     <InputFile id="fileInput" OnChange="UploadTrail" hidden multiple accept=".kml"/>
-
                     <Upload>
                         <label class="ant-btn" for="fileInput">
                             <Icon Type="@IconType.Outline.Upload" />
                             Click to Upload
                         </label>
-                    </Upload>
+                    </Upload>                
+                </div>
+
+
+            </SubMenu>
+            
+                RenderFragment UserTrailsMenu =
+                @<span>
+                    <Icon Type="@IconType.Outline.UnorderedList" />
+                    <span>Your Trails</span>
+                </span>;
+
+                <SubMenu Key="UserTrailDataOptions" TitleTemplate=UserTrailsMenu>
                     <div class="trail-list" style="max-height: 300px; overflow-y: auto;">
                         @foreach (var trail in usersTrails)
                         {
@@ -260,7 +244,6 @@
                                         gap: 5px;
                                         margin-top: 5px;
                                     ">
-                                    <Button Size="ButtonSize.Small" @onclick="() => ViewTrail(trail.TrailID)">View</Button>
                                     <Button Size="ButtonSize.Small"
                                         OnClick="@(() => ToggleEdit(trail.TrailID))">
                                         @(editingTrails.Contains(trail.TrailID) ? "Cancel" : "Edit")
@@ -303,7 +286,8 @@
                 </SubMenu>
             }
         </Menu>
-    </Sider>
+        </Sider>
+    </div>
 
     <Layout Class="content-layout">
         <Header Class="header-layout">
@@ -314,6 +298,8 @@
             <div id="map"/>
         </Content>
     </Layout>
+
+
 </Layout>
 
 <Modal @bind-Visible="helpVisible" Title="Website Navigation Help" Footer="null">
@@ -345,315 +331,128 @@
     </div>
 </Modal>
 
-@code 
-{
-    private bool helpVisible = false;
-
-    private void ShowHelp()
-    {
-        helpVisible = true;
-    }
-
-    private HashSet<int> expandedTrails = new();
-    private HashSet<int> renamingTrails = new();
-    private HashSet<int> deletingTrails = new();
-    private HashSet<int> editingTrails = new();
-    private Dictionary<int, string> renameInputs = new();    
-
-    private void ToggleTrailDropdown(int trailId)
-    {
-        if (!expandedTrails.Add(trailId))
-        {   
-            expandedTrails.Remove(trailId);
-            renamingTrails.Remove(trailId);
-            deletingTrails.Remove(trailId);
-        }
-    }
-
-    private bool IsExpanded(int trailId) => expandedTrails.Contains(trailId);
-    private bool IsRenaming(int trailId) => renamingTrails.Contains(trailId);
-    private bool IsDeleting(int trailId) => deletingTrails.Contains(trailId);
-    private bool IsEditing(int trailId) => editingTrails.Contains(trailId);
-
-    private void ToggleEdit(int trailid)
-    {
-        if (editingTrails.Contains(trailid))
-        {
-            editingTrails.Remove(trailid);
-        }
-        else
-        {
-            EditTrail(trailid);
-            editingTrails.Add(trailid);
-        }
-
-        deletingTrails.Remove(trailid);
-        renamingTrails.Remove(trailid);
-    }
-
-    private void ToggleRename(int trailid)
-    {
-        if (!renameInputs.ContainsKey(trailid))
-            renameInputs[trailid] = usersTrails.FirstOrDefault(t => t.TrailID == trailid)?.TrailName ?? "";
-
-        if (!renamingTrails.Add(trailid))
-        {
-            renamingTrails.Remove(trailid);
-        }
-
-        editingTrails.Remove(trailid);
-        deletingTrails.Remove(trailid);
-    }
-
-    private void ToggleDelete(int trailid)
-    {
-        if (!deletingTrails.Add(trailid))
-        {
-            deletingTrails.Remove(trailid);
-        }
-
-        editingTrails.Remove(trailid);
-        renamingTrails.Remove(trailid);
-    }
-}
-
 <style>
-    .overall-layout {
-        min-height: 100vh;
+    .layout-container {
+        display: flex;
+        flex-direction: column; /* stack vertically */
+        height: 100vh;
     }
 
-    .content-layout {
-        background: #fff;
+    .main-row {
+        display: flex;
+        flex: 1;
+        overflow: hidden;
     }
 
-    .header-layout {
-        padding: 0;
-        background: #377347;
-        position: relative;
-        height: 48px;
-    }
-
-    /* Green sidebar styling */
     .sidebar-green {
-        background-color: #377347;
+        width: 250px;
+        background-color: #182E42;
+        overflow-y: auto;
+        flex-shrink: 0;
     }
 
-    .sidebar-green :global(.ant-menu.ant-menu-dark),
-    .sidebar-green :global(.ant-menu-dark .ant-menu-sub),
-    .sidebar-green :global(.ant-menu.ant-menu-dark .ant-menu-sub) {
-        background-color: #377347;
-    }
-
-    /* Sidebar sections styling */
-    .sidebar-section {
-        padding: 10px;
-        margin-bottom: 15px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .sidebar-section-title {
-        color: white;
-        margin-bottom: 15px;
-        font-size: 18px;
-    }
-
-    .sidebar-header {
-        padding: 15px 10px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-        margin-bottom: 10px;
-    }
-
-    .login-sidebar-button,
-    .logout-sidebar-button,
-    .help-sidebar-button {
-        width: 100%;
-        margin-bottom: 8px;
-        text-align: left;
-        background-color: rgba(255, 255, 255, 0.2);
-        border: none;
-        color: white;
-    }
-
-    .login-sidebar-button:hover,
-    .logout-sidebar-button:hover,
-    .help-sidebar-button:hover {
-        background-color: rgba(255, 255, 255, 0.3);
-        color: white;
-    }
-
-    .user-info {
-        margin-bottom: 10px;
-    }
-
-    .welcome-text {
-        display: block;
-        color: white;
-        margin-bottom: 8px;
-        font-weight: 500;
-    }
-
-    /* Search container styling */
-    .trail-search-container {
-        padding: 10px;
-    }
-
-    .search-main {
-        margin-bottom: 10px;
-        width: 100%;
-    }
-
-    .search-filter {
-        margin-bottom: 10px;
-        width: 100%;
-    }
-
-    .slider-label {
-        color: white;
-        display: block;
-        margin-top: 10px;
-        margin-bottom: 5px;
-    }
-
-    .search-slider {
-        width: 100%;
-        margin-bottom: 15px;
-    }
-
-    .search-buttons {
-        margin-top: 10px;
-    }
-
-    /* Search results */
-    .search-results {
-    max-height: 300px;
-    overflow-y: auto;
-    padding: 10px;
-    }
-
-    .search-result-item {
-    display: block;
-    width: 100%;
-    text-align: left;
-    padding: 8px 10px;
-    margin-bottom: 8px;
-    white-space: normal;
-    line-height: 1.4;
-    font-size: 0.9rem;
-    height: auto !important;
-    min-height: 36px;
-    overflow: visible;
-    }
-
-    .search-result-item :global(.ant-btn-ghost) {
-    height: auto !important;
-    }
-
-    .search-result-item :global(span) {
-    white-space: normal !important;
-    height: auto !important;
-    display: inline-block;
-    }
-
-
-    .search-result-item:hover {
-    background-color: rgba(255, 255, 255, 0.15);
-    }
-
-    .trail-info {
-    display: block;
-    font-size: 0.85rem;
-    color: rgba(255, 255, 255, 0.85);
-    margin-top: 3px;
-    }
-
-    .units-toggle {
-    display: flex;
-    justify-content: center;
-    margin-bottom: 10px;
-    gap: 5px;
-}
-
-.unit-button {
-    flex: 1;
-    max-width: 60px;
-}
-
-.unit-button:global(.ant-btn-ghost) {
-    color: white;
-    border-color: white;
-}
-
-.unit-button:global(.ant-btn-ghost.ant-btn-primary) {
-    background-color: rgba(255, 255, 255, 0.2);
-}
-
-
-    /* SubMenu styling */
-    .sidebar-submenu {
-        margin-top: 10px;
-    }
-
-    .submenu-button {
-        width: 100%;
-        margin-top: 8px;
-        text-align: left;
-    }
-
-    /* Trail list styling */
-    .trail-list {
-        max-height: 300px;
+    .content-area {
+        flex: 1;
+        padding: 1rem;
         overflow-y: auto;
     }
 
-    .trail-dropdown {
-        margin-bottom: 10px;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        padding: 6px;
-        border-radius: 6px;
-        background-color: rgba(255, 255, 255, 0.05);
+.login-form {
+    background-color: rgba(255, 255, 255, 0.1); /* semi-transparent white */
+    backdrop-filter: blur(10px);               /* blur background behind it */
+    -webkit-backdrop-filter: blur(10px);       /* Safari support */
+    border-radius: 4px;                         /* optional: rounded corners */
+    padding: 20px;                              /* optional: inner spacing */
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);  /* optional: subtle shadow */
+}
+
+    .top-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 60px;
+        background-color: #001529;
+        z-index: 1000;
     }
 
-    .trail-dropdown-button {
-        width: 100%;
+    .main-body {
+        margin-top: 60px; /* Keep this */
+        display: flex;
+        flex-direction: row;
+        height: calc(100vh - 60px); /* Subtract top bar height */
+    }
+    .welcome-text {
+        color: white;
+    }
+
+    .top-bar-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 100%;
+        padding: 0 1rem; /* Add some horizontal padding */
+    }
+
+    .app-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem; /* space between image and h2 */
+    }
+
+    .app-logo {
+        height: 50px; /* or whatever size works best */
+        width: auto;
+    }
+
+    .top-bar-actions {
+        display: flex;
+        align-items: center;
+        gap: 1rem; /* Space between login and help buttons */
+    }
+
+        .search-container {
+        display: flex;
+        align-items: flex-start;
+        justify-content: flex-start;
+        color: white;
+        padding-top: 20px;
+    }
+
+        .search-container h5 {
+        color: white;
+        font-size: 15px;
         text-align: left;
         padding: 5px;
     }
 
-    .trail-name {
-        margin: 0;
-        color: white;
+    .search-results {
+    max-height: 200px; /* or any height you want */
+    overflow-y: auto;  /* enables scrolling if content exceeds max-height */
+}
+
+    .search-icon {
+        width: 20px;
+        height: 20px;
+        padding-top: 8px;
+        padding-left:8px;
     }
 
-    .trail-actions-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 5px;
-        margin-top: 5px;
-    }
-
-    .trail-action-form {
-        margin-top: 8px;
+    .user-info {
         display: flex;
-        gap: 6px;
         align-items: center;
+        gap: 0.5rem;
     }
-
-    .trail-input {
-        flex-grow: 1;
-    }
-
-    .trail-name-input {
-        margin-top: 8px;
-        width: 100%;
-    }
-
-    /* Login forms */
-    .login-form,
-    .register-form {
-        background: #fbfbfb;
-        padding: 15px;
-        border-radius: 4px;
-        width: 300px;
+    
+    .app-heading {
+        font-weight: bold;
+        color: #FFFFFF; /* light green */
+        text-shadow:
+            -2px -2px 0 #001529, /* dark brown outline */
+             2px -2px 0 #001529,
+            -2px  2px 0 #001529,
+             2px  2px 0 #001529;
+        margin: 0; /* optional: removes default h2 spacing */
     }
 
     /* Map */
