@@ -67,7 +67,7 @@ function mapAndLayerIntializations() {
         position: 'bottomleft',
         metric: true,
         imperial: false
-    }).addTo(map);
+    }).addTo(mapVars.map);
 
     // Setup layer controls
     mapVars.baseMaps = {
