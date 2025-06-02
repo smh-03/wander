@@ -66,7 +66,7 @@ function mapAndLayerIntializations() {
     L.control.scale({
         position: 'bottomleft',
         metric: true,
-        imperial: false
+        imperial: true
     }).addTo(mapVars.map);
 
     // Setup layer controls
