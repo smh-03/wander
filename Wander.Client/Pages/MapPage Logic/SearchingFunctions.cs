@@ -61,7 +61,8 @@ namespace Wander.Client.Pages
                     maxLen,
                     _search_distance > 0 ? _search_distance : null,
                     _search_distance > 0 ? _userLatitude : null,
-                    _search_distance > 0 ? _userLongitude : null);
+                    _search_distance > 0 ? _userLongitude : null,
+                    _search_elevation);
 
                 // Convert results to miles if needed
                 if (!useMetric)

@@ -285,11 +285,13 @@ public class QueryController
         double? maxLen,
         double? distanceKm,
         double? lat,
-        double? lng)
+        double? lng,
+        double? height)
     {
         name ??= "";
         minLen ??= 0;
         maxLen ??= 9999999;
+        height ??= 9999999;
         var likeName = $"%{name}%";
         if (distanceKm.HasValue && lat.HasValue && lng.HasValue)
         {
@@ -299,7 +301,8 @@ public class QueryController
             trailid, 
             trailname,  
             traillength, 
-            ST_AsGeoJSON(trailhead) AS trailhead
+            ST_AsGeoJSON(trailhead) AS trailhead,
+            maxheightdiff
         FROM trails
         WHERE trailid < 228716
           AND trailname ILIKE {likeName}
@@ -309,6 +312,8 @@ public class QueryController
               geography(trailhead),
               geography(ST_SetSRID(ST_MakePoint({lng.Value}, {lat.Value}), 4326)),
               {distanceMeters}
+          AND heightdiff <= {height} 
+        LIMIT 10
           )").ToListAsync();
         }
         else
@@ -318,12 +323,15 @@ public class QueryController
                 trailid, 
                 trailname,  
                 traillength, 
-                ST_AsGeoJSON(trailhead) AS trailhead
+                ST_AsGeoJSON(trailhead) AS trailhead,
+                maxheightdiff
             FROM trails
             WHERE trailid < 228716
               AND trailname ILIKE {likeName}
               AND traillength >= {minLen}
-              AND traillength <= {maxLen}").ToListAsync();
+              AND traillength <= {maxLen}
+              AND heightdiff <= {height} 
+            LIMIT 10").ToListAsync();
         }
     }
 
@@ -345,6 +353,4 @@ public class QueryController
         WHERE token ILIKE {'%' + token + '%'}
         ").ToListAsync();
     }
-
-
 }
