@@ -46,12 +46,14 @@ namespace Wander.Client.Pages
             {
                 double? minLen = _search_min_len;
                 double? maxLen = _search_max_len;
+                double? height = _search_elevation;
 
                 // Convert to km if using miles
                 if (!useMetric)
                 {
                     minLen = minLen.HasValue ? MilesToKm(minLen.Value) : null;
                     maxLen = maxLen.HasValue ? MilesToKm(maxLen.Value) : null;
+                    height = height.HasValue ? FtToM(height.Value) : null;
                 }
 
                 _searchResults.Clear();
@@ -62,7 +64,7 @@ namespace Wander.Client.Pages
                     _search_distance > 0 ? _search_distance : null,
                     _search_distance > 0 ? _userLatitude : null,
                     _search_distance > 0 ? _userLongitude : null,
-                    _search_elevation);
+                    _search_elevation > 0 ? _search_elevation : null);
 
                 // Convert results to miles if needed
                 if (!useMetric)
@@ -108,6 +110,13 @@ namespace Wander.Client.Pages
                     _search_max_len = useMetric
                         ? MilesToKm(_search_max_len.Value)
                         : KmToMiles(_search_max_len.Value);
+                }
+
+                if (_search_max_len.HasValue)
+                {
+                    _search_max_len = useMetric
+                        ? FtToM(_search_max_len.Value)
+                        : MToFt(_search_max_len.Value);
                 }
 
                 // Convert existing search results

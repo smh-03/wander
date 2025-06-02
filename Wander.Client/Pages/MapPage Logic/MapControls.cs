@@ -75,6 +75,8 @@ namespace Wander.Client.Pages
         private bool useMetric = true;
         private double MilesToKm(double miles) => miles * 1.60934;
         private double KmToMiles(double km) => km / 1.60934;
+        private double FtToM(double ft) => ft / 3.281;
+        private double MToFt(double m) => m * 3.281;
 
         //******************************************************************
         private async void ViewTrail(int id)
