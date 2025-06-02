@@ -62,6 +62,7 @@ function mapAndLayerIntializations() {
         pmIgnore: false
     });
 
+    // Adds ruler to map
     L.control.scale({
         position: 'bottomleft',
         metric: true,
