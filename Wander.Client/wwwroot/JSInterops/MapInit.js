@@ -62,6 +62,15 @@ function mapAndLayerIntializations() {
         pmIgnore: false
     });
 
+    // Adds ruler to map
+    const scaleControl = L.control.scale({
+        position: 'bottomleft',
+        metric: true,
+        imperial: true
+    }).addTo(mapVars.map);
+
+    scaleControl.getContainer().classList.add('custom-scale-control');
+
     // Setup layer controls
     mapVars.baseMaps = {
         "OpenStreetMap": osm,
