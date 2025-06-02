@@ -62,6 +62,12 @@ function mapAndLayerIntializations() {
         pmIgnore: false
     });
 
+    L.control.scale({
+        position: 'bottomleft',
+        metric: true,
+        imperial: false
+    }).addTo(map);
+
     // Setup layer controls
     mapVars.baseMaps = {
         "OpenStreetMap": osm,
