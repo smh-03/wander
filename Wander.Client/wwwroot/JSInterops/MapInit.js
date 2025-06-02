@@ -237,7 +237,7 @@ function initializePlotting() {
     mapVars.map.pm.Toolbar.createCustomControl({
         name: "eraseAll",
         block: "custom",
-        className: "leaflet-pm-icon-delete",
+        className: "custom-erase-all-icon",
         title: "Erase All Drawings (Shortcut: e)", // change showing e
         toggle: false,
         onClick: eraseAllDrawings,
