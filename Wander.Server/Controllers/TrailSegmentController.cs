@@ -168,9 +168,10 @@ namespace Wander.Server.Controllers
             [FromQuery] double? maxLen,
             [FromQuery] double? distance,
             [FromQuery] double? lat,
-            [FromQuery] double? lng)
+            [FromQuery] double? lng,
+            [FromQuery] double? height)
         {
-            var results = await _queryService.SearchTrailsAsync(name ?? "", minLen, maxLen, distance, lat, lng);
+            var results = await _queryService.SearchTrailsAsync(name ?? "", minLen, maxLen, distance, lat, lng, height);
             Console.WriteLine("Got {0} trails from search", results.Count);
             return Ok(results);
         }
