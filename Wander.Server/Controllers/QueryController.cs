@@ -312,9 +312,8 @@ public class QueryController
               geography(trailhead),
               geography(ST_SetSRID(ST_MakePoint({lng.Value}, {lat.Value}), 4326)),
               {distanceMeters}
-          AND heightdiff <= {height} 
-        LIMIT 10
-          )").ToListAsync();
+          AND heightdiff <= {height}
+          ) LIMIT 10").ToListAsync();
         }
         else
         {
@@ -324,7 +323,7 @@ public class QueryController
                 trailname,  
                 traillength, 
                 ST_AsGeoJSON(trailhead) AS trailhead,
-                maxheightdiff
+                heightdiff
             FROM trails
             WHERE trailid < 228716
               AND trailname ILIKE {likeName}
