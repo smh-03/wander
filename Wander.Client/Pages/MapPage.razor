@@ -130,34 +130,34 @@
                         Placeholder="Trail name" 
                         OnKeyDown="HandleKeyPress"
                         OnInput="@(e => _search_name = e.Value?.ToString())"
-                        class="search-main" />
+                        class="search-menu-item" />
 
                         <div class="units-toggle">
                             <Button Ghost 
                                 Type="@(useMetric ? ButtonType.Primary : ButtonType.Default)"
                                 OnClick="@(() => ToggleUnits(true))"
-                                class="unit-button">
+                                class="units-button">
                                 km
                             </Button>
-                            <Button Ghost 
+                            <Button Ghost
                                 Type="@(!useMetric ? ButtonType.Primary : ButtonType.Default)"
                                 OnClick="@(() => ToggleUnits(false))"
-                                class="unit-button">
+                                class="units-button">
                                 mi
                             </Button>
                         </div>
 
-                <AntDesign.InputNumber @bind-Value="_search_min_len" 
-                                        Placeholder="@($"Min length ({(useMetric ? "km" : "mi")}")" 
-                                        class="search-filter" />
+                    <AntDesign.InputNumber @bind-Value="_search_min_len" 
+                                           Placeholder="@($"Min length ({(useMetric ? "km" : "mi")})")" 
+                                           class="search-menu-item" />
 
                 <AntDesign.InputNumber @bind-Value="_search_max_len" 
-                                        Placeholder="@($"Max length ({(useMetric ? "km" : "mi")}")" 
-                                        class="search-filter" />
+                                        Placeholder="@($"Max length ({(useMetric ? "km" : "mi")})")" 
+                                        class="search-menu-item" />
 
                 <AntDesign.InputNumber @bind-Value="_search_elevation" 
-                                        Placeholder="Max elevation gain (m)" 
-                                        class="search-filter" />
+                                        Placeholder="@($"Max elevation change ({(useMetric ? "m" : "ft")})")"
+                                        class="search-menu-item" />
 
                 @if (_userLongitude != null && _userLatitude != null)
                 {
@@ -357,14 +357,14 @@
         overflow-y: auto;
     }
 
-.login-form {
-    background-color: rgba(255, 255, 255, 0.1); /* semi-transparent white */
-    backdrop-filter: blur(10px);               /* blur background behind it */
-    -webkit-backdrop-filter: blur(10px);       /* Safari support */
-    border-radius: 4px;                         /* optional: rounded corners */
-    padding: 20px;                              /* optional: inner spacing */
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);  /* optional: subtle shadow */
-}
+    .login-form {
+        background-color: rgba(255, 255, 255, 0.1); /* semi-transparent white */
+        backdrop-filter: blur(10px);               /* blur background behind it */
+        -webkit-backdrop-filter: blur(10px);       /* Safari support */
+        border-radius: 4px;                         /* optional: rounded corners */
+        padding: 20px;                              /* optional: inner spacing */
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);  /* optional: subtle shadow */
+    }
 
     .top-bar {
         position: fixed;
@@ -427,9 +427,18 @@
     }
 
     .search-results {
-    max-height: 200px; /* or any height you want */
-    overflow-y: auto;  /* enables scrolling if content exceeds max-height */
-}
+        max-height: 200px; /* or any height you want */
+        overflow-y: auto;  /* enables scrolling if content exceeds max-height */
+    }
+
+    .search-menu-item {
+        margin-bottom: 10px;
+        width: 100%;
+    }
+
+    .units-button {
+        width: 48.5%; /* width must be less than 50 to be on the same row */
+    }
 
     .search-icon {
         width: 20px;
